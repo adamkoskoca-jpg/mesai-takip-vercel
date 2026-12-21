@@ -268,6 +268,78 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #root [class*="_sectionHeading_"] h2{font-size:17px!important}
 }
 
+
+/* Button rows: keep related actions side-by-side and evenly aligned */
+#root [class*="_tabs_"],
+#root [class*="_actions_"],
+#root [class*="_exportButtons_"],
+#root [class*="_shiftChoices_"],
+#root [class*="_headerActions_"],
+#root [class*="_monthNav_"],
+#root [class*="_todayFooter_"],
+#root [class*="buttonGroup"],
+#root [class*="ButtonGroup"],
+#root [class*="button-row"],
+#root [class*="buttonRow"],
+#root [class*="actions"],
+#root [class*="Actions"],
+#income-expense-overlay .ie-actions,
+#overtime-page-overlay .op-actions,
+#leave-page-overlay .lp-actions {
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:8px!important;width:100%!important;min-width:0!important;
+}
+#root [class*="_tabs_"]>*,
+#root [class*="_actions_"]>*,
+#root [class*="_exportButtons_"]>*,
+#root [class*="_shiftChoices_"]>*,
+#root [class*="_headerActions_"]>*,
+#root [class*="buttonGroup"]>*,
+#root [class*="ButtonGroup"]>*,
+#root [class*="button-row"]>*,
+#root [class*="buttonRow"]>*,
+#root [class*="actions"]>*,
+#root [class*="Actions"]>*,
+#income-expense-overlay .ie-actions>*,
+#overtime-page-overlay .op-actions>*,
+#leave-page-overlay .lp-actions>* {
+ flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ margin:0!important;white-space:nowrap!important;
+}
+#root [class*="_tabs_"] button,
+#root [class*="_actions_"] button,
+#root [class*="_exportButtons_"] button,
+#root [class*="_shiftChoices_"] button,
+#root [class*="_headerActions_"] button,
+#root [class*="buttonGroup"] button,
+#root [class*="ButtonGroup"] button,
+#root [class*="button-row"] button,
+#root [class*="buttonRow"] button,
+#root [class*="actions"] button,
+#root [class*="Actions"] button,
+#income-expense-overlay button,
+#overtime-page-overlay button,
+#leave-page-overlay button {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:36px!important;height:auto!important;padding:8px 9px!important;
+ margin:0!important;line-height:1.2!important;text-align:center!important;
+}
+#root [class*="_headerActions_"]{width:auto!important;flex:0 0 auto!important}
+#root [class*="_monthNav_"]>*{flex:0 1 auto!important}
+#root [class*="_todayFooter_"]>*{flex:0 1 auto!important}
+@media(max-width:480px){
+ #root [class*="_actions_"],#root [class*="_exportButtons_"],
+ #root [class*="_shiftChoices_"],#root [class*="buttonGroup"],
+ #root [class*="ButtonGroup"],#root [class*="button-row"],#root [class*="buttonRow"]{
+  flex-wrap:nowrap!important;gap:5px!important
+ }
+ #root [class*="_actions_"] button,#root [class*="_exportButtons_"] button,
+ #root [class*="_shiftChoices_"] button,#root [class*="buttonGroup"] button,
+ #root [class*="ButtonGroup"] button,#root [class*="button-row"] button,
+ #root [class*="buttonRow"] button{font-size:10px!important;padding:7px 5px!important}
+}
+
 `;
 document.head.append(s);
 })();
