@@ -6,7 +6,7 @@
   style.textContent = `
     html,body,#root{width:100%;min-height:100%;margin:0}
     body{min-height:100dvh}
-    [class*="_page_14irx_1"]{width:100%;max-width:none;min-height:100dvh;box-sizing:border-box;margin:0;padding:clamp(12px,2vw,30px) clamp(12px,2.5vw,38px) 38px}
+    [class*="_page_14irx_1"]{width:100%;max-width:900px;min-height:100dvh;box-sizing:border-box;margin:0 auto;padding:clamp(16px,2vw,28px) clamp(12px,2.5vw,24px) 38px}
     [class*="_summary_14irx_1"],[class*="_calendarSection_14irx_1"],[class*="_editCard_14irx_1"]{width:100%;box-sizing:border-box}
     [class*="_tabs_14irx_1"]{width:100%;box-sizing:border-box}
     @media(min-width:1100px){[class*="_statsGrid_14irx_1"]{grid-template-columns:repeat(4,minmax(0,1fr))}[class*="_page_14irx_1"]{gap:20px}}
