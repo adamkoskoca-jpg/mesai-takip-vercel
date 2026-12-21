@@ -164,6 +164,42 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #root main{padding-inline:10px}
 }
 
+
+/* Compact spacing pass: reduce oversized gaps without changing app behavior */
+#root main>*+*,#root [class*="page"]>*+*,#root [class*="Page"]>*+*,
+#root [class*="section"]>*+*,#root [class*="Section"]>*+*{margin-top:8px!important}
+#root nav,#root [role="navigation"],#root [class*="nav"],#root [class*="Nav"],
+#root [class*="toolbar"],#root [class*="Toolbar"]{gap:7px!important;padding:8px 10px!important}
+#root nav button,#root [role="navigation"] button,#root [class*="nav"] button,
+#root [class*="Nav"] button,#root [class*="toolbar"] button,#root [class*="Toolbar"] button{
+ min-height:36px!important;padding:7px 11px!important;margin:0!important
+}
+#root [class*="grid"],#root [class*="Grid"],#root [class*="row"],#root [class*="Row"],
+#root [class*="form"],#root [class*="Form"]{column-gap:9px!important;row-gap:9px!important;gap:9px!important}
+#root main section,#root main article,#root [class*="card"],#root [class*="Card"]{margin-block:5px!important}
+#root main section h2,#root main article h2,#root [class*="card"] h3,#root [class*="Card"] h3{
+ margin:0 0 9px!important;line-height:1.3!important
+}
+#root h1,#root h2,#root h3,#root [class*="title"],#root [class*="Title"]{
+ margin-block:7px!important;padding-block:2px!important;line-height:1.3!important
+}
+#root form,#root [class*="form"],#root [class*="Form"]{gap:9px!important}
+#root label{margin-bottom:4px!important}
+#root input,#root select,#root textarea{min-height:38px!important}
+#root button,#root [role="button"]{min-height:36px!important;padding:7px 11px!important}
+#income-expense-overlay main,#overtime-page-overlay .op-body,#leave-page-overlay main{padding:14px!important}
+#income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime,
+#leave-page-overlay .lp-card,#mesai-center .card,#mt-shift-panel{padding:12px!important}
+#income-expense-overlay .ie-card+ .ie-card{margin-top:8px!important}
+#mesai-center main{gap:9px!important}
+@media(max-width:560px){
+ #root main>*+*,#root [class*="page"]>*+*,#root [class*="Page"]>*+*{margin-top:7px!important}
+ #root nav,#root [role="navigation"],#root [class*="nav"],#root [class*="Nav"]{gap:6px!important;padding:7px!important}
+ #root nav button,#root [role="navigation"] button{min-height:36px!important;padding:7px 8px!important}
+ #root main{padding-inline:9px!important}
+ #income-expense-overlay main,#overtime-page-overlay .op-body,#leave-page-overlay main{padding:10px!important}
+}
+
 `;
 document.head.append(s);
 })();
