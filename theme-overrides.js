@@ -84,6 +84,40 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime{padding:14px!important}
  #mesai-center main{padding:12px 10px 88px!important}
 }
+
+/* Header and app controls spacing */
+#root header h1,#root [class*="header"] h1,#root [class*="Header"] h1,
+#root [class*="brand"],#root [class*="Brand"],#root [class*="appTitle"],#root [class*="AppTitle"]{
+ text-align:center!important;color:var(--mt-brand)!important;margin:12px auto 18px!important;
+ padding:10px 16px!important;max-width:100%;line-height:1.4!important;overflow-wrap:anywhere;box-sizing:border-box;
+}
+#root header,#root [class*="header"],#root [class*="Header"],#root [class*="topbar"],#root [class*="Topbar"]{
+ box-sizing:border-box;min-width:0;padding-inline:14px!important;
+}
+#root nav,#root [role="navigation"],#root [class*="nav"],#root [class*="Nav"],
+#root [class*="toolbar"],#root [class*="Toolbar"]{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px!important;padding:12px 14px!important;
+}
+#root nav button,#root [role="navigation"] button,#root [class*="nav"] button,
+#root [class*="Nav"] button,#root [class*="toolbar"] button,#root [class*="Toolbar"] button{
+ margin:3px!important;min-height:40px;white-space:normal;
+}
+#root main,#root [class*="page"],#root [class*="Page"],#root [class*="section"],#root [class*="Section"]{min-width:0}
+#root main>*+*,#root [class*="page"]>*+*,#root [class*="Page"]>*+*,
+#root [class*="section"]>*+*,#root [class*="Section"]>*+*{margin-top:14px}
+#root [class*="grid"],#root [class*="Grid"],#root [class*="shortcut"],#root [class*="Shortcut"],
+#root [class*="app-list"],#root [class*="AppList"]{gap:14px!important}
+#root [class*="card"],#root [class*="Card"],#root [class*="tile"],#root [class*="Tile"]{min-width:0;box-sizing:border-box}
+@media(max-width:560px){
+ #root header h1,#root [class*="header"] h1,#root [class*="Header"] h1,
+ #root [class*="brand"],#root [class*="Brand"],#root [class*="appTitle"],#root [class*="AppTitle"]{
+  margin:10px auto 16px!important;padding:10px 14px!important;font-size:clamp(20px,5.5vw,26px)!important;
+ }
+ #root nav,#root [role="navigation"],#root [class*="nav"],#root [class*="Nav"],
+ #root [class*="toolbar"],#root [class*="Toolbar"]{gap:9px!important;padding:10px!important}
+ #root nav button,#root [role="navigation"] button,#root [class*="nav"] button,#root [class*="Nav"] button{margin:2px!important}
+ #root main>*+*,#root [class*="page"]>*+*,#root [class*="Page"]>*+*{margin-top:12px}
+}
 `;
 document.head.append(s);
 })();
