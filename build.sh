@@ -6,7 +6,7 @@ rm -rf "$DIST"
 mkdir -p "$DIST"
 # Deploy the exact committed application, not a stale upstream snapshot.
 cp -a "$ROOT/assets" "$DIST/assets"
-for file in index.html admin.html announcements.js ai-assistant.js annual-leave.js calendar-extras.js dashboard-tools.js income-expense.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js shift-settings.js weekly-reminder.js; do
+for file in index.html admin.html announcements.js ai-assistant.js annual-leave.js calendar-extras.js dashboard-tools.js income-expense.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js shift-settings.js weekly-reminder.js theme-overrides.js; do
   if [[ -f "$ROOT/$file" ]]; then cp "$ROOT/$file" "$DIST/$file"; fi
 done
 python3 - "$DIST" <<'PY'
@@ -18,7 +18,7 @@ manifest = {
   "description": "Vardiya, mesai, izin ve yemek takibi",
   "start_url": "/", "scope": "/", "display": "standalone",
   "orientation": "portrait", "background_color": "#ffffff",
-  "theme_color": "#0f766e",
+  "theme_color": "#183b5b",
   "icons": [
     {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
     {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
@@ -31,7 +31,7 @@ def png_icon(size):
         row=bytearray([0])
         for x in range(size):
             dx=x-cx; dy=y-cy; dist=(dx*dx+dy*dy)**.5
-            col=(15,118,110,255) if dist <= radius else (255,255,255,0)
+            col=(24,59,91,255) if dist <= radius else (255,255,255,0)
             if abs(dist-size*.235)<size*.022 or (abs(dx)<size*.022 and -size*.02<dy<size*.17) or (abs(dy)<size*.022 and -size*.02<dx<size*.17):
                 col=(255,255,255,255)
             row.extend(col)
