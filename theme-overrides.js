@@ -118,6 +118,52 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #root nav button,#root [role="navigation"] button,#root [class*="nav"] button,#root [class*="Nav"] button{margin:2px!important}
  #root main>*+*,#root [class*="page"]>*+*,#root [class*="Page"]>*+*{margin-top:12px}
 }
+
+/* Consistent alignment for the complete dashboard */
+#root{width:100%;max-width:100%;box-sizing:border-box}
+#root *{box-sizing:border-box}
+#root header,#root header>div,#root [class*="header"],#root [class*="Header"]{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;
+}
+#root h1,#root h2,#root h3,#root [class*="title"],#root [class*="Title"]{
+ text-align:center!important;line-height:1.35!important;max-width:100%;
+}
+#root button,#root [role="button"]{
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;
+ vertical-align:middle;gap:8px;min-height:40px;padding:9px 14px;
+ line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+}
+#root button svg,#root [role="button"] svg{flex:0 0 auto}
+#root input,#root select,#root textarea{
+ min-width:0;max-width:100%;min-height:42px;line-height:1.35;
+}
+#root label{display:block;line-height:1.4;margin:0 0 7px}
+#root form,#root [class*="form"],#root [class*="Form"]{
+ gap:14px;
+}
+#root form>*,#root [class*="form"]>*,#root [class*="Form"]>*{min-width:0}
+#root [class*="grid"],#root [class*="Grid"],#root [class*="row"],#root [class*="Row"]{
+ column-gap:14px!important;row-gap:14px!important;
+}
+#root nav,#root [role="navigation"]{
+ width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+ gap:10px!important;
+}
+#root nav>* ,#root [role="navigation"]>*{flex:0 1 auto;min-width:0}
+#root nav button,#root [role="navigation"] button{min-width:104px}
+#root main{width:100%;max-width:100%;margin-inline:auto;padding-inline:clamp(12px,2.5vw,24px)}
+#root main section,#root main article,#root [class*="card"],#root [class*="Card"]{
+ min-width:0;max-width:100%;margin-block:8px;
+}
+#root main section h2,#root main article h2,#root [class*="card"] h3,#root [class*="Card"] h3{
+ margin:0 0 14px;text-align:center;
+}
+@media(max-width:560px){
+ #root nav button,#root [role="navigation"] button{flex:1 1 calc(50% - 10px);min-width:0}
+ #root button,#root [role="button"]{min-height:42px;padding:10px 12px}
+ #root main{padding-inline:10px}
+}
+
 `;
 document.head.append(s);
 })();
