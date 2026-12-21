@@ -1,0 +1,2 @@
+GitHub to Vercel automatic deployment test.
+Safe temporary verification file.
