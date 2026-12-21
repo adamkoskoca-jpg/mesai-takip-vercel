@@ -200,6 +200,74 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #income-expense-overlay main,#overtime-page-overlay .op-body,#leave-page-overlay main{padding:10px!important}
 }
 
+
+/* Match the original compact dashboard rhythm; preserve component alignment */
+#root [class*="_page_"]{
+ max-width:760px!important;margin:0 auto!important;padding:16px 12px 28px!important;
+ display:flex!important;flex-direction:column!important;gap:12px!important;
+}
+#root [class*="_header_"]{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ padding:0!important;margin:0!important;
+}
+#root [class*="_header_"] h1{
+ text-align:left!important;margin:0!important;padding:0!important;
+ font-size:clamp(21px,5vw,27px)!important;line-height:1.2!important;
+}
+#root [class*="_headerActions_"]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important}
+#root [class*="_sectionHeading_"]{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;margin:0 0 10px!important;
+}
+#root [class*="_sectionHeading_"] h2{
+ text-align:left!important;margin:0!important;padding:0!important;font-size:19px!important;line-height:1.25!important;
+}
+#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{
+ padding:13px!important;border-radius:14px!important;margin:0!important;
+}
+#root [class*="_todayCard_"]{padding:15px!important;border-radius:15px!important;margin:0!important}
+#root [class*="_todayMain_"]{padding:14px 0 12px!important}
+#root [class*="_todayShift_"]{font-size:30px!important}
+#root [class*="_todayFooter_"]{padding-top:10px!important}
+#root [class*="_statsGrid_"]{gap:7px!important}
+#root [class*="_stat_"]{padding:9px!important}
+#root [class*="_stat_"] span{margin-bottom:4px!important}
+#root [class*="_total_"]{margin-top:8px!important;padding-top:9px!important}
+#root [class*="_tabs_"]{gap:4px!important;padding:4px!important}
+#root [class*="_tabs_"] button{min-height:34px!important;padding:7px 8px!important}
+#root [class*="_weekdays_"],#root [class*="_calendarGrid_"]{gap:4px!important}
+#root [class*="_weekdays_"]{margin-bottom:4px!important}
+#root [class*="_dayCell_"]{
+ min-height:0!important;padding:0!important;margin:0!important;aspect-ratio:1!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+}
+#root [class*="_legend_"]{gap:8px!important;margin-top:9px!important}
+#root [class*="_editRow_"]{padding:7px 0!important}
+#root [class*="_attendance_"]{padding:9px 0!important;gap:8px!important}
+#root [class*="_fields_"]{gap:8px!important;margin:9px 0!important}
+#root [class*="_actions_"],#root [class*="_exportButtons_"]{gap:6px!important;margin-top:8px!important}
+#root [class*="_primaryButton_"],#root [class*="_dangerButton_"],#root [class*="_exportButtons_"] button,
+#root [class*="_uploadButton_"],#root [class*="_logoutButton_"],#root [class*="_attendButton_"]{
+ min-height:34px!important;padding:7px 10px!important;font-size:11px!important;
+}
+#root [class*="_authCard_"]{padding:24px 20px!important}
+#root [class*="_brandMark_"]{margin-bottom:12px!important;transform:none!important}
+#root [class*="_authSub_"]{margin:7px 0 16px!important}
+#root [class*="_authForm_"]{gap:9px!important}
+#root [class*="_authForm_"] input{min-height:40px!important;padding:10px!important}
+#root #login-security-warning{margin-top:6px!important;line-height:1.35!important}
+@media(min-width:600px){
+ #root [class*="_page_"]{padding:20px 18px 34px!important;gap:13px!important}
+ #root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:15px!important}
+}
+@media(max-width:420px){
+ #root [class*="_page_"]{padding:12px 9px 22px!important;gap:10px!important}
+ #root [class*="_todayShift_"]{font-size:27px!important}
+ #root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:11px!important}
+ #root [class*="_sectionHeading_"] h2{font-size:17px!important}
+}
+
 `;
 document.head.append(s);
 })();
