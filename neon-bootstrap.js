@@ -69,9 +69,9 @@ const modules = [
   "/overtime-calculator.js",
   "/income-expense.js",
   "/pwa-install.js",
-  "/theme-overrides.js"
-  // Push reminders and AI assistant are intentionally held back until their
-  // Supabase Edge Functions have been ported and deployed to this Neon test branch.
+  "/theme-overrides.js",
+  "/ai-assistant.js"
+  // AI assistant is loaded after the Neon client and the page extensions.
 ];
 
 try {
