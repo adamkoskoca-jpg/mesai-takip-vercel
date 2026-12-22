@@ -17,7 +17,6 @@ window.supabase = {
 
 const modules = [
   "/assets/index-manual-payroll.js",
-  "/weekly-reminder.js",
   "/shift-settings.js",
   "/dashboard-tools.js",
   "/calendar-extras.js",
@@ -26,8 +25,9 @@ const modules = [
   "/overtime-calculator.js",
   "/income-expense.js",
   "/pwa-install.js",
-  "/ai-assistant.js",
   "/theme-overrides.js"
+  // Push reminders and AI assistant are intentionally held back until their
+  // Supabase Edge Functions have been ported and deployed to this Neon test branch.
 ];
 
 try {
