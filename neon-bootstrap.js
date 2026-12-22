@@ -11,6 +11,7 @@ const neonClient = createClient({
 // Existing compiled UI and extension modules expect the Supabase client shape.
 // Neon’s official Supabase-compatible adapter preserves that API while using
 // Neon Auth sessions and Neon Data API requests.
+window.__NEON_CLIENT__ = neonClient;
 window.supabase = {
   createClient: () => neonClient
 };
