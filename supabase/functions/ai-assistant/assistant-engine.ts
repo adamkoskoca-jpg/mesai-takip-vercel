@@ -263,7 +263,7 @@ function makeAction(question: string, context: any) {
     const attended = /ise gittim|calistim/.test(q);
     return {answer:date+" için "+({day:"gündüz",night:"gece",off:"izin"} as any)[shift]+" vardiyasını "+duration+" saat olarak hazırladım. Katılım: "+(attended?"işe gittim":"henüz teyit edilmedi")+".",action:{type:"shift_upsert",payload:{work_date:date,shift_type:shift,work_duration_hours:duration,extra_shift_hours:0,extra_shift_type:null,attended,note:null}}};
   }
-  if (/yemek/.test(q) && explicitAdd) {
+  if (/(yemek|yemegi|yemegini|ogle yemegi|oglen yemegi)/.test(q) && explicitAdd) {
     if (!date) return {answer:"Yemek kaydı için tarihi yazın.",action:null};
     const amount=moneyFrom(question);
     if (!amount) return {answer:"Yemek tutarını TL olarak yazın (ör. 535 TL).",action:null};
