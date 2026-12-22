@@ -1,0 +1,19 @@
+project_id = "dtimfuvwzfuidyggnuxu"
+
+[functions.register-user]
+verify_jwt = false
+
+[functions.ai-assistant]
+verify_jwt = true
+
+[functions.shift-notifier]
+verify_jwt = false
+
+[functions.mark-attended]
+verify_jwt = false
+
+[functions.shift-reminders]
+verify_jwt = false
+
+[functions.admin-dashboard]
+verify_jwt = false
