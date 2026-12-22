@@ -232,7 +232,7 @@ Deno.serve(async (req: Request) => {
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") return json({ error: "Bir soru veya istek yazın." }, 400);
 
     const question = safeMessages[safeMessages.length - 1].content;
-    const parsed = buildDeterministicReply(question, context);
+    const parsed = buildDeterministicReply(question, context, safeMessages);
     const answer = typeof parsed?.answer === "string" ? parsed.answer.slice(0, 3500) : "İsteğinizi anlayamadım. Lütfen daha açık yazın.";
     const action = cleanAction(parsed?.action);
     if (!action) return json({ answer });
