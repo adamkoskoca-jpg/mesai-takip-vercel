@@ -68,3 +68,28 @@ Deno.test("shift creation respects configured user hours", () => {
   assert(result.action?.type === "shift_upsert", "shift action should be prepared");
   assert(result.action.payload.work_duration_hours === 11, "configured work duration should be used");
 });
+
+Deno.test("assistant resolves a date supplied as a follow-up", () => {
+  const history = [
+    { role: "user", content: "Yıllık izin ekle" },
+    { role: "assistant", content: "İzin taslağı hazırlayabilmem için başlangıç tarihini yazın." },
+    { role: "user", content: "25.12.2026" }
+  ];
+  const result = buildDeterministicReply("25.12.2026", baseContext, history);
+  assert(result.action?.type === "leave_create", "follow-up date should complete the pending leave request");
+  assert(result.action.payload.start_date === "2026-12-25", "follow-up date should be normalized");
+});
+
+Deno.test("work summary is scoped to the selected payroll period", () => {
+  const context = {
+    ...baseContext,
+    payroll_period_preference: { start_date: "2026-12-10", end_date: "2027-01-09" },
+    shift_records: [
+      { work_date: "2026-12-15", attended: true, work_duration_hours: 11 },
+      { work_date: "2026-11-15", attended: true, work_duration_hours: 11 }
+    ]
+  };
+  const result = buildDeterministicReply("Toplam kaç saat çalıştım?", context);
+  assert(result.answer.includes("2026-12-10 – 2027-01-09"), "selected payroll period should be shown");
+  assert(result.answer.includes("11 saat"), "only the selected period should be counted");
+});
