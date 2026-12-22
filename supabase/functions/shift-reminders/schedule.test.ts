@@ -16,8 +16,9 @@ Deno.test("Weekday schedule respects configured workdays", () => {
 Deno.test("Custom cycle pattern supports night shifts", () => {
   const settings = {
     schedule_start_date: "2026-12-22",
-    schedule_pattern: [{ type: "night", days: 1 }, { type: "off", days: 1 }],
+    schedule_pattern: [{ type: "night", days: 3 }, { type: "off", days: 2 }],
   };
   if (scheduledShiftType("2026-12-22", settings) !== "night") throw new Error("Cycle start should be night");
-  if (scheduledShiftType("2026-12-23", settings) !== "off") throw new Error("Second cycle day should be off");
+  if (scheduledShiftType("2026-12-23", settings) !== "night") throw new Error("Second cycle day should remain night");
+  if (scheduledShiftType("2026-12-24", settings) !== "off") throw new Error("Off segment should follow the night shifts");
 });
