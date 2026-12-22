@@ -47,5 +47,5 @@ for required in ("/assets/index-manual-payroll.js", "/income-expense.js", "/over
     if required not in html: raise SystemExit(f"index.html is missing required app reference: {required}")
     target=out/required.lstrip("/")
     if not target.is_file(): raise SystemExit(f"Required deployed file is missing: {target}")
-print(f"Prepared Cloudflare dist with {sum(1 for p in out.rglob('*') if p.is_file())} files.")
+print(f"Prepared static dist with {sum(1 for p in out.rglob('*') if p.is_file())} files.")
 PY
