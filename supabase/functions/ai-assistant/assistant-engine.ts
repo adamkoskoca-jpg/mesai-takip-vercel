@@ -39,7 +39,7 @@ const dateMatches = (text: string, todayValue?: string) => {
   });
   const today = validDate(String(todayValue || "")) ? String(todayValue) : "";
   if (today) {
-    const q = fold(text);
+    const q = normalizeIntent(text);
     const base = Date.parse(today + "T00:00:00Z");
     const addDays = (n: number) => new Date(base + n * 86400000).toISOString().slice(0, 10);
     if (/\bbugun\b/.test(q)) found.unshift(today);
@@ -53,7 +53,7 @@ const dateMatches = (text: string, todayValue?: string) => {
       if (dayName) {
         const current = new Date(base).getUTCDay();
         const target = weekdays[dayName];
-        const phrase = fold(text);
+        const phrase = normalizeIntent(text);
         let offset = (target - current + 7) % 7;
         if (/\\b(?:gecen|onceki)\\b/.test(phrase)) {
           const daysBack = (current - target + 7) % 7 || 7;
