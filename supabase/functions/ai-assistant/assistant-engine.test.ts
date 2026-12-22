@@ -74,3 +74,15 @@ Deno.test("Weekday dates resolve against Istanbul today", () => {
   if (result?.action?.type !== "attendance_update") throw new Error("Weekday work command was not recognized");
   if ((result?.action?.payload as any)?.work_date !== "2026-12-25") throw new Error("This Friday was not resolved correctly");
 });
+
+
+Deno.test("No assigned overtime or shift receives practical guidance", () => {
+  const result = buildDeterministicReply("Mesai verilmiyor ne yapabilirim?", {}, []);
+  const answer = String(result?.answer || "");
+  if (!answer.includes("vardiya çizelgesini") || !answer.includes("ALO 170")) throw new Error("No-shift guidance was not returned");
+});
+
+Deno.test("Today weekday question uses the Istanbul date context", () => {
+  const result = buildDeterministicReply("Bugün günlerden ne?", {today_istanbul:"2026-12-22"}, []);
+  if (!String(result?.answer || "").includes("Salı")) throw new Error("Today's weekday was not resolved");
+});
