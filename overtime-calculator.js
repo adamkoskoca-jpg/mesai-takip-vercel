@@ -1,8 +1,7 @@
 (()=>{
 "use strict";
-const DBURL="https://dtimfuvwzfuidyggnuxu.supabase.co",DBKEY="sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide";
 if(!window.supabase?.createClient)return;
-const db=window.supabase.createClient(DBURL,DBKEY);let user=null,card=null;
+const db=window.supabase.createClient();let user=null,card=null;
 const money=n=>(Number(n)||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" TL";
 const num=v=>Math.max(0,Number(String(v||"").replace(/\./g,"").replace(",","."))||0);
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
