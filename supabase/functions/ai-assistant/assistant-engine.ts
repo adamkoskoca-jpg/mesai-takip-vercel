@@ -14,18 +14,18 @@ const fold = (value: unknown) => String(value ?? "")
 function normalizeIntent(value: string) {
   let q = fold(value);
   const replacements: Array<[RegExp, string]> = [
-    [/\\b(?:ogle|oglen) yemeg(?:i|ini|ine|inden)\\b/g, " yemek "],
-    [/\\byemek (?:paras(?:i|ini)|ucret(?:i|ini)|bedel(?:i|ini))\\b/g, " yemek "],
-    [/\\b(?:ekleyebilir misin|ekler misin|eklesene|ekleyiver|kayda al|kayit et)\\b/g, " ekle "],
-    [/\\b(?:yazabilir misin|yazar misin|yazsana)\\b/g, " yaz "],
-    [/\\b(?:kaydedebilir misin|kaydetmen mumkun mu)\\b/g, " kaydet "],
-    [/\\b(?:bugunun|bugunku)\\b/g, " bugun "],
-    [/\\b(?:dunun|dunku)\\b/g, " dun "],
-    [/\\b(?:mesai ucretim|fazla mesaim)\\b/g, " fazla mesai "],
-    [/\\b(?:izin gunum|izin tarihimi)\\b/g, " izin "],
+    [/\b(?:ogle|oglen) yemeg(?:i|ini|ine|inden)\b/g, " yemek "],
+    [/\byemek (?:paras(?:i|ini)|ucret(?:i|ini)|bedel(?:i|ini))\b/g, " yemek "],
+    [/\b(?:ekleyebilir misin|ekler misin|eklesene|ekleyiver|kayda al|kayit et)\b/g, " ekle "],
+    [/\b(?:yazabilir misin|yazar misin|yazsana)\b/g, " yaz "],
+    [/\b(?:kaydedebilir misin|kaydetmen mumkun mu)\b/g, " kaydet "],
+    [/\b(?:bugunun|bugunku)\b/g, " bugun "],
+    [/\b(?:dunun|dunku)\b/g, " dun "],
+    [/\b(?:mesai ucretim|fazla mesaim)\b/g, " fazla mesai "],
+    [/\b(?:izin gunum|izin tarihimi)\b/g, " izin "],
   ];
   for (const [pattern, replacement] of replacements) q = q.replace(pattern, replacement);
-  return q.replace(/\\s+/g, " ").trim();
+  return q.replace(/\s+/g, " ").trim();
 }
 
 
