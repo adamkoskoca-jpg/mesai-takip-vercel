@@ -93,3 +93,53 @@ Deno.test("work summary is scoped to the selected payroll period", () => {
   assert(result.answer.includes("2026-12-10 – 2027-01-09"), "selected payroll period should be shown");
   assert(result.answer.includes("11 saat"), "only the selected period should be counted");
 });
+
+
+Deno.test("saved 2 day 2 night 2 off cycle calculates forward and backward", () => {
+  const context = {
+    ...baseContext,
+    today_istanbul: "2026-11-10",
+    user_settings: {
+      schedule_model: "custom",
+      schedule_start_date: "2026-11-10",
+      schedule_pattern: [
+        { type: "day", days: 2 },
+        { type: "night", days: 2 },
+        { type: "off", days: 2 }
+      ]
+    }
+  };
+  const next = buildDeterministicReply("Vardiya döngümü hesapla 10.11.2026-16.11.2026", context);
+  assert(next.answer.includes("10.11.2026: Gündüz"), "anchor day should be day shift");
+  assert(next.answer.includes("12.11.2026: Gece"), "third day should be night shift");
+  assert(next.answer.includes("14.11.2026: İzin"), "fifth day should be off");
+  assert(next.answer.includes("16.11.2026: Gündüz"), "cycle should repeat on seventh date");
+  const previous = buildDeterministicReply("09.11.2026 tarihinde hangi vardiya", context);
+  assert(previous.answer.includes("09.11.2026: İzin"), "negative modulo should calculate prior day");
+});
+
+Deno.test("hour-based 12/36 pattern is not rounded into calendar days", () => {
+  const context = {
+    ...baseContext,
+    user_settings: {
+      schedule_model: "12_36",
+      schedule_start_date: "2026-12-01",
+      schedule_pattern: [{ type: "day", days: 1 }, { type: "off", days: 1.5 }]
+    }
+  };
+  const result = buildDeterministicReply("Vardiya döngümü hesapla", context);
+  assert(result.answer.includes("saat bazlı döngüdür"), "12/36 should require hour-based calculation");
+});
+
+Deno.test("fractional daily cycle block is rejected rather than rounded", () => {
+  const context = {
+    ...baseContext,
+    user_settings: {
+      schedule_model: "custom",
+      schedule_start_date: "2026-12-01",
+      schedule_pattern: [{ type: "day", days: 1 }, { type: "off", days: 1.5 }]
+    }
+  };
+  const result = buildDeterministicReply("Vardiya takvimimi hesapla", context);
+  assert(result.answer.includes("tam gün olmayan"), "fractional block must be rejected");
+});
