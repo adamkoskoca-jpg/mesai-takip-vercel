@@ -12,3 +12,5 @@ This is a **compiled production snapshot**, not the original editable React/Vite
 The build script reads these committed files locally. It must not fetch the application's primary HTML, JS, CSS, or AI assistant asset from the live site during build.
 
 To restore a fully maintainable source project, import the original project export/repository (including package manifest, lockfile, source modules, and build configuration) when its original location is identified.
+
+<!-- Cloudflare Pages preview deployment trigger: 2026-12-22 -->
