@@ -22,7 +22,7 @@ Deno.test("User can request a persistent memory draft from the previous message"
     {role:"user",content:"Bunu hatırla"}
   ]);
   if (result?.action?.type !== "work_rule_update") throw new Error("Memory action was not created");
-  if (!String(result?.action?.payload?.assistantMemory || "").includes("2 gündüz")) throw new Error("Previous message was not remembered");
+  if (!String((result?.action?.payload as any)?.assistantMemory || "").includes("2 gündüz")) throw new Error("Previous message was not remembered");
 });
 
 
@@ -32,8 +32,8 @@ Deno.test("Meal allowance recognizes inflected Turkish phrasing", () => {
     shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
   }, []);
   if (result?.action?.type !== "meal_upsert") throw new Error("Meal intent was not recognized");
-  if (result?.action?.payload?.meal_allowance !== 535) throw new Error("Meal amount was not parsed");
-  if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Relative date was not resolved");
+  if ((result?.action?.payload as any)?.meal_allowance !== 535) throw new Error("Meal amount was not parsed");
+  if ((result?.action?.payload as any)?.work_date !== "2026-12-22") throw new Error("Relative date was not resolved");
 });
 
 Deno.test("Everyday request to add meal allowance is normalized", () => {
@@ -51,9 +51,9 @@ Deno.test("Today plus 11 hours plus short 'mesai ek' creates today's attendance 
     shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
   }, []);
   if (result?.action?.type !== "attendance_update") throw new Error("Daily work command was not recognized");
-  if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Today was not resolved using Istanbul date");
-  if (result?.action?.payload?.work_duration_hours !== 11) throw new Error("11-hour duration was not parsed");
-  if (result?.action?.payload?.attended !== true) throw new Error("Attendance was not marked for confirmation");
+  if ((result?.action?.payload as any)?.work_date !== "2026-12-22") throw new Error("Today was not resolved using Istanbul date");
+  if ((result?.action?.payload as any)?.work_duration_hours !== 11) throw new Error("11-hour duration was not parsed");
+  if ((result?.action?.payload as any)?.attended !== true) throw new Error("Attendance was not marked for confirmation");
 });
 
 Deno.test("Today meal entry uses the same date resolver", () => {
@@ -62,7 +62,7 @@ Deno.test("Today meal entry uses the same date resolver", () => {
     shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
   }, []);
   if (result?.action?.type !== "meal_upsert") throw new Error("Meal command with short add wording was not recognized");
-  if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Meal date did not resolve to today");
+  if ((result?.action?.payload as any)?.work_date !== "2026-12-22") throw new Error("Meal date did not resolve to today");
 });
 
 
@@ -72,5 +72,5 @@ Deno.test("Weekday dates resolve against Istanbul today", () => {
     shift_records: [{ work_date: "2026-12-25", shift_type: "day", work_duration_hours: 11 }]
   }, []);
   if (result?.action?.type !== "attendance_update") throw new Error("Weekday work command was not recognized");
-  if (result?.action?.payload?.work_date !== "2026-12-25") throw new Error("This Friday was not resolved correctly");
+  if ((result?.action?.payload as any)?.work_date !== "2026-12-25") throw new Error("This Friday was not resolved correctly");
 });
