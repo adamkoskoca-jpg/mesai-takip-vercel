@@ -43,3 +43,24 @@ Deno.test("Everyday request to add meal allowance is normalized", () => {
   }, []);
   if (result?.action?.type !== "meal_upsert") throw new Error("Everyday meal phrasing was not recognized");
 });
+
+
+Deno.test("Today plus 11 hours plus short 'mesai ek' creates today's attendance draft", () => {
+  const result = buildDeterministicReply("Bugün 11 saat mesai ek", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "attendance_update") throw new Error("Daily work command was not recognized");
+  if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Today was not resolved using Istanbul date");
+  if (result?.action?.payload?.work_duration_hours !== 11) throw new Error("11-hour duration was not parsed");
+  if (result?.action?.payload?.attended !== true) throw new Error("Attendance was not marked for confirmation");
+});
+
+Deno.test("Today meal entry uses the same date resolver", () => {
+  const result = buildDeterministicReply("Bugün yemek 535 TL ek", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "meal_upsert") throw new Error("Meal command with short add wording was not recognized");
+  if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Meal date did not resolve to today");
+});
