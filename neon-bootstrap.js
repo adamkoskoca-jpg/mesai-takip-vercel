@@ -70,7 +70,7 @@ const modules = [
   "/income-expense.js",
   "/pwa-install.js",
   "/theme-overrides.js",
-  "/ai-assistant.js"
+  "/ai-assistant.js?v=20261222-2"
   // AI assistant is loaded after the Neon client and the page extensions.
 ];
 
