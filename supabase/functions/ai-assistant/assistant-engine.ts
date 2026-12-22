@@ -283,7 +283,7 @@ function makeAction(question: string, context: any) {
   const q = normalizeIntent(question);
   const dates = dateMatches(question, context?.today_istanbul).filter(validDate);
   const date = dates[0];
-  const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q);
+  const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q) || /\b(?:mesai|yemek)\s+ek\b/.test(q);
   // A shift-cycle move is a distinct operation, not a single-day shift edit.
   // This first-stage action is deliberately preview-only: it never changes shift_days or user_settings.
   if (/vardiya/.test(q) && /(kaydir|ileri al|geri al|one al)/.test(q)) {
@@ -321,7 +321,7 @@ function makeAction(question: string, context: any) {
   // Overtime is recorded only when the user explicitly says "fazla mesai" / "ek mesai".
   if (/(mesai|calistim|calisma surem)/.test(q) && explicitAdd && !/(fazla mesai|ek mesai|fazla calisma)/.test(q)) {
     if (!date) return {answer:"Çalışma kaydı için tarih belirtin (ör. bugün, dün veya 22.12.2026).",action:null};
-    const h = question.match(/(\\d+(?:[.,]\\d+)?)\s*(?:saat|sa)\\b/i);
+    const h = question.match(/(\d+(?:[.,]\d+)?)\s*(?:saat|sa)\b/i);
     const duration = h ? Number(h[1].replace(",", ".")) : 11;
     if (!Number.isFinite(duration) || duration <= 0 || duration > 24) return {answer:"Çalışma süresini 24 saati aşmayacak şekilde belirtin.",action:null};
     const existing = (context?.shift_records || []).find((item:any) => item.work_date === date);
