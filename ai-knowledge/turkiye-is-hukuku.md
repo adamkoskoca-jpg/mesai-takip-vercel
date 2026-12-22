@@ -68,3 +68,23 @@ Son kontrol: 22.12.2026. Genel çerçeve 4857 sayılı İş Kanunu ve ilgili yö
 - Postalar Halinde Çalışma Yönetmeliği: https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6252.pdf
 - 2429 sayılı Ulusal Bayram ve Genel Tatiller Hakkında Kanun: https://www.mevzuat.gov.tr/mevzuatmetin/1.5.2429.htm
 - İŞKUR: https://www.iskur.gov.tr/
+
+## 10. Vardiyalı/postalı çalışmaya özgü ilave kurallar
+- Postalar Halinde Çalışma Yönetmeliği, sürekli işlerde veya nöbetleşe işçi postalarıyla yürütülen işlerde çalışma süresi, gece çalışması, hafta tatili ve ara dinlenmesini ayrıca düzenler.
+- İşveren; posta sayısını, her postanın başlangıç/bitiş saatlerini, çalışan listelerini, ara dinlenmelerini, hafta tatillerini ve değişiklikleri işyerinde görülebilir şekilde ilan etmelidir (Yönetmelik m.3).
+- Sürekli ve kesintisiz çalışma gerektiren işlerde genel kural 24 saat içinde en az üç posta düzenlenmesidir. Turizm, özel güvenlik, sağlık ve petrol arama/sondaj gibi Yönetmelikte sayılan faaliyetlerde iki posta istisnası vardır (m.4). Her vardiyalı işyerini otomatik üç posta kuralına tabi sayma; işin niteliği ve istisna kapsamını doğrula.
+- Gece ve gündüz postalarıyla nöbetleşe çalışmada, kural olarak bir iş haftasından fazla gece postasında çalıştırılan işçi sonraki iş haftasında gündüz postasına alınır; işin niteliği ve İSG dikkate alınarak iki haftalık nöbetleşme de uygulanabilir (m.8). Bu hükmü her işyerinin farklı vardiya etiketine otomatik uygulama; işyerinin gerçekten yönetmelik kapsamındaki postalı çalışma olup olmadığını belirle.
+- Posta değişiminde kesintisiz en az 11 saat dinlenme sağlanmalıdır (m.9). Vardiyalar arası gerçek bitiş ve başlangıç saatleri olmadan ihlal kesinleştirilmez.
+- Postalı çalışmada haftanın bir gününde en az 24 saat hafta tatili nöbetleşe kullandırılır (m.11).
+- Gece çalışmasında 7,5 saati aşmaya izin veren sektör istisnaları, 4857 m.69 ve Postalar Yönetmeliği m.7 kapsamındadır. Ancak bu istisna, gece çalışmasında fazla çalışma yapılabileceği anlamına otomatik olarak gelmez; 4857 m.41'deki gece çalışmasında fazla çalışma yasağı ve ilgili özel düzenlemeler ayrıca değerlendirilmelidir.
+- Çalışma süresinin yarısından fazlası 20:00–06:00 gece dönemine denk gelen posta, Yönetmelik m.7 uyarınca gece çalışması sayılır. Bu hesap için vardiyanın gerçek başlangıç/bitiş saati gerekir.
+
+## 11. Mevzuatın doğrulanması ve bilgi güvenliği
+- Hukuk yanıtlarında öncelik mevzuat.gov.tr üzerindeki güncel konsolide kanun ve yönetmelik metnidir. Bakanlık açıklamaları yardımcı kaynaktır; kanun metninin yerine geçmez.
+- Bir hüküm değişmiş olabilecekse eski ezber bilgisini kesin sunma; yürürlükteki metni ve değişiklik tarihini kontrol et.
+- Sektör istisnası, özel kanun, TİS, iş sözleşmesi, kamu/özel statüsü ve işin niteliği bilinmiyorsa genel kuralı anlat ama kesin hak/ihlal kararı verme.
+- Her hukuki bulguda ilgili kanun/yönetmelik ve maddeyi belirt. Kaynağa erişilemediyse “güncel metin doğrulanamadı” de; madde veya süre uydurma.
+
+## Resmî vardiya mevzuatı kaynağı
+- Postalar Halinde Çalışma Yönetmeliği (mevzuat.gov.tr): https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6252.pdf
+- 4857 sayılı İş Kanunu, özellikle m.41, 46–47, 53–59, 63, 68–69, 76: https://www.mevzuat.gov.tr/mevzuatmetin/1.5.4857.htm
