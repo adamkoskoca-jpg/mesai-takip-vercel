@@ -50,11 +50,18 @@ const dateMatches = (text: string, todayValue?: string) => {
     else {
       const weekdays: Record<string, number> = {pazar:0,pazartesi:1,sali:2,carsamba:3,persembe:4,cuma:5,cumartesi:6};
       const dayName = Object.keys(weekdays).find(day => new RegExp("\\b" + day + "\\b").test(q));
-      if (dayName && /gecen|geçen|onceki|onceki hafta/.test(q)) {
+      if (dayName) {
         const current = new Date(base).getUTCDay();
-        let diff = (current - weekdays[dayName] + 7) % 7;
-        if (diff === 0) diff = 7;
-        found.unshift(addDays(-diff));
+        const target = weekdays[dayName];
+        const phrase = fold(text);
+        let offset = (target - current + 7) % 7;
+        if (/\\b(?:gecen|onceki)\\b/.test(phrase)) {
+          const daysBack = (current - target + 7) % 7 || 7;
+          offset = -daysBack;
+        } else if (/\\b(?:onumuzdeki hafta|gelecek hafta|sonraki hafta)\\b/.test(phrase)) {
+          offset += 7;
+        }
+        found.unshift(addDays(offset));
       }
     }
   }
