@@ -1,0 +1,23 @@
+name: Assistant engine checks
+
+on:
+  push:
+    branches:
+      - feature/assistant-no-api
+  pull_request:
+    branches:
+      - fix-leave-settings
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run deterministic assistant tests
+        run: deno test --check supabase/functions/ai-assistant/assistant-engine.test.ts
+      - name: Type-check Edge Function
+        run: deno check supabase/functions/ai-assistant/index.ts
