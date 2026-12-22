@@ -9,6 +9,26 @@ const fold = (value: unknown) => String(value ?? "")
   .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
   .replace(/\s+/g, " ").trim();
 
+// Deterministic Turkish intent normalization for common inflections and everyday wording.
+// This improves routing without external language-model or network calls.
+function normalizeIntent(value: string) {
+  let q = fold(value);
+  const replacements: Array<[RegExp, string]> = [
+    [/\\b(?:ogle|oglen) yemeg(?:i|ini|ine|inden)\\b/g, " yemek "],
+    [/\\byemek (?:paras(?:i|ini)|ucret(?:i|ini)|bedel(?:i|ini))\\b/g, " yemek "],
+    [/\\b(?:ekleyebilir misin|ekler misin|eklesene|ekleyiver|kayda al|kayit et)\\b/g, " ekle "],
+    [/\\b(?:yazabilir misin|yazar misin|yazsana)\\b/g, " yaz "],
+    [/\\b(?:kaydedebilir misin|kaydetmen mumkun mu)\\b/g, " kaydet "],
+    [/\\b(?:bugunun|bugunku)\\b/g, " bugun "],
+    [/\\b(?:dunun|dunku)\\b/g, " dun "],
+    [/\\b(?:mesai ucretim|fazla mesaim)\\b/g, " fazla mesai "],
+    [/\\b(?:izin gunum|izin tarihimi)\\b/g, " izin "],
+  ];
+  for (const [pattern, replacement] of replacements) q = q.replace(pattern, replacement);
+  return q.replace(/\\s+/g, " ").trim();
+}
+
+
 const dateMatches = (text: string, todayValue?: string) => {
   const matches = [...text.matchAll(/\b(\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})\b/g)];
   const found = matches.map(m => {
@@ -260,7 +280,7 @@ function cycleAnswer(question: string, context: any) {
 }
 
 function makeAction(question: string, context: any) {
-  const q = fold(question);
+  const q = normalizeIntent(question);
   const dates = dateMatches(question, context?.today_istanbul).filter(validDate);
   const date = dates[0];
   const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q);
@@ -359,7 +379,7 @@ function makeAction(question: string, context: any) {
 }
 
 export function buildDeterministicReply(question: string, context: any, history: any[] = []) {
-  const q=fold(question);
+  const q=normalizeIntent(question);
   if (/hatirla|aklinda tut|unutma/.test(q)) {
     const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
     const candidate=question.replace(/^(?:lutfen\s*)?(?:bunu\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\s*[:,-]?\s*/i,"").trim() || question.replace(/(?:\s+|^)(?:bunu\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\s*[:,-]?$/i,"").trim() || previousUser?.content?.trim();
