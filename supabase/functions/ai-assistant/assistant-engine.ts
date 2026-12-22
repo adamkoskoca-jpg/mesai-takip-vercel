@@ -165,11 +165,11 @@ const literatureKnowledge: Array<{keys:string[],answer:string}> = [
 
 function literatureReply(q: string) {
   const matches = literatureKnowledge.filter(item => item.keys.some(key => q.includes(fold(key))));
-  if (matches.length) return matches.slice(0,4).map(item => item.answer).join("\\n\\n");
+  if (matches.length) return matches.slice(0,4).map(item => item.answer).join("\n\n");
   if (/turk edebiyati|edebiyat donem|edebiyat akim|edebiyat tarihi/.test(q)) {
     return "Türk edebiyatı ana hatlarıyla şu dönemlerde incelenir: İslamiyet öncesi sözlü ve yazılı edebiyat; İslamiyet'e geçiş dönemi; Halk edebiyatı ve Divan edebiyatı; Tanzimat; Servet-i Fünun; Fecr-i Âti; Millî Edebiyat; Cumhuriyet dönemi. Bu dönemler kesin duvarlarla ayrılmaz; aynı yıllarda farklı gelenekler birlikte sürebilir. İstersen bir dönemi, sanatçıyı, eseri veya edebî terimi ayrı ayrı açıklayabilirim.";
   }
-  if (/sozluk|kelime anlami|ne demek|ne anlama gelir|edebi sanat|nazim bicimi|siir olcusu/.test(q)) {
+  if (/sozluk|soz(c|ç)uk|kelime|ne demek|ne anlama gelir|edebi sanat|nazim bicimi|siir olcusu/.test(q)) {
     return "Türkçe söz varlığı ve edebiyat terimleri için çevrimdışı, seçilmiş bir sözlük/bilgi tabanı kullanıyorum. Kelimeyi veya terimi doğrudan yaz; anlamını, köken notunu bildiğim ölçüde, örnek kullanımını ve edebiyattaki yerini açıklayayım. Bu derleme TDK'nin eksiksiz sözlüğü değildir.";
   }
   return null;
@@ -182,7 +182,7 @@ function legalKnowledgeReply(q: string, raw: unknown) {
   const terms = q.split(/[^a-z0-9]+/).filter(word => word.length >= 4 && !["hakkim","nedir","nasil","icin","olan","gore","bana","benim","isler","kanunu"].includes(word));
   if (/is kanunu|is hukuku|mevzuat|calisan haklari|tum haklar/.test(q)) {
     const headings = sections.map(section => section.match(/^## .+/m)?.[0]).filter(Boolean);
-    return "İş hukuku bilgi tabanım şu başlıkları kapsıyor:\\n" + headings.join("\\n") + "\\n\\nSorunu bu başlıklardan biriyle ilişkilendirerek yazarsan ilgili maddeyi, genel kuralı, istisnayı ve uygulama adımını açıklayabilirim. Genel kaynak: 4857 sayılı İş Kanunu ve ilgili yönetmelikler. Somut hak değerlendirmesinde işçi statüsü, sektör, sözleşme ve fiilî çalışma saatleri önemlidir.";
+    return "İş hukuku bilgi tabanım şu başlıkları kapsıyor:\\n" + headings.join("\n") + "\n\nSorunu bu başlıklardan biriyle ilişkilendirerek yazarsan ilgili maddeyi, genel kuralı, istisnayı ve uygulama adımını açıklayabilirim. Genel kaynak: 4857 sayılı İş Kanunu ve ilgili yönetmelikler. Somut hak değerlendirmesinde işçi statüsü, sektör, sözleşme ve fiilî çalışma saatleri önemlidir.";
   }
   const ranked = sections.map(section => {
     const normalized = fold(section);
@@ -190,7 +190,7 @@ function legalKnowledgeReply(q: string, raw: unknown) {
     return {section,score};
   }).filter(x => x.score > 0).sort((a,b)=>b.score-a.score).slice(0,2);
   if (!ranked.length) return null;
-  return "İş hukuku bilgi tabanından ilgili bölümler:\\n\\n" + ranked.map(x=>x.section.trim()).join("\\n\\n");
+  return "İş hukuku bilgi tabanından ilgili bölümler:\\n\\n" + ranked.map(x=>x.section.trim()).join("\n\n");
 }
 
 const shiftLabel = (value: string) => value === "day" ? "Gündüz" : value === "night" ? "Gece" : "İzin";
@@ -362,12 +362,12 @@ export function buildDeterministicReply(question: string, context: any, history:
   const q=fold(question);
   if (/hatirla|aklinda tut|unutma/.test(q)) {
     const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
-    const candidate=question.replace(/^(lutfen\\s*)?(bunu|sunlari|soylediklerimi)?\\s*(hatirla|aklinda tut|unutma)\\s*[:,-]?/i,"").trim() || previousUser?.content?.trim();
+    const candidate=question.replace(/^(?:lutfen\\s*)?(?:bunu\\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\\s*[:,-]?\\s*/i,"").trim() || question.replace(/(?:\\s+|^)(?:bunu\\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\\s*[:,-]?$/i,"").trim() || previousUser?.content?.trim();
     if (!candidate) return {answer:"Hafızaya almamı istediğin bilgiyi açıkça yaz. Örneğin: “Vardiya düzenim 2 gündüz, 2 gece, 2 izin; bunu hatırla.”",action:null};
     const existing=String(context?.work_rule_profile?.assistantMemory||"").trim();
-    const entries=existing ? existing.split("\\n").map((x:string)=>x.trim()).filter(Boolean) : [];
+    const entries=existing ? existing.split("\n").map((x:string)=>x.trim()).filter(Boolean) : [];
     if (!entries.some((x:string)=>fold(x)===fold(candidate))) entries.push(candidate.slice(0,700));
-    const memory=entries.slice(-12).join("\\n").slice(-3500);
+    const memory=entries.slice(-12).join("\n").slice(-3500);
     return {answer:"Şu bilgiyi kişisel asistan hafızana kaydetmek için onay taslağı hazırladım:\\n“"+candidate.slice(0,700)+"”\\nOnaylamadan kaydedilmeyecek.",action:{type:"work_rule_update",payload:{assistantMemory:memory}}};
   }
   if (/ne hatirliyorsun|hafizamda ne var|benim hakkimda ne biliyorsun/.test(q)) {
