@@ -43,6 +43,17 @@ function payPeriodFor(date: string, preference: any, settings: any) {
   return { start: start.toISOString().slice(0,10), end: end.toISOString().slice(0,10) };
 }
 
+function selectedRange(context: any, question: string) {
+  const today = String(context?.today_istanbul || new Date().toISOString().slice(0,10));
+  if (fold(question).includes("bu ay")) {
+    const d = new Date(today + "T00:00:00Z");
+    return { start: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0,10), end: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).toISOString().slice(0,10) };
+  }
+  const preference = context?.payroll_period_preference;
+  if (preference?.start_date && preference?.end_date) return { start: preference.start_date, end: preference.end_date };
+  return payPeriodFor(today, null, context?.user_settings);
+}
+
 function auditText(audit: any) {
   const out: string[] = ["Kayıt denetimi — ön inceleme"];
   const weeks = audit?.weekly_work_review || [];
@@ -123,16 +134,18 @@ export function buildDeterministicReply(question: string, context: any) {
   if(action) return action;
   if (/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
   if (/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)) {
-    const shifts=(context?.shift_records||[]).filter((s:any)=>s.attended===true && s.work_date<=context.today_istanbul);
+    const range=selectedRange(context,question);
+    const shifts=(context?.shift_records||[]).filter((s:any)=>s.attended===true && s.work_date>=range.start && s.work_date<=range.end);
     const total=shifts.reduce((sum:number,s:any)=>sum+Number(s.work_duration_hours||0)+Number(s.extra_shift_hours||0),0);
-    return {answer:"Kayıtlı ve işe gidildiği onaylanmış vardiyalarda toplam "+hours(total)+" saat görünüyor ("+shifts.length+" vardiya). Bu toplam, yalnızca mevcut kayıtlara dayanır; işaretlenmemiş vardiyalar dahil değildir.",action:null};
+    return {answer:range.start+" – "+range.end+" döneminde kayıtlı ve işe gidildiği onaylanmış toplam "+hours(total)+" saat görünüyor ("+shifts.length+" vardiya). Bu toplam yalnızca seçili dönem ve mevcut kayıtlara dayanır; işaretlenmemiş vardiyalar dahil değildir.",action:null};
   }
   for(const item of legal){if(item.keys.some(k=>q.includes(fold(k))))return {answer:item.answer,action:null};}
   if(/gelir|gider|harcama|kazanc/.test(q)){
-    const entries=context?.income_expense_records||[];
+    const range=selectedRange(context,question);
+    const entries=(context?.income_expense_records||[]).filter((e:any)=>e.entry_date>=range.start && e.entry_date<=range.end);
     const income=entries.filter((e:any)=>e.entry_type==="income").reduce((s:number,e:any)=>s+Number(e.amount||0),0);
     const expense=entries.filter((e:any)=>e.entry_type==="expense").reduce((s:number,e:any)=>s+Number(e.amount||0),0);
-    return {answer:"Son 12 aylık kayıt aralığında listelenen gelir toplamı "+trMoney(income)+" TL, gider toplamı "+trMoney(expense)+" TL; fark "+trMoney(income-expense)+" TL. Bu, yalnızca uygulamaya girilmiş kayıtların toplamıdır.",action:null};
+    return {answer:range.start+" – "+range.end+" döneminde kayıtlı gelir toplamı "+trMoney(income)+" TL, gider toplamı "+trMoney(expense)+" TL; fark "+trMoney(income-expense)+" TL. Bu, yalnızca seçili döneme girilmiş kayıtların toplamıdır.",action:null};
   }
   if(/merhaba|selam|iyi gunler|iyi aksamlar/.test(q)) return {answer:"Merhaba! Vardiya, mesai, izin, yemek ve gelir-gider kayıtlarını inceleyebilirim. Örneğin “mesai kayıtlarımı denetle” veya “fazla mesai hakkım nedir?” yazabilirsiniz.",action:null};
   return {answer:"Bu isteği mevcut anahtarsız yardımcı motorun tanıdığı bir konuya eşleyemedim. Şunları yapabilirim: mesai/katılım denetimi, fazla çalışma ve izin hakları hakkında bilgi, kayıtlı saat ve gelir-gider özeti, tarih belirterek vardiya/izin/yemek/gelir-gider taslağı hazırlama. Daha serbest sohbet ve her cümleyi anlayan bir dil modeli bu sürümde yok; bu sistem dış API kullanmadan kurallarla çalışır.",action:null};
