@@ -128,9 +128,15 @@ function makeAction(question: string, context: any) {
   return null;
 }
 
-export function buildDeterministicReply(question: string, context: any) {
+export function buildDeterministicReply(question: string, context: any, history: any[] = []) {
   const q=fold(question);
-  const action=makeAction(question,context);
+  let action=makeAction(question,context);
+  if(!action && history.length > 1) {
+    const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
+    const previousAssistant=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="assistant" && typeof m.content==="string");
+    const askedForDetails=previousAssistant && /tarih|tutar|izin turu|vardiya turu|baslangic tarih/i.test(fold(previousAssistant.content));
+    if(previousUser && askedForDetails) action=makeAction(previousUser.content+" "+question,context);
+  }
   if(action) return action;
   if (/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
   if (/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)) {
