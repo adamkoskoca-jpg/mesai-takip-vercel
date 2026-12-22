@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { neon, neonConfigured } from './neon'
+import { FinanceEntryForm } from './FinanceEntryForm'
 
 type Session = { user: { id: string; email?: string; name?: string } }
 type ShiftDay = { id: string; work_date: string; shift_type: string; work_duration_hours: number; extra_shift_hours: number; attended: boolean; meal_allowance: number }
@@ -71,6 +72,17 @@ export default function App() {
     finally { setBusy(false) }
   }
 
+  async function toggleAttendance(item: ShiftDay) {
+    if (!neon) return
+    setBusy(true); setError('')
+    try {
+      const result = await neon.from('shift_days').update({ attended: !item.attended }).eq('id', item.id)
+      if (result.error) throw result.error
+      await loadData()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Devam durumu güncellenemedi.') }
+    finally { setBusy(false) }
+  }
+
   async function signOut() {
     if (!neon) return
     await neon.auth.signOut()
@@ -94,10 +106,10 @@ export default function App() {
     <nav className="tabs"><button className={tab === 'shifts' ? 'active' : ''} onClick={() => setTab('shifts')}>Vardiyalar</button><button className={tab === 'finance' ? 'active' : ''} onClick={() => setTab('finance')}>Gelir–Gider</button></nav>
     {error && <p className="error notice">{error}</p>}{busy && <p className="muted notice">Kayıtlar yükleniyor…</p>}
     {tab === 'shifts' ? <section className="panel"><div className="section-head"><h2>Son vardiyalar</h2><span className="muted">{shifts.length} kayıt</span></div>
-      {shifts.length === 0 ? <p className="muted">Henüz vardiya kaydı bulunamadı.</p> : <div className="table-wrap"><table><thead><tr><th>Tarih</th><th>Vardiya</th><th>Saat</th><th>Durum</th><th>Yemek</th></tr></thead><tbody>{shifts.map(x => <tr key={x.id}><td>{dateLabel(x.work_date)}</td><td>{x.shift_type}</td><td>{Number(x.work_duration_hours) + Number(x.extra_shift_hours)} sa</td><td><span className={x.attended ? 'pill yes' : 'pill'}>{x.attended ? 'Gidildi' : 'Planlı'}</span></td><td>{money(Number(x.meal_allowance))}</td></tr>)}</tbody></table></div>}
-    </section> : <section className="panel"><div className="section-head"><h2>Gelir–Gider kayıtları</h2><span className="muted">{entries.length} kayıt</span></div>
+      {shifts.length === 0 ? <p className="muted">Henüz vardiya kaydı bulunamadı.</p> : <div className="table-wrap"><table><thead><tr><th>Tarih</th><th>Vardiya</th><th>Saat</th><th>Durum</th><th>Yemek</th></tr></thead><tbody>{shifts.map(x => <tr key={x.id}><td>{dateLabel(x.work_date)}</td><td>{x.shift_type}</td><td>{Number(x.work_duration_hours) + Number(x.extra_shift_hours)} sa</td><td><button className={x.attended ? 'inline-action done' : 'inline-action'} onClick={() => void toggleAttendance(x)}>{x.attended ? 'Gidildi ✓' : 'İşe gittim'}</button></td><td>{money(Number(x.meal_allowance))}</td></tr>)}</tbody></table></div>}
+    </section> : <><FinanceEntryForm onSaved={() => void loadData()} /><section className="panel"><div className="section-head"><h2>Gelir–Gider kayıtları</h2><span className="muted">{entries.length} kayıt</span></div>
       {entries.length === 0 ? <p className="muted">Henüz gelir veya gider kaydı bulunamadı.</p> : <div className="table-wrap"><table><thead><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th></tr></thead><tbody>{entries.map(x => <tr key={x.id}><td>{dateLabel(x.entry_date)}</td><td>{x.entry_type === 'income' ? 'Gelir' : 'Gider'}</td><td>{x.category}</td><td>{x.description || '—'}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div>}
-    </section>}
+    </section></>}
     <footer>Neon test ortamı · Canlı sistemden ayrı</footer>
   </main>
 }
