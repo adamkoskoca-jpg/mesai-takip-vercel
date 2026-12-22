@@ -169,3 +169,11 @@ Deno.test("assistant explains night-to-day shift rotation conditionally", () => 
   assert(result.answer.includes("iki haftalık nöbetleşme"), "must mention two-week rotation option");
   assert(result.answer.includes("yönetmelik kapsamındaki"), "must qualify by regulation scope");
 });
+
+
+Deno.test("assistant uses the current 2026 maternity leave text", () => {
+  const result = buildDeterministicReply("2026 güncel doğum izni ve süt izni kaç gün?", baseContext);
+  assert(result.answer.includes("24 hafta"), "must use the current 24-week maternity leave period");
+  assert(result.answer.includes("1,5 saat"), "must explain daily breastfeeding leave");
+  assert(result.answer.includes("10 gün ücretsiz izin"), "must include the foster-family leave amendment");
+});
