@@ -111,6 +111,7 @@ Deno.serve(async (req: Request) => {
         .map((item: any) => item.user_id));
       const usersOnLeave = new Set(leaveRows.map((item: any) => item.user_id));
 
+      let sent = 0;
       async function sendReminder(userId: string, kind: string, title: string, message: string) {
         const { data: claim, error: claimError } = await admin.from("notification_log")
           .insert({ user_id: userId, kind, work_date: tomorrow })
@@ -158,7 +159,6 @@ Deno.serve(async (req: Request) => {
         return delivered;
       }
 
-      let sent = 0;
       let notifiedUsers = 0;
       let shiftNotifications = 0;
       let annualLeaveNotifications = 0;
