@@ -290,7 +290,7 @@ function makeAction(question: string, context: any) {
   const q = normalizeIntent(question);
   const dates = dateMatches(question, context?.today_istanbul).filter(validDate);
   const date = dates[0];
-  const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q) || /\b(?:mesai|yemek)\s+ek\b/.test(q);
+  const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q) || /\bmesai\b.*\bek\b/.test(q) || /\byemek\b.*\bek\b/.test(q);
   // A shift-cycle move is a distinct operation, not a single-day shift edit.
   // This first-stage action is deliberately preview-only: it never changes shift_days or user_settings.
   if (/vardiya/.test(q) && /(kaydir|ileri al|geri al|one al)/.test(q)) {
