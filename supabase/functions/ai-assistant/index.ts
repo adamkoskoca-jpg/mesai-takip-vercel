@@ -231,6 +231,31 @@ Deno.serve(async (req: Request) => {
       .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1200) }));
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") return json({ error: "Bir soru veya istek yazın." }, 400);
 
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul" }).format(new Date());
+    const from = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+    const to = new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
+    const [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR, payrollR] = await Promise.all([
+      admin.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes").eq("user_id", userId).maybeSingle(),
+      admin.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,meal_allowance,attended,note").eq("user_id", userId).gte("work_date", from).lte("work_date", to).order("work_date", { ascending: true }).limit(400),
+      admin.from("planned_leaves").select("id,start_date,end_date,leave_type,note").eq("user_id", userId).gte("end_date", from).lte("start_date", to).order("start_date", { ascending: true }).limit(80),
+      admin.from("income_expense_entries").select("id,entry_type,entry_date,category,description,amount,period_start,period_end").eq("user_id", userId).gte("entry_date", from).lte("entry_date", to).order("entry_date", { ascending: false }).limit(80),
+      admin.from("work_rule_profiles").select("profile").eq("user_id", userId).maybeSingle(),
+      admin.from("public_holidays").select("holiday_date,title,deduction_hours").gte("holiday_date", from).lte("holiday_date", to).order("holiday_date", { ascending: true }).limit(100),
+      admin.from("payroll_period_preferences").select("start_date,end_date,updated_at").eq("user_id", userId).maybeSingle(),
+    ]);
+    for (const r of [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR, payrollR]) if (r.error) throw r.error;
+    const context = {
+      today_istanbul: today,
+      user_settings: settingsR.data || {},
+      work_rule_profile: rulesR.data?.profile || {},
+      shift_records: shiftsR.data || [],
+      leave_records: leavesR.data || [],
+      income_expense_records: moneyR.data || [],
+      public_holidays: holidaysR.data || [],
+      payroll_period_preference: payrollR.data || null,
+      proactive_audit: buildAudit(shiftsR.data || [], leavesR.data || [], today, settingsR.data || {}, rulesR.data?.profile || {}),
+    };
+
     const question = safeMessages[safeMessages.length - 1].content;
     const parsed = buildDeterministicReply(question, context, safeMessages);
     const answer = typeof parsed?.answer === "string" ? parsed.answer.slice(0, 3500) : "İsteğinizi anlayamadım. Lütfen daha açık yazın.";
