@@ -409,6 +409,15 @@ export function buildDeterministicReply(question: string, context: any, history:
     if(previousUser && askedForDetails) action=makeAction(previousUser.content+" "+question,context);
   }
   if(action) return action;
+  if (/bugun.*(gunlerden ne|hangi gun|haftanin hangi gunu)|hangi gun.*bugun|bugun ne gun/.test(q)) {
+    const today = String(context?.today_istanbul || "");
+    if (!validDate(today)) return {answer:"Bugünün tarihini uygulama bağlamından alamadım. Tarih ayarını kontrol edin.",action:null};
+    const weekday = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"][new Date(today+"T00:00:00Z").getUTCDay()];
+    return {answer:"Bugün "+weekday+", "+dateTR(today)+".",action:null};
+  }
+  if (/(mesai|vardiya|calisma).*(verilmiyor|vermiyor|yazilmiyor|atanmiyor)|(?:is|vardiya|mesai) vermiyor|calistirmiyor/.test(q)) {
+    return {answer:"Mesai veya vardiya verilmemesi durumunda önce bunun geçici planlama mı, ücretli/ücretsiz izin mi, yoksa işverenin seni çalışmaya hazır olduğun hâlde iş vermemesi mi olduğunu netleştir. Şunları yap:\\n1. Vardiya çizelgesini, önceki çalışma düzenini, puantajı ve bordroları sakla.\\n2. İşverene/İK'ya yazılı olarak hangi tarihlerde çalışmaya hazır olduğunu ve neden vardiya verilmediğini sor; yazılı yanıt iste.\\n3. Ücretsiz izin veya istifa dilekçesini baskı altında imzalama; devamsızlık oluşmaması için işe hazır olduğunu yazılı bildir ve verilen talimatları kayıt altında tut.\\n4. Ücret ve çalışma koşullarındaki değişiklikleri yazılı belgelerle karşılaştır. İşverenin iş vermemesi hâlinde ücret hakkı somut sözleşme ve olaylara göre doğabilir; otomatik olarak her durumda aynı sonuç çıkmaz.\\n5. Belgelerinle ALO 170'ten bilgi alabilir veya iş hukuku avukatına/ sendikana danışabilirsin.\\n\\nSana daha net yol gösterebilmem için: İşveren hiç vardiya mı yazmıyor, yoksa çalıştığın hâlde mesai ücretini mi ödemiyor?",action:null};
+  }
   if (/vardiya dongu|vardiya takvim|vardiya plan|vardiya.*hesapla|14 gunluk.*vardiya|hangi vardiya|vardiyam ne|calisma dongu|nobet dongu/.test(q)) return {answer:cycleAnswer(question,context),action:null};
   if (/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
   if (/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)) {
