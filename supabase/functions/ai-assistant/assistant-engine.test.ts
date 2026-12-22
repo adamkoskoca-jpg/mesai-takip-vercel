@@ -143,3 +143,29 @@ Deno.test("fractional daily cycle block is rejected rather than rounded", () => 
   const result = buildDeterministicReply("Vardiya takvimimi hesapla", context);
   assert(result.answer.includes("tam gün olmayan"), "fractional block must be rejected");
 });
+
+
+Deno.test("assistant explains core rotating-shift worker protections", () => {
+  const result = buildDeterministicReply("Vardiyalı çalışanların hakları nelerdir?", baseContext);
+  assert(result.answer.includes("11 saat"), "must explain minimum inter-shift rest");
+  assert(result.answer.includes("24 saat"), "must explain weekly rest");
+  assert(result.answer.includes("7,5 saat"), "must explain night-work limit");
+  assert(result.answer.includes("m.8"), "must explain shift rotation regulation");
+});
+
+Deno.test("assistant does not declare a 2+2+2 cycle automatically illegal", () => {
+  const result = buildDeterministicReply("2+2+2 vardiya düzeni yasal mı?", baseContext);
+  assert(result.answer.includes("tek bir 2+2+2"), "must not make a categorical legal conclusion");
+  assert(result.answer.includes("sözleşme/TİS"), "must check contract and collective agreement");
+});
+
+Deno.test("assistant explains the separate daily 11-hour cap", () => {
+  const result = buildDeterministicReply("Günlük 11 saat çalışma sınırı nedir?", baseContext);
+  assert(result.answer.includes("4857 m.63"), "must cite statutory article");
+});
+
+Deno.test("assistant explains night-to-day shift rotation conditionally", () => {
+  const result = buildDeterministicReply("Gece gündüz posta değişimi nasıl olmalı?", baseContext);
+  assert(result.answer.includes("iki haftalık nöbetleşme"), "must mention two-week rotation option");
+  assert(result.answer.includes("yönetmelik kapsamındaki"), "must qualify by regulation scope");
+});
