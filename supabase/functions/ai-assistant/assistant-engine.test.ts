@@ -64,3 +64,13 @@ Deno.test("Today meal entry uses the same date resolver", () => {
   if (result?.action?.type !== "meal_upsert") throw new Error("Meal command with short add wording was not recognized");
   if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Meal date did not resolve to today");
 });
+
+
+Deno.test("Weekday dates resolve against Istanbul today", () => {
+  const result = buildDeterministicReply("Bu cuma 11 saat mesai ekle", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2026-12-25", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "attendance_update") throw new Error("Weekday work command was not recognized");
+  if (result?.action?.payload?.work_date !== "2026-12-25") throw new Error("This Friday was not resolved correctly");
+});
