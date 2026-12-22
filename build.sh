@@ -43,8 +43,10 @@ icons=out/"icons"; icons.mkdir(exist_ok=True)
 for n in (192,512): (icons/f"icon-{n}.png").write_bytes(png_icon(n))
 # Fail the build if the selected application bundle or any loaded script is absent.
 html=(out/"index.html").read_text(encoding="utf-8")
+bootstrap=(out/"neon-bootstrap.js").read_text(encoding="utf-8")
+if "/neon-bootstrap.js" not in html: raise SystemExit("index.html is missing the Neon bootstrap reference")
 for required in ("/assets/index-manual-payroll.js", "/income-expense.js", "/overtime-calculator.js"):
-    if required not in html: raise SystemExit(f"index.html is missing required app reference: {required}")
+    if required not in bootstrap: raise SystemExit(f"neon-bootstrap.js is missing required app reference: {required}")
     target=out/required.lstrip("/")
     if not target.is_file(): raise SystemExit(f"Required deployed file is missing: {target}")
 print(f"Prepared Cloudflare dist with {sum(1 for p in out.rglob('*') if p.is_file())} files.")
