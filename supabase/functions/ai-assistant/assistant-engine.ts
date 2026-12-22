@@ -182,7 +182,7 @@ function legalKnowledgeReply(q: string, raw: unknown) {
   const terms = q.split(/[^a-z0-9]+/).filter(word => word.length >= 4 && !["hakkim","nedir","nasil","icin","olan","gore","bana","benim","isler","kanunu"].includes(word));
   if (/is kanunu|is hukuku|mevzuat|calisan haklari|tum haklar/.test(q)) {
     const headings = sections.map(section => section.match(/^## .+/m)?.[0]).filter(Boolean);
-    return "İş hukuku bilgi tabanım şu başlıkları kapsıyor:\\n" + headings.join("\n") + "\n\nSorunu bu başlıklardan biriyle ilişkilendirerek yazarsan ilgili maddeyi, genel kuralı, istisnayı ve uygulama adımını açıklayabilirim. Genel kaynak: 4857 sayılı İş Kanunu ve ilgili yönetmelikler. Somut hak değerlendirmesinde işçi statüsü, sektör, sözleşme ve fiilî çalışma saatleri önemlidir.";
+    return "İş hukuku bilgi tabanım şu başlıkları kapsıyor:\n" + headings.join("\n") + "\n\nSorunu bu başlıklardan biriyle ilişkilendirerek yazarsan ilgili maddeyi, genel kuralı, istisnayı ve uygulama adımını açıklayabilirim. Genel kaynak: 4857 sayılı İş Kanunu ve ilgili yönetmelikler. Somut hak değerlendirmesinde işçi statüsü, sektör, sözleşme ve fiilî çalışma saatleri önemlidir.";
   }
   const ranked = sections.map(section => {
     const normalized = fold(section);
@@ -190,7 +190,7 @@ function legalKnowledgeReply(q: string, raw: unknown) {
     return {section,score};
   }).filter(x => x.score > 0).sort((a,b)=>b.score-a.score).slice(0,2);
   if (!ranked.length) return null;
-  return "İş hukuku bilgi tabanından ilgili bölümler:\\n\\n" + ranked.map(x=>x.section.trim()).join("\n\n");
+  return "İş hukuku bilgi tabanından ilgili bölümler:\n\n" + ranked.map(x=>x.section.trim()).join("\n\n");
 }
 
 const shiftLabel = (value: string) => value === "day" ? "Gündüz" : value === "night" ? "Gece" : "İzin";
@@ -268,7 +268,7 @@ function makeAction(question: string, context: any) {
   // This first-stage action is deliberately preview-only: it never changes shift_days or user_settings.
   if (/vardiya/.test(q) && /(kaydir|ileri al|geri al|one al)/.test(q)) {
     if (!date) return { answer:"Vardiya kaydırma taslağı için başlangıç tarihini yazın (ör. 22.01.2027).", action:null };
-    const amountMatch = q.match(/(bir|1|iki|2|uc|3)\\s*(?:gun|gunluk)/);
+    const amountMatch = q.match(/(bir|1|iki|2|uc|3)\s*(?:gun|gunluk)/);
     const amountWord = amountMatch?.[1] || "1";
     const days = ({bir:1,iki:2,uc:3,"1":1,"2":2,"3":3} as any)[amountWord] || 1;
     const direction = /(geri al|geriye|geri kaydir)/.test(q) ? -1 : 1;
@@ -301,7 +301,7 @@ function makeAction(question: string, context: any) {
   // Overtime is recorded only when the user explicitly says "fazla mesai" / "ek mesai".
   if (/(mesai|calistim|calisma surem)/.test(q) && explicitAdd && !/(fazla mesai|ek mesai|fazla calisma)/.test(q)) {
     if (!date) return {answer:"Çalışma kaydı için tarih belirtin (ör. bugün, dün veya 22.12.2026).",action:null};
-    const h = question.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:saat|sa)\\b/i);
+    const h = question.match(/(\\d+(?:[.,]\\d+)?)\s*(?:saat|sa)\\b/i);
     const duration = h ? Number(h[1].replace(",", ".")) : 11;
     if (!Number.isFinite(duration) || duration <= 0 || duration > 24) return {answer:"Çalışma süresini 24 saati aşmayacak şekilde belirtin.",action:null};
     const existing = (context?.shift_records || []).find((item:any) => item.work_date === date);
@@ -362,17 +362,17 @@ export function buildDeterministicReply(question: string, context: any, history:
   const q=fold(question);
   if (/hatirla|aklinda tut|unutma/.test(q)) {
     const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
-    const candidate=question.replace(/^(?:lutfen\\s*)?(?:bunu\\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\\s*[:,-]?\\s*/i,"").trim() || question.replace(/(?:\\s+|^)(?:bunu\\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\\s*[:,-]?$/i,"").trim() || previousUser?.content?.trim();
+    const candidate=question.replace(/^(?:lutfen\s*)?(?:bunu\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\s*[:,-]?\s*/i,"").trim() || question.replace(/(?:\s+|^)(?:bunu\s*)?(?:hat[ıi]rla|akl[ıi]nda tut|unutma)\s*[:,-]?$/i,"").trim() || previousUser?.content?.trim();
     if (!candidate) return {answer:"Hafızaya almamı istediğin bilgiyi açıkça yaz. Örneğin: “Vardiya düzenim 2 gündüz, 2 gece, 2 izin; bunu hatırla.”",action:null};
     const existing=String(context?.work_rule_profile?.assistantMemory||"").trim();
     const entries=existing ? existing.split("\n").map((x:string)=>x.trim()).filter(Boolean) : [];
     if (!entries.some((x:string)=>fold(x)===fold(candidate))) entries.push(candidate.slice(0,700));
     const memory=entries.slice(-12).join("\n").slice(-3500);
-    return {answer:"Şu bilgiyi kişisel asistan hafızana kaydetmek için onay taslağı hazırladım:\\n“"+candidate.slice(0,700)+"”\\nOnaylamadan kaydedilmeyecek.",action:{type:"work_rule_update",payload:{assistantMemory:memory}}};
+    return {answer:"Şu bilgiyi kişisel asistan hafızana kaydetmek için onay taslağı hazırladım:\n“"+candidate.slice(0,700)+"”\nOnaylamadan kaydedilmeyecek.",action:{type:"work_rule_update",payload:{assistantMemory:memory}}};
   }
   if (/ne hatirliyorsun|hafizamda ne var|benim hakkimda ne biliyorsun/.test(q)) {
     const memory=String(context?.work_rule_profile?.assistantMemory||"").trim();
-    return {answer:memory ? "Kayıtlı kişisel asistan notların:\\n"+memory : "Henüz kişisel asistan hafızasına ayrıca kaydedilmiş not yok. Vardiya, mesai, izin, yemek ve gelir-gider verilerini ise uygulamadaki kayıtlarından okuyabiliyorum.",action:null};
+    return {answer:memory ? "Kayıtlı kişisel asistan notların:\n"+memory : "Henüz kişisel asistan hafızasına ayrıca kaydedilmiş not yok. Vardiya, mesai, izin, yemek ve gelir-gider verilerini ise uygulamadaki kayıtlarından okuyabiliyorum.",action:null};
   }
   let action=makeAction(question,context);
   if(!action && history.length > 1) {
