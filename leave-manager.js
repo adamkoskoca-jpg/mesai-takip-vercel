@@ -1,7 +1,8 @@
 (()=>{
 "use strict";
+const URL="https://dtimfuvwzfuidyggnuxu.supabase.co",KEY="sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide";
 if(!window.supabase?.createClient)return;
-const db=window.supabase.createClient(),types={annual:"Yıllık izin",excuse:"Mazeret izni",unpaid:"Ücretsiz izin",other:"Diğer izin"};
+const db=window.supabase.createClient(URL,KEY),types={annual:"Yıllık izin",excuse:"Mazeret izni",unpaid:"Ücretsiz izin",other:"Diğer izin"};
 let user=null,rows=[],settings={},editing=null,month=new Date(new Date().getFullYear(),new Date().getMonth(),1),card=null,loading=false,loadedUserId=null;
 const norm=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("tr-TR");
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
