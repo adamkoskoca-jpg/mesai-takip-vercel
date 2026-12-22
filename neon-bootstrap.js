@@ -68,6 +68,7 @@ const modules = [
   "/leave-manager.js",
   "/overtime-calculator.js",
   "/income-expense.js",
+  "/ai-assistant.js",
   "/theme-overrides.js"
 ];
 
