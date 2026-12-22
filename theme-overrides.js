@@ -92,12 +92,12 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  [class*="_headerActions_14irx_10"]{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important}
  [class*="_headerActions_14irx_10"] button{white-space:nowrap!important;word-break:keep-all!important;padding-left:10px!important;padding-right:10px!important}
  /* Maaş dönemi: iki tarih seçici ve aradaki çizgi aynı satırda. */
- [class*="_sectionHeading_14irx_1"]{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
- [class*="_sectionHeading_14irx_1"]>div:first-child{flex:0 0 31%!important;min-width:112px!important}
- [class*="_sectionHeading_14irx_1"] h2{font-size:clamp(19px,5.4vw,22px)!important;line-height:1.05!important}
- [class*="_period_14irx_1"]{display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:68%!important;align-items:center!important;justify-content:center!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap!important;padding:7px 6px!important}
- [class*="_period_14irx_1"] input[type="date"]{display:block!important;flex:1 1 0!important;width:1%!important;min-width:0!important;max-width:50%!important;box-sizing:border-box!important;padding:7px 4px!important;font-size:12px!important}
- [class*="_period_14irx_1"]>span{flex:0 0 auto!important}
+ [class*="_summary_14irx_1"] [class*="_sectionHeading_14irx_1"]{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+ [class*="_summary_14irx_1"] [class*="_sectionHeading_14irx_1"]>div:first-child{flex:0 0 31%!important;min-width:112px!important}
+ [class*="_summary_14irx_1"] [class*="_sectionHeading_14irx_1"] h2{font-size:clamp(19px,5.4vw,22px)!important;line-height:1.05!important}
+ [class*="_summary_14irx_1"] [class*="_period_14irx_1"]{display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:68%!important;align-items:center!important;justify-content:center!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap!important;padding:7px 6px!important}
+ [class*="_summary_14irx_1"] [class*="_period_14irx_1"] input[type="date"]{display:block!important;flex:1 1 0!important;width:1%!important;min-width:0!important;max-width:50%!important;box-sizing:border-box!important;padding:7px 4px!important;font-size:12px!important}
+ [class*="_summary_14irx_1"] [class*="_period_14irx_1"]>span{flex:0 0 auto!important}
 }
 
 `;
