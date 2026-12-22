@@ -18,9 +18,10 @@ const dateMatches = (text: string) => {
     return parts[2] + "-" + parts[1].padStart(2, "0") + "-" + parts[0].padStart(2, "0");
   });
 };
-const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + "T00:00:00Z"));
+const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s + "T00:00:00Z")) && new Date(s + "T00:00:00Z").toISOString().slice(0,10) === s;
 const moneyFrom = (text: string) => {
-  const m = text.match(/(?:^|\s)(\d[\d. ]*(?:,\d{1,2})?)(?:\s*(?:tl|₺|lira))?(?:\s|$)/i);
+  const withoutDates = text.replace(/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})\b/g, " ");
+  const m = withoutDates.match(/(?:^|\s)(\d[\d. ]*(?:,\d{1,2})?)(?:\s*(?:tl|₺|lira))?(?:\s|$)/i);
   if (!m) return null;
   const normalized = m[1].replace(/\s/g, "").replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".");
   const value = Number(normalized);
