@@ -84,36 +84,6 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime{padding:14px!important}
  #mesai-center main{padding:12px 10px 88px!important}
 }
-
-/* Shared responsive alignment: this file is loaded by neon-bootstrap.js. */
-html,body,#root{width:100%;min-width:0;min-height:100%;margin:0}
-body{min-height:100dvh;overflow-x:hidden}
-#root{box-sizing:border-box}
-#root [class*="_page_"]{
- width:min(100%,900px)!important;max-width:900px!important;min-width:0!important;
- margin-inline:auto!important;box-sizing:border-box!important;
- padding:clamp(14px,2vw,26px) clamp(12px,2.5vw,24px) calc(32px + env(safe-area-inset-bottom))!important;
-}
-#root [class*="_page_"]>*{min-width:0;max-width:100%;box-sizing:border-box}
-#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"],
-#root [class*="_tabs_"],#root [class*="_todayCard_"]{width:100%;min-width:0;box-sizing:border-box}
-#root [class*="_fields_"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-#root input,#root select,#root textarea{max-width:100%;min-width:0;box-sizing:border-box}
-#root button{max-width:100%;white-space:normal}
-@media(max-width:640px){
- #root [class*="_page_"]{width:100%!important;padding:12px 10px calc(24px + env(safe-area-inset-bottom))!important;gap:12px!important}
- #root [class*="_todayCard_"],#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:13px!important;border-radius:14px!important}
- #root [class*="_fields_"]{grid-template-columns:minmax(0,1fr)!important}
- #root [class*="_sectionHeading_"]{align-items:flex-start;flex-wrap:wrap}
- #root [class*="_statsGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr))}
- #root [class*="_dayCell_"]{min-height:36px;font-size:11px}
- #root [class*="_dayCell_"] i{font-size:8px}
- #root [class*="_actions_"],#root [class*="_exportButtons_"]{gap:7px}
-}
-@media(min-width:1100px){
- #root [class*="_statsGrid_"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-
 `;
 document.head.append(s);
 })();
