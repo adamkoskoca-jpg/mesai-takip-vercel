@@ -24,3 +24,22 @@ Deno.test("User can request a persistent memory draft from the previous message"
   if (result?.action?.type !== "work_rule_update") throw new Error("Memory action was not created");
   if (!String(result?.action?.payload?.assistantMemory || "").includes("2 gündüz")) throw new Error("Previous message was not remembered");
 });
+
+
+Deno.test("Meal allowance recognizes inflected Turkish phrasing", () => {
+  const result = buildDeterministicReply("Öğle yemeğini bugün için 535 TL ekler misin?", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "meal_upsert") throw new Error("Meal intent was not recognized");
+  if (result?.action?.payload?.meal_allowance !== 535) throw new Error("Meal amount was not parsed");
+  if (result?.action?.payload?.work_date !== "2026-12-22") throw new Error("Relative date was not resolved");
+});
+
+Deno.test("Everyday request to add meal allowance is normalized", () => {
+  const result = buildDeterministicReply("Bugünkü yemek parasını 535 lira kayda al", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2026-12-22", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "meal_upsert") throw new Error("Everyday meal phrasing was not recognized");
+});
