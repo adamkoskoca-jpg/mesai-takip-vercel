@@ -79,10 +79,11 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 #inline-leave-manager .ilm-day{background:#eef2f6!important;color:#34465a!important}
 #inline-leave-manager .ilm-day.ilm-leave,#mesai-center .day.leave{background:#e5edf6!important;color:#234e73!important;border-color:#b7cadd!important}
 #inline-leave-manager .ilm-day.ilm-today,#mesai-center .day.today{outline:2px solid #527da3!important}
-/* Başlık tek satırda kalsın; dar ekranda kelimeleri alt alta bölme. */
-header[class*="_header_"] > div:first-child{flex:0 0 auto;min-width:max-content}
-header[class*="_header_"] > div:first-child h1,
-[class*="_authCard_"] h1{white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
+/* Başlık ve üst gezinme etiketleri mobilde satır içinde kalsın. */
+header[class*="_header_"]{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important}
+header[class*="_header_"]>div:first-child{flex:0 0 auto!important;width:max-content!important;min-width:max-content!important}
+header[class*="_header_"]>div:first-child h1{display:block!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+#root nav button{white-space:nowrap!important;word-break:keep-all!important;flex-shrink:0!important}
 @media(max-width:560px){
  #income-expense-overlay main,#overtime-page-overlay .op-body,#leave-page-overlay main{padding:12px!important}
  #income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime{padding:14px!important}
