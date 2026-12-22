@@ -52,10 +52,28 @@
   function removeAnnouncementBoard() {
     document.getElementById("mesai-announcement-launcher")?.remove();
     document.getElementById("mesai-announcement-panel")?.remove();
-    for (const el of document.querySelectorAll("button,a,[role=button],[role=tab]")) {
-      const label=(el.textContent||"").replace(/\s+/g," ").trim();
-      if (/^(duyuru panosu|duyurular)(\s*\(\d+\))?$/i.test(label)) el.remove();
+    const normalize = value => String(value || "")
+      .normalize("NFKD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLocaleLowerCase("tr-TR")
+      .replace(/[^a-z0-9]/g, "");
+    for (const el of document.querySelectorAll("button,a,[role=button],[role=tab],[aria-label],[title]")) {
+      const label = normalize([
+        el.textContent,
+        el.getAttribute("aria-label"),
+        el.getAttribute("title")
+      ].join(" "));
+      if (label.includes("duyurupanoso") || label.includes("duyurular")) {
+        const target = el.closest("button,a,[role=button],[role=tab]") || el;
+        target.remove();
+      }
     }
+    document.querySelectorAll("#mesai-ai-panel *").forEach(el => {
+      if (el.children.length === 0 && /duyuru\\s*panosu|duyurular/i.test(el.textContent || "")) {
+        const target = el.closest("button,a,[role=button],[role=tab],section,article") || el;
+        target.remove();
+      }
+    });
   }
   removeAnnouncementBoard();
   const announcementCleanupObserver=new MutationObserver(removeAnnouncementBoard);
