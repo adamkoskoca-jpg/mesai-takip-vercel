@@ -1,7 +1,7 @@
 (()=> {
 "use strict";
 if(!window.supabase?.createClient)return;
-const db=window.supabase.createClient("https://dtimfuvwzfuidyggnuxu.supabase.co","sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide");
+const db=window.supabase.createClient();
 const E=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
 const money=n=>Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" TL";
 const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
