@@ -115,7 +115,7 @@ function buildAudit(shifts: any[], leaves: any[], today: string, settings: any, 
     const complete = end < today;
     const excessContract = Math.max(0,v.hours-weeklyContract);
     const overtime45 = Math.max(0,v.hours-45);
-    return {week_start:start,week_end:end,attended_days:v.days,recorded_hours:Number(v.hours.toFixed(2)),contract_weekly_hours:weeklyContract,contract_hours_overrun:Number(excessContract.toFixed(2)),hours_over_45:Number(overtime45.toFixed(2)),week_complete:complete,legal_overtime_status:averaging?"denkleştirme_ayarı_var_dönem_ortalaması_gerekli":complete?(overtime45>0?"haftalık_45_saat_aşımı_ön_tespit":"45_saat_aşımı_kayıtlı_değil"):"devam_eden_hafta_geçici"};
+    return {week_start:start,week_end:end,attended_days:v.days,recorded_hours:Number(v.hours.toFixed(2)),contract_weekly_hours:weeklyContract,contract_hours_overrun:Number(excessContract.toFixed(2)),hours_over_45:Number(overtime45.toFixed(2)),week_complete:complete,legal_overtime_status:averaging?"denkleştirme_ayarı_var_dönem_ortalaması_gerekli":complete?(overtime45>0?"haftalık_45_saat_aşımı_ön_tespit":excessContract>0?"sözleşme_süresi_üstü_fazla_sürelerle_çalışma_ön_tespit":"45_saat_ve_sözleşme_süresi_aşımı_kayıtlı_değil"):"devam_eden_hafta_geçici"};
   });
   const dailyOver11=[...daily.entries()].filter(([,h])=>h>11).map(([date,hours])=>({date,hours:Number(hours.toFixed(2)),status:"11_saat_sınırı_kontrol_edilmeli"}));
   const overlap=[];
