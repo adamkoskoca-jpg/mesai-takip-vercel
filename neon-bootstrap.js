@@ -68,19 +68,22 @@ const modules = [
   "/leave-manager.js",
   "/overtime-calculator.js",
   "/income-expense.js",
-  "/pwa-install.js",
   "/theme-overrides.js"
-  // Push reminders and AI assistant are intentionally held back until their
-  // Supabase Edge Functions have been ported and deployed to this Neon test branch.
 ];
 
-try {
-  for (const path of modules) await import(path);
-} catch (error) {
-  console.error("Neon test bootstrap failed:", error);
-  const root = document.getElementById("root");
-  if (root) {
-    root.innerHTML = '<main style="max-width:640px;margin:10vh auto;padding:24px;font:15px system-ui;color:#7f1d1d"><h2>Test sürümü başlatılamadı</h2><p>Neon bağlantısı yüklenirken hata oluştu. Lütfen daha sonra tekrar deneyin.</p></main>';
+// Load each extension independently. A failure in one optional panel must not
+// prevent the remaining navigation buttons and tools from loading.
+window.__MESAI_MODULE_ERRORS__ = [];
+for (const path of modules) {
+  try {
+    await import(path);
+    console.info("[Mesai Takip] Modül yüklendi:", path);
+  } catch (error) {
+    window.__MESAI_MODULE_ERRORS__.push({ path, message: String(error?.message || error) });
+    console.error("[Mesai Takip] Modül yüklenemedi:", path, error);
   }
-  window.__NEON_BOOTSTRAP_ERROR__ = String(error?.message || error);
 }
+
+// Custom install CTA intentionally stays disabled; browsers can still offer
+// their native home-screen installation flow. Legacy push reminders are not
+// loaded until their backend is ported to Neon.
