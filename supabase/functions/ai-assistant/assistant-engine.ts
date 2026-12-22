@@ -116,6 +116,83 @@ const legal = [
   { keys:["dogum izni","analik izni","sut izni","koruyucu aile izni"], answer:"4857 m.74'ün 22.12.2026 tarihinde erişilen güncel metninde doğumdan önce 8 ve doğumdan sonra 16 hafta olmak üzere toplam 24 hafta analık izni düzenlenir; çoğul gebelikte doğum öncesi süreye 2 hafta eklenir. Bir yaşından küçük çocuk için günde toplam 1,5 saat süt izni vardır ve kullanım saatini işçi belirler. 22.04.2026 tarihli 7578 sayılı Kanunla koruyucu aile olan işçiye, çocuğun tesliminden sonra talep üzerine 10 gün ücretsiz izin hükmü eklenmiştir. Kişinin statüsü ve güncel m.74 koşulları ayrıca doğrulanmalıdır." }
 ];
 
+
+const literatureKnowledge: Array<{keys:string[],answer:string}> = [
+  {keys:["muphem","müphem"],answer:"Müphem: anlamı açık olmayan, belirsiz, kapalı."},
+  {keys:["muteselsil"],answer:"Müteselsil: birbirini izleyen, zincirleme; hukukta bazı borç ilişkilerinde birlikte ve zincirleme sorumluluğu anlatır."},
+  {keys:["mutemadi","mütemadi"],answer:"Mütemadi: sürekli, kesintisiz devam eden."},
+  {keys:["mulahaza","mülahaza"],answer:"Mülahaza: düşünce, değerlendirme, göz önünde bulundurma."},
+  {keys:["mukadder"],answer:"Mukadder: önceden yazılmış gibi görülen, kaçınılmaz kabul edilen."},
+  {keys:["muktesebat"],answer:"Müktesebat: kazanılmış bilgi, deneyim veya haklar bütünü."},
+  {keys:["muvazene"],answer:"Muvazene: denge, ölçü."},
+  {keys:["mukayese"],answer:"Mukayese: karşılaştırma."},
+  {keys:["muhteva"],answer:"Muhteva: içerik, kapsam."},
+  {keys:["muhayyile"],answer:"Muhayyile: hayal kurma ve tasarlama gücü."},
+  {keys:["tefekkür"],answer:"Tefekkür: derin düşünme, fikir yürütme."},
+  {keys:["tecessus"],answer:"Tecessüs: merak edip araştırma, gizli olanı öğrenmeye çalışma."},
+  {keys:["tebaruz"],answer:"Tebarüz: belirginleşme, öne çıkma."},
+  {keys:["tevazu"],answer:"Tevazu: alçak gönüllülük."},
+  {keys:["istiare"],answer:"İstiare (eğretileme): bir sözcüğün benzerlik ilişkisiyle başka bir sözcüğün yerine kullanılması."},
+  {keys:["tesbih","teşbih"],answer:"Teşbih (benzetme): aralarında ortak özellik bulunan iki varlıktan birini diğerine benzetme sanatı."},
+  {keys:["tezat"],answer:"Tezat (karşıtlık): karşıt duygu, düşünce veya kavramları birlikte kullanarak etki oluşturma."},
+  {keys:["kinaye"],answer:"Kinaye: sözü hem gerçek hem mecaz anlamı düşündürecek biçimde kullanma; asıl amaç çoğunlukla mecaz anlamdır."},
+  {keys:["telmih"],answer:"Telmih: herkesçe bilinen bir olaya, kişiye veya esere kısa ve dolaylı biçimde gönderme yapma."},
+  {keys:["mecaz"],answer:"Mecaz: bir sözcüğün gerçek anlamından uzaklaşıp ilgi veya benzetme yoluyla kazandığı anlam."},
+  {keys:["mazmun"],answer:"Mazmun: özellikle divan şiirinde gelenekleşmiş imge ve çağrışım kalıbı."},
+  {keys:["alegori"],answer:"Alegori: soyut bir düşünceyi kişi, olay veya imgeler üzerinden baştan sona temsil ederek anlatma."},
+  {keys:["sembol","simge"],answer:"Sembol (simge): kendisinden başka bir kavramı veya düşünceyi temsil eden işaret ya da varlık."},
+  {keys:["redif"],answer:"Redif: şiirde dize sonlarında, görev ve anlamı aynı olan ek veya sözcüklerin tekrarı."},
+  {keys:["kafiye","uyak"],answer:"Kafiye (uyak): dize sonlarında redif dışında kalan ses benzerliği."},
+  {keys:["aruz"],answer:"Aruz ölçüsü: hecelerin uzunluk-kısalık değerlerine dayanan şiir ölçüsü; divan şiirinde yaygındır."},
+  {keys:["hece olcusu","hece ölçüsü"],answer:"Hece ölçüsü: dizelerdeki hece sayısının eşitliğine dayanan ölçü; halk şiirinde yaygındır."},
+  {keys:["gazel"],answer:"Gazel: divan edebiyatında çoğunlukla aşk, güzellik ve şarap gibi konuları işleyen, beyitlerle kurulan nazım biçimi."},
+  {keys:["kaside"],answer:"Kaside: divan edebiyatında genellikle din veya devlet büyüklerini övmek amacıyla yazılan uzun nazım biçimi."},
+  {keys:["mesnevi"],answer:"Mesnevi: her beyti kendi içinde kafiyeli olan; uzun hikâye ve öğretici konuları anlatmaya elverişli divan nazım biçimi."},
+  {keys:["rubai"],answer:"Rubai: dört dizeden oluşan, çoğunlukla felsefi veya düşünsel konuları işleyen nazım biçimi."},
+  {keys:["kosma","koşma"],answer:"Koşma: halk şiirinde çoğunlukla 11'li hece ölçüsüyle söylenen, genellikle 3–5 dörtlükten oluşan nazım biçimi."},
+  {keys:["mani"],answer:"Mani: çoğunlukla yedi heceli, dört dizelik, uyak düzeni genellikle aaxa olan halk şiiri."},
+  {keys:["destan"],answer:"Destan: bir milletin veya topluluğun hafızasında yer eden savaş, göç, kahramanlık ve kuruluş gibi olayları anlatan uzun anlatı."},
+  {keys:["agıt","ağıt"],answer:"Ağıt: ölüm veya büyük bir felaket ardından duyulan acıyı dile getiren şiir ya da ezgili söz."},
+  {keys:["lirik"],answer:"Lirik: duygu, coşku ve kişisel yaşantıyı öne çıkaran anlatım."},
+  {keys:["epik"],answer:"Epik: kahramanlık, savaş ve mücadele gibi konuları coşkulu biçimde anlatan."},
+  {keys:["pastoral"],answer:"Pastoral: kır, doğa ve çoban yaşamını konu alan edebî anlatım."},
+  {keys:["satirik","yergi"],answer:"Satirik (yergi): kişi veya toplumdaki kusurları alay ve eleştiri yoluyla gösteren anlatım."},
+  {keys:["tanzimat edebiyati"],answer:"Tanzimat edebiyatı (1860 sonrası): Batı etkisindeki modern Türk edebiyatının başlangıç dönemidir. Şinasi, Namık Kemal, Ziya Paşa; sonraki kuşakta Recaizade Mahmut Ekrem, Abdülhak Hamit Tarhan ve Samipaşazade Sezai öne çıkar."},
+  {keys:["serveti funun","servetifunun"],answer:"Servet-i Fünun (Edebiyat-ı Cedide): 1896–1901 çevresinde gelişen, dil ve biçimde Batı etkisinin güçlendiği dönem. Tevfik Fikret, Cenap Şahabettin ve Halit Ziya Uşaklıgil başlıca isimlerdir."},
+  {keys:["milli edebiyat"],answer:"Millî Edebiyat: 1911'de Genç Kalemler çevresinde güçlenen, sade Türkçe ve millî konuları öne çıkaran dönem. Ömer Seyfettin, Ziya Gökalp ve Ali Canip Yöntem; romanda Halide Edip ve Yakup Kadri önemli isimlerdir."},
+  {keys:["cumhuriyet donemi edebiyati"],answer:"Cumhuriyet dönemi Türk edebiyatı tek bir akımdan oluşmaz. Beş Hececiler, toplumcu gerçekçiler, Garip, İkinci Yeni, köy edebiyatı, modernist ve postmodern anlatılar gibi farklı çizgiler içerir."}
+];
+
+function literatureReply(q: string) {
+  const matches = literatureKnowledge.filter(item => item.keys.some(key => q.includes(fold(key))));
+  if (matches.length) return matches.slice(0,4).map(item => item.answer).join("\\n\\n");
+  if (/turk edebiyati|edebiyat donem|edebiyat akim|edebiyat tarihi/.test(q)) {
+    return "Türk edebiyatı ana hatlarıyla şu dönemlerde incelenir: İslamiyet öncesi sözlü ve yazılı edebiyat; İslamiyet'e geçiş dönemi; Halk edebiyatı ve Divan edebiyatı; Tanzimat; Servet-i Fünun; Fecr-i Âti; Millî Edebiyat; Cumhuriyet dönemi. Bu dönemler kesin duvarlarla ayrılmaz; aynı yıllarda farklı gelenekler birlikte sürebilir. İstersen bir dönemi, sanatçıyı, eseri veya edebî terimi ayrı ayrı açıklayabilirim.";
+  }
+  if (/sozluk|kelime anlami|ne demek|ne anlama gelir|edebi sanat|nazim bicimi|siir olcusu/.test(q)) {
+    return "Türkçe söz varlığı ve edebiyat terimleri için çevrimdışı, seçilmiş bir sözlük/bilgi tabanı kullanıyorum. Kelimeyi veya terimi doğrudan yaz; anlamını, köken notunu bildiğim ölçüde, örnek kullanımını ve edebiyattaki yerini açıklayayım. Bu derleme TDK'nin eksiksiz sözlüğü değildir.";
+  }
+  return null;
+}
+
+function legalKnowledgeReply(q: string, raw: unknown) {
+  const source = typeof raw === "string" ? raw : "";
+  if (!source) return null;
+  const sections = source.split(/(?=^## )/m).filter(Boolean);
+  const terms = q.split(/[^a-z0-9]+/).filter(word => word.length >= 4 && !["hakkim","nedir","nasil","icin","olan","gore","bana","benim","isler","kanunu"].includes(word));
+  if (/is kanunu|is hukuku|mevzuat|calisan haklari|tum haklar/.test(q)) {
+    const headings = sections.map(section => section.match(/^## .+/m)?.[0]).filter(Boolean);
+    return "İş hukuku bilgi tabanım şu başlıkları kapsıyor:\\n" + headings.join("\\n") + "\\n\\nSorunu bu başlıklardan biriyle ilişkilendirerek yazarsan ilgili maddeyi, genel kuralı, istisnayı ve uygulama adımını açıklayabilirim. Genel kaynak: 4857 sayılı İş Kanunu ve ilgili yönetmelikler. Somut hak değerlendirmesinde işçi statüsü, sektör, sözleşme ve fiilî çalışma saatleri önemlidir.";
+  }
+  const ranked = sections.map(section => {
+    const normalized = fold(section);
+    const score = terms.reduce((sum, term) => sum + (normalized.includes(term) ? 1 : 0), 0);
+    return {section,score};
+  }).filter(x => x.score > 0).sort((a,b)=>b.score-a.score).slice(0,2);
+  if (!ranked.length) return null;
+  return "İş hukuku bilgi tabanından ilgili bölümler:\\n\\n" + ranked.map(x=>x.section.trim()).join("\\n\\n");
+}
+
 const shiftLabel = (value: string) => value === "day" ? "Gündüz" : value === "night" ? "Gece" : "İzin";
 const dateTR = (value: string) => {
   const [y,m,d] = value.split("-");
@@ -283,6 +360,20 @@ function makeAction(question: string, context: any) {
 
 export function buildDeterministicReply(question: string, context: any, history: any[] = []) {
   const q=fold(question);
+  if (/hatirla|aklinda tut|unutma/.test(q)) {
+    const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
+    const candidate=question.replace(/^(lutfen\\s*)?(bunu|sunlari|soylediklerimi)?\\s*(hatirla|aklinda tut|unutma)\\s*[:,-]?/i,"").trim() || previousUser?.content?.trim();
+    if (!candidate) return {answer:"Hafızaya almamı istediğin bilgiyi açıkça yaz. Örneğin: “Vardiya düzenim 2 gündüz, 2 gece, 2 izin; bunu hatırla.”",action:null};
+    const existing=String(context?.work_rule_profile?.assistantMemory||"").trim();
+    const entries=existing ? existing.split("\\n").map((x:string)=>x.trim()).filter(Boolean) : [];
+    if (!entries.some((x:string)=>fold(x)===fold(candidate))) entries.push(candidate.slice(0,700));
+    const memory=entries.slice(-12).join("\\n").slice(-3500);
+    return {answer:"Şu bilgiyi kişisel asistan hafızana kaydetmek için onay taslağı hazırladım:\\n“"+candidate.slice(0,700)+"”\\nOnaylamadan kaydedilmeyecek.",action:{type:"work_rule_update",payload:{assistantMemory:memory}}};
+  }
+  if (/ne hatirliyorsun|hafizamda ne var|benim hakkimda ne biliyorsun/.test(q)) {
+    const memory=String(context?.work_rule_profile?.assistantMemory||"").trim();
+    return {answer:memory ? "Kayıtlı kişisel asistan notların:\\n"+memory : "Henüz kişisel asistan hafızasına ayrıca kaydedilmiş not yok. Vardiya, mesai, izin, yemek ve gelir-gider verilerini ise uygulamadaki kayıtlarından okuyabiliyorum.",action:null};
+  }
   let action=makeAction(question,context);
   if(!action && history.length > 1) {
     const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
@@ -300,6 +391,10 @@ export function buildDeterministicReply(question: string, context: any, history:
     return {answer:range.start+" – "+range.end+" döneminde kayıtlı ve işe gidildiği onaylanmış toplam "+hours(total)+" saat görünüyor ("+shifts.length+" vardiya). Bu toplam yalnızca seçili dönem ve mevcut kayıtlara dayanır; işaretlenmemiş vardiyalar dahil değildir.",action:null};
   }
   for(const item of legal){if(item.keys.some(k=>q.includes(fold(k))))return {answer:item.answer,action:null};}
+  const legalAnswer=legalKnowledgeReply(q,context?.legal_knowledge);
+  if(legalAnswer) return {answer:legalAnswer,action:null};
+  const literaryAnswer=literatureReply(q);
+  if(literaryAnswer) return {answer:literaryAnswer,action:null};
   if(/gelir|gider|harcama|kazanc/.test(q)){
     const range=selectedRange(context,question);
     const entries=(context?.income_expense_records||[]).filter((e:any)=>e.entry_date>=range.start && e.entry_date<=range.end);
