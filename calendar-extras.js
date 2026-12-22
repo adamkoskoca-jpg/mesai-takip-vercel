@@ -2,7 +2,7 @@
 "use strict";
 if(window.__mesaiLeaveBoard||!window.supabase?.createClient)return;
 window.__mesaiLeaveBoard=true;
-const db=window.supabase.createClient("https://dtimfuvwzfuidyggnuxu.supabase.co","sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide");
+const db=window.supabase.createClient();
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const date=s=>s?new Date(s+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"—";
