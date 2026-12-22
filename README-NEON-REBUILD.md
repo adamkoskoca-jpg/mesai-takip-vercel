@@ -15,6 +15,8 @@ This branch is a separate, editable Vite + React implementation. It does not rep
 ## Current scope
 - Neon Auth sign-in/sign-out and session restore.
 - RLS-protected reads from `shift_days` and `income_expense_entries`.
+- Attendance toggle on existing shift records.
+- Income/expense creation with user-editable payroll period dates.
 - Initial summary and responsive dashboard shell.
 
 ## Next implementation phases
