@@ -1,6 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 (() => {
-const supabase=createClient("https://dtimfuvwzfuidyggnuxu.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aW1mdXZ3emZ1aWR5Z2dudXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTk4MjIsImV4cCI6MjExMjk5NTgyMn0.79OHrH-Prbw5UOTWFBlJJY3uXOaJJynFgPqGSgg7CYA",{auth:{storageKey:"sb-dtimfuvwzfuidyggnuxu-auth-token",persistSession:true,autoRefreshToken:true}});
+const supabase=window.supabase?.createClient?.();
+if(!supabase)return;
 const models={
 "2day_2night_2off":["2 Gündüz – 2 Gece – 2 İzin",[{type:"day",days:2},{type:"night",days:2},{type:"off",days:2}]],
 "2day_2night_1off":["2 Gündüz – 2 Gece – 1 İzin",[{type:"day",days:2},{type:"night",days:2},{type:"off",days:1}]],
