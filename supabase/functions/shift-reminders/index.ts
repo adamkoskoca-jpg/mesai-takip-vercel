@@ -57,6 +57,29 @@ function addDays(dateString: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+function scheduledShiftType(dateString: string, settings: any): "day" | "night" | "off" {
+  const date = new Date(dateString + "T12:00:00Z");
+  if (settings?.schedule_model === "weekdays") {
+    const weekday = date.getUTCDay() || 7;
+    return (settings.schedule_workdays || [1, 2, 3, 4, 5]).includes(weekday) ? "day" : "off";
+  }
+  const anchor = String(settings?.schedule_start_date || settings?.cycle_anchor_date || "2026-11-10").slice(0, 10);
+  const diff = Math.round((date.getTime() - new Date(anchor + "T12:00:00Z").getTime()) / 86400000);
+  const pattern = Array.isArray(settings?.schedule_pattern) && settings.schedule_pattern.length
+    ? settings.schedule_pattern
+    : [{ type: "day", days: 2 }, { type: "night", days: 2 }, { type: "off", days: 2 }];
+  const total = pattern.reduce((sum: number, item: any) => sum + Math.max(0, Number(item.days) || 0), 0) || 6;
+  let position = ((diff + 1) % total + total) % total;
+  for (const item of pattern) {
+    const days = Math.max(0, Number(item.days) || 0);
+    if (position < days) {
+      return item.type === "night" ? "night" : item.type === "off" ? "off" : "day";
+    }
+    position -= days;
+  }
+  return "off";
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
@@ -83,49 +106,50 @@ Deno.serve(async (req: Request) => {
       );
 
       const tomorrow = addDays(localDateInIstanbul(), 1);
-      const { data: reminders, error: reminderError } = await admin
-        .from("shift_reminder_days")
-        .select("id,user_id,work_date")
-        .eq("work_date", tomorrow)
-        .is("notified_at", null);
-      if (reminderError) throw reminderError;
-      if (!reminders?.length) return Response.json({ sent: 0, date: tomorrow }, { headers: corsHeaders });
+      const [remindersResult, settingsResult, shiftsResult, leavesResult, subscriptionsResult] = await Promise.all([
+        admin.from("shift_reminder_days").select("id,user_id,work_date").eq("work_date", tomorrow).is("notified_at", null),
+        admin.from("user_settings").select("user_id,cycle_anchor_date,schedule_start_date,schedule_model,schedule_pattern,schedule_workdays"),
+        admin.from("shift_days").select("user_id,work_date,shift_type").eq("work_date", tomorrow),
+        admin.from("planned_leaves").select("user_id,start_date,end_date,leave_type").lte("start_date", tomorrow).gte("end_date", tomorrow),
+        admin.from("push_subscriptions").select("id,user_id,subscription"),
+      ]);
+      for (const result of [remindersResult, settingsResult, shiftsResult, leavesResult, subscriptionsResult]) {
+        if (result.error) throw result.error;
+      }
 
-      const userIds = [...new Set(reminders.map((r: any) => r.user_id))];
-      const { data: leaveRows, error: leaveError } = await admin
-        .from("planned_leaves")
-        .select("user_id,start_date,end_date")
-        .in("user_id", userIds)
-        .lte("start_date", tomorrow)
-        .gte("end_date", tomorrow);
-      if (leaveError) throw leaveError;
-      const leaveUsers = new Set((leaveRows ?? []).map((l: any) => l.user_id));
-      const skippedForLeave = reminders.filter((r: any) => leaveUsers.has(r.user_id));
-      const eligibleReminders = reminders.filter((r: any) => !leaveUsers.has(r.user_id));
-      if (!eligibleReminders.length) return Response.json({ sent: 0, skipped: "planned_leave", date: tomorrow }, { headers: corsHeaders });
+      const reminders = remindersResult.data ?? [];
+      const settings = settingsResult.data ?? [];
+      const shiftRows = shiftsResult.data ?? [];
+      const leaveRows = leavesResult.data ?? [];
+      const subscriptions = subscriptionsResult.data ?? [];
+      const subscribedUsers = new Set(subscriptions.map((item: any) => item.user_id));
+      const settingsByUser = new Map(settings.map((item: any) => [item.user_id, item]));
+      const shiftsByUser = new Map(shiftRows.map((item: any) => [item.user_id, item]));
+      const manualByUser = new Map(reminders.map((item: any) => [item.user_id, item]));
+      const annualLeaveUsers = new Set(leaveRows
+        .filter((item: any) => item.leave_type === "annual" && item.start_date === tomorrow)
+        .map((item: any) => item.user_id));
+      const usersOnLeave = new Set(leaveRows.map((item: any) => item.user_id));
 
-      const eligibleUserIds = [...new Set(eligibleReminders.map((r: any) => r.user_id))];
-      const { data: subscriptions, error: subscriptionError } = await admin
-        .from("push_subscriptions")
-        .select("id,user_id,subscription")
-        .in("user_id", eligibleUserIds);
-      if (subscriptionError) throw subscriptionError;
+      async function sendReminder(userId: string, kind: string, title: string, message: string) {
+        const { data: claim, error: claimError } = await admin.from("notification_log")
+          .insert({ user_id: userId, kind, work_date: tomorrow })
+          .select("user_id").maybeSingle();
+        if (claimError) {
+          if ((claimError as any).code === "23505") return false;
+          throw claimError;
+        }
+        if (!claim) return false;
 
-      let sent = 0;
-      for (const reminder of eligibleReminders) {
-        const { data: claim, error: claimError } = await admin.from("shift_reminder_days")
-          .update({ notified_at: new Date().toISOString() }).eq("id", reminder.id).is("notified_at", null).select("id").maybeSingle();
-        if (claimError) throw claimError;
-        if (!claim) continue;
-        const targets = (subscriptions ?? []).filter((s: any) => s.user_id === reminder.user_id);
+        const targets = subscriptions.filter((item: any) => item.user_id === userId);
         let delivered = false;
         for (const target of targets) {
           try {
             await webpush.sendNotification(target.subscription, JSON.stringify({
-              title: "Mesai Takip",
-              body: "Bugün vardiyanız var. Mesai Takip uygulamasını açıp kaydınızı kontrol edin.",
-              tag: "shift-" + reminder.work_date,
-              url: `/?date=${reminder.work_date}`,
+              title,
+              body: message,
+              tag: kind + "-" + tomorrow,
+              url: `/?date=${tomorrow}`,
             }), { TTL: 86400 });
             sent++;
             delivered = true;
@@ -138,20 +162,74 @@ Deno.serve(async (req: Request) => {
             }
           }
         }
+
         if (delivered) {
           const { error: notificationError } = await admin.from("system_notifications").insert({
-            user_id: reminder.user_id,
-            notification_type: "shift_reminder",
-            title: "Vardiya hatırlatması",
-            body: "Yarın vardiyanız var. Mesai Takip uygulamasını açıp kaydınızı kontrol edin.",
-            metadata: { work_date: reminder.work_date },
+            user_id: userId,
+            notification_type: kind,
+            title,
+            body: message,
+            metadata: { work_date: tomorrow },
           });
           if (notificationError) console.error("In-app notification insert failed", notificationError.message);
         } else {
-          await admin.from("shift_reminder_days").update({ notified_at: null }).eq("id", reminder.id);
+          await admin.from("notification_log").delete().eq("user_id", userId).eq("kind", kind).eq("work_date", tomorrow);
+        }
+        return delivered;
+      }
+
+      let sent = 0;
+      let notifiedUsers = 0;
+      let shiftNotifications = 0;
+      let annualLeaveNotifications = 0;
+      let skippedForLeave = 0;
+
+      for (const userId of subscribedUsers) {
+        if (annualLeaveUsers.has(userId)) {
+          if (await sendReminder(userId, "annual_leave_day_before", "Yıllık izin hatırlatması", "Yarın yıllık iznin başlıyor. İzin tarihlerini Mesai Takip uygulamasından kontrol edebilirsin.")) {
+            notifiedUsers++;
+            annualLeaveNotifications++;
+          }
+          continue;
+        }
+
+        if (usersOnLeave.has(userId)) {
+          if (manualByUser.has(userId)) skippedForLeave++;
+          continue;
+        }
+
+        const recordedShift = shiftsByUser.get(userId) as any;
+        const settingsForUser = settingsByUser.get(userId);
+        const shiftType = recordedShift
+          ? (recordedShift.shift_type === "day" || recordedShift.shift_type === "night" ? recordedShift.shift_type : "off")
+          : scheduledShiftType(tomorrow, settingsForUser);
+        const hasManualReminder = manualByUser.has(userId);
+        if (shiftType !== "day" && shiftType !== "night" && !hasManualReminder) continue;
+
+        const delivered = await sendReminder(
+          userId,
+          "shift_day_before",
+          "Vardiya hatırlatması",
+          "Yarın vardiyan var. Mesai Takip uygulamasını açıp vardiya bilgilerini kontrol etmeyi unutma.",
+        );
+        if (delivered) {
+          notifiedUsers++;
+          shiftNotifications++;
+        }
+        const manual = manualByUser.get(userId) as any;
+        if (manual) {
+          await admin.from("shift_reminder_days").update({ notified_at: new Date().toISOString() }).eq("id", manual.id).is("notified_at", null);
         }
       }
-      return Response.json({ sent, skipped_for_leave: skippedForLeave.length, date: tomorrow }, { headers: corsHeaders });
+
+      return Response.json({
+        sent,
+        notified_users: notifiedUsers,
+        shift_notifications: shiftNotifications,
+        annual_leave_notifications: annualLeaveNotifications,
+        skipped_for_leave: skippedForLeave,
+        date: tomorrow,
+      }, { headers: corsHeaders });
     }
 
     const authHeader = req.headers.get("Authorization") ?? "";
