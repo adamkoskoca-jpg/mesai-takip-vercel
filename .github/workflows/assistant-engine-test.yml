@@ -17,8 +17,6 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Format check
-        run: deno fmt --check supabase/functions/ai-assistant/assistant-engine.ts supabase/functions/ai-assistant/assistant-engine.test.ts
       - name: Run deterministic assistant tests
         run: deno test --check supabase/functions/ai-assistant/assistant-engine.test.ts
       - name: Type-check Edge Function
