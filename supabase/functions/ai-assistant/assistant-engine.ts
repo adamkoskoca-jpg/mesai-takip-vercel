@@ -86,6 +86,67 @@ const legal = [
   { keys:["eksik calisma","eksik saat","maas kesintisi","calistirmadi"], answer:"Eksik görünen saatler otomatik olarak devamsızlık veya ücret kesintisi anlamına gelmez. İşçinin mazereti, işverenin vardiya vermemesi, işçinin çalışmaya hazır olduğu halde çalıştırılmaması, kısmi süreli sözleşme, geçerli telafi çalışması ve denkleştirme ayrı ayrı incelenmelidir. Puantaj, vardiya çizelgesi, bordro, banka dekontu ve yazışmaları karşılaştırmak gerekir." }
 ];
 
+const shiftLabel = (value: string) => value === "day" ? "Gündüz" : value === "night" ? "Gece" : "İzin";
+const dateTR = (value: string) => {
+  const [y,m,d] = value.split("-");
+  return d + "." + m + "." + y;
+};
+function cycleFor(context: any) {
+  const settings = context?.user_settings || {};
+  const model = String(settings.schedule_model || "");
+  const anchor = String(settings.schedule_start_date || settings.cycle_anchor_date || "");
+  if (!validDate(anchor)) return { error: "Kişisel vardiya başlangıç tarihi kayıtlı değil." };
+  if (model === "12_24" || model === "12_36") return { error: model.replace("_","/") + " saat bazlı döngüdür. Başlangıç saati ve görev/dinlenme süreleri saat bazında tanımlanmadan günlük takvim hesabı güvenilir olmaz." };
+  if (model === "weekdays") {
+    const workdays = Array.isArray(settings.schedule_workdays) ? settings.schedule_workdays.map(Number) : [1,2,3,4,5];
+    return { anchor, model, weekdays: workdays, pattern: null };
+  }
+  const source = settings.schedule_pattern;
+  if (!Array.isArray(source) || !source.length) return { error: "Vardiya döngüsü tanımlanmamış. Gündüz/gece/izin sırasını ve her bloğun gün sayısını kaydet." };
+  const pattern: string[] = [];
+  for (const item of source) {
+    const type = String(item?.type || "");
+    const days = Number(item?.days);
+    if (!["day","night","off"].includes(type) || !Number.isFinite(days) || days <= 0 || !Number.isInteger(days)) {
+      return { error: "Kayıtlı döngüde tam gün olmayan veya geçersiz bir blok var. 12/24 ve 12/36 gibi saat bazlı modelleri günlük döngüye yuvarlamayacağım." };
+    }
+    if (pattern.length + days > 90) return { error: "Döngü 90 günden uzun; güvenli takvim hesabı için lütfen modeli kontrol et." };
+    for (let i=0;i<days;i++) pattern.push(type);
+  }
+  if (!pattern.length) return { error: "Döngü boş görünüyor." };
+  return { anchor, model, pattern };
+}
+function shiftOnDate(context: any, date: string) {
+  const cycle: any = cycleFor(context);
+  if (cycle.error) return { error: cycle.error };
+  if (cycle.weekdays) {
+    const weekday = new Date(date + "T00:00:00Z").getUTCDay() || 7;
+    return { shift: cycle.weekdays.includes(weekday) ? "day" : "off", detail: "Hafta içi çalışma modeli" };
+  }
+  const diff = Math.round((Date.parse(date + "T00:00:00Z") - Date.parse(cycle.anchor + "T00:00:00Z")) / 86400000);
+  const index = ((diff % cycle.pattern.length) + cycle.pattern.length) % cycle.pattern.length;
+  return { shift: cycle.pattern[index], detail: "Referans: " + dateTR(cycle.anchor) + "; döngü: " + cycle.pattern.map((x:string)=>x==="day"?"G":x==="night"?"N":"I").join(",") + "; döngü günü: " + (index+1) + "/" + cycle.pattern.length };
+}
+function cycleAnswer(question: string, context: any) {
+  const dates = dateMatches(question).filter(validDate);
+  const start = dates[0] || String(context?.today_istanbul || "");
+  if (!validDate(start)) return "Bugünün tarihi veya sorgu tarihi geçerli değil; tarih bilgisini kontrol edin.";
+  const end = dates.length > 1 ? dates[1] : "";
+  const count = end ? Math.floor((Date.parse(end+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000)+1 : 14;
+  if (count < 1) return "Bitiş tarihi başlangıç tarihinden önce. Tarih aralığını kontrol edin.";
+  if (count > 31) return "Tek seferde en fazla 31 günlük vardiya takvimi gösterebilirim. Daha kısa bir tarih aralığı belirtin.";
+  const rows: string[] = [];
+  for(let i=0;i<count;i++){
+    const date=new Date(Date.parse(start+"T00:00:00Z")+i*86400000).toISOString().slice(0,10);
+    const result=shiftOnDate(context,date);
+    if(result.error) return result.error;
+    rows.push(dateTR(date)+": "+shiftLabel(result.shift));
+  }
+  const first=shiftOnDate(context,start);
+  const intro=dates.length ? "Planlı vardiya takvimi ("+dateTR(start)+(end?" – "+dateTR(end):"")+"):" : "Kayıtlı döngüye göre bugünden sonraki 14 günlük plan:";
+  return intro+"\n"+rows.join("\n")+"\n\nHesap dayanağı: "+(first.detail||"kayıtlı hafta içi çalışma günleri")+". Bu plan tahminidir; fiili çalışma/katılım kaydı ve tek seferlik vardiya değişiklikleri ayrıca kontrol edilmelidir.";
+}
+
 function makeAction(question: string, context: any) {
   const q = fold(question);
   const dates = dateMatches(question).filter(validDate);
@@ -139,6 +200,7 @@ export function buildDeterministicReply(question: string, context: any, history:
     if(previousUser && askedForDetails) action=makeAction(previousUser.content+" "+question,context);
   }
   if(action) return action;
+  if (/vardiya dongu|vardiya takvim|hangi vardiya|vardiyam ne|calisma dongu|nobet dongu/.test(q)) return {answer:cycleAnswer(question,context),action:null};
   if (/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
   if (/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)) {
     const range=selectedRange(context,question);
