@@ -206,7 +206,7 @@
             button.setAttribute("aria-pressed", "true");
             try {
               await ensurePush();
-              status.textContent = "Kaydedildi. Bu vardiyadan bir gün önce saat 09.00'da telefonuna “Bugün vardiyanız var” bildirimi gelecek.";
+              status.textContent = "Kaydedildi. Bu vardiyadan bir gün önce saat 09.00'da telefonuna “Yarın vardiyan var” bildirimi gelecek.";
             } catch (pushError) {
               status.textContent = "Gün kaydedildi; bildirim kurulamadı: " + pushError.message;
             }
