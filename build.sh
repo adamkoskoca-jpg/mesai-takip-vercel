@@ -6,7 +6,7 @@ rm -rf "$DIST"
 mkdir -p "$DIST"
 # Deploy the exact committed application, not a stale upstream snapshot.
 cp -a "$ROOT/assets" "$DIST/assets"
-for file in index.html admin.html announcements.js ai-assistant.js annual-leave.js calendar-extras.js dashboard-tools.js income-expense.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js shift-settings.js weekly-reminder.js theme-overrides.js; do
+for file in index.html admin.html announcements.js ai-assistant.js annual-leave.js calendar-extras.js dashboard-tools.js income-expense.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js shift-settings.js weekly-reminder.js theme-overrides.js work-rules.js; do
   if [[ -f "$ROOT/$file" ]]; then cp "$ROOT/$file" "$DIST/$file"; fi
 done
 python3 - "$DIST" <<'PY'
