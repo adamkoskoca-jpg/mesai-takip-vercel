@@ -1,0 +1,10 @@
+{
+  "appId": "com.mesaitakip.app",
+  "appName": "Mesai Takip",
+  "webDir": "dist",
+  "backgroundColor": "#ffffff",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {}
+}
