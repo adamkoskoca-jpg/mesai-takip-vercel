@@ -86,3 +86,10 @@ Deno.test("Today weekday question uses the Istanbul date context", () => {
   const result = buildDeterministicReply("Bugün günlerden ne?", {today_istanbul:"2026-12-22"}, []);
   if (!String(result?.answer || "").includes("Salı")) throw new Error("Today's weekday was not resolved");
 });
+
+
+Deno.test("Assistant explains its capabilities when asked directly", () => {
+  const result = buildDeterministicReply("Neler yapabilirsin?", {}, []);
+  const answer = String(result?.answer || "");
+  if (!answer.includes("Mesai ve katılım denetimi") || !answer.includes("Gelir-gider") || !answer.includes("gerçek dil modeli")) throw new Error("Assistant capability guide was not returned");
+});
