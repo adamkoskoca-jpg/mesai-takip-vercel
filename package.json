@@ -1,6 +1,6 @@
 {
   "name": "mesai-takip-android",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Mesai Takip Android wrapper build configuration",
   "scripts": {
