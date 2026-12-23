@@ -1,0 +1,110 @@
+name: Android signed release test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-release-test
+    paths:
+      - "package.json"
+      - "capacitor.config.json"
+      - "build.sh"
+      - "index.html"
+      - "assets/**"
+      - "*.js"
+      - ".github/workflows/android-release-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-release-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated Android release test branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android SDK packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install Capacitor dependencies
+        run: npm install
+      - name: Build existing Mesai Takip web app
+        run: npm run build
+      - name: Generate and sync Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Create temporary test signing key and configure release build
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          STORE_PASS="$(openssl rand -hex 24)"
+          KEY_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/mesai-test-release.jks" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias mesai-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Mesai Takip Test, OU=Android Test, O=Mesai Takip, L=Istanbul, ST=Istanbul, C=TR"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/mesai-test-release.jks"
+          export ANDROID_KEYSTORE_PASSWORD="$STORE_PASS"
+          export ANDROID_KEY_ALIAS="mesai-test"
+          export ANDROID_KEY_PASSWORD="$KEY_PASS"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle")
+          s = p.read_text()
+          marker = "    buildTypes {"
+          if marker not in s:
+              raise SystemExit("Gradle buildTypes block not found; refusing to patch unknown template")
+          signing = """    signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+
+          """
+          s = s.replace(marker, signing + marker, 1)
+          release_marker = "        release {"
+          if release_marker not in s:
+              raise SystemExit("Gradle release buildType not found")
+          s = s.replace(release_marker, release_marker + '\n            signingConfig signingConfigs.release', 1)
+          p.write_text(s)
+          PY
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/mesai-test-release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=mesai-test" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+      - name: Build signed release-test APK
+        working-directory: android
+        run: ./gradlew assembleRelease
+      - name: Inspect APK permissions and signature
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee apk-permissions.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apk-signature.txt
+          sha256sum "$APK" | tee apk-sha256.txt
+      - name: Upload signed release-test APK and audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: mesai-takip-android-release-test
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            apk-permissions.txt
+            apk-signature.txt
+            apk-sha256.txt
+          if-no-files-found: error
+          retention-days: 14
