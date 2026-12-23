@@ -93,3 +93,5 @@ Deno.test("Assistant explains its capabilities when asked directly", () => {
   const answer = String(result?.answer || "");
   if (!answer.includes("Mesai ve katılım denetimi") || !answer.includes("Gelir-gider") || !answer.includes("gerçek dil modeli")) throw new Error("Assistant capability guide was not returned");
 });
+
+// CI trigger for isolated assistant engine tests.
