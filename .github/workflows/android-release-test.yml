@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           STORE_PASS="$(openssl rand -hex 24)"
-          KEY_PASS="$(openssl rand -hex 24)"
+          KEY_PASS="$STORE_PASS"
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/mesai-test-release.jks" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias mesai-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Mesai Takip Test, OU=Android Test, O=Mesai Takip, L=Istanbul, ST=Istanbul, C=TR"
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/mesai-test-release.jks"
           export ANDROID_KEYSTORE_PASSWORD="$STORE_PASS"
@@ -76,12 +76,21 @@ jobs:
 
           """
           s = s.replace(marker, signing + marker, 1)
+          build_types_at = s.find(marker)
+          build_types = s[build_types_at:]
           release_marker = "        release {"
-          if release_marker not in s:
-              raise SystemExit("Gradle release buildType not found")
-          s = s.replace(release_marker, release_marker + '\n            signingConfig signingConfigs.release', 1)
+          if release_marker not in build_types:
+              raise SystemExit("Gradle release buildType not found inside buildTypes")
+          build_types = build_types.replace(
+              release_marker,
+              release_marker + "\n            signingConfig signingConfigs.release",
+              1
+          )
+          s = s[:build_types_at] + build_types
           p.write_text(s)
           PY
+          echo "::add-mask::$STORE_PASS"
+          echo "::add-mask::$KEY_PASS"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/mesai-test-release.jks" >> "$GITHUB_ENV"
           echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=mesai-test" >> "$GITHUB_ENV"
