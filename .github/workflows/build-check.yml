@@ -20,6 +20,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run assistant and shift reminder tests
+        run: deno test supabase/functions/ai-assistant/assistant-engine.test.ts supabase/functions/shift-reminders/schedule.test.ts
       - name: Build static application
         run: bash build.sh
       - name: Upload verified static build
