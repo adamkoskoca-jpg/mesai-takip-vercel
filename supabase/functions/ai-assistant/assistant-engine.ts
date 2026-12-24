@@ -357,6 +357,38 @@ function makeAction(question: string, context: any) {
     const category=/maas/.test(q)?"Maaş":/yemek/.test(q)?"Yemek":/kira/.test(q)?"Kira":"Diğer";
     return {answer:date+" tarihine "+trMoney(amount)+" TL "+(type==="income"?"gelir":"gider")+" kaydı hazırladım. Maaş dönemi: "+period.start+" – "+period.end+".",action:{type:"income_expense_create",payload:{entry_type:type,entry_date:date,category,description:null,amount,period_start:period.start,period_end:period.end}}};
   }
+
+  // Explicit update/delete requests resolve only one unambiguous record on the supplied date.
+  const isDelete = /\b(sil|silinsin|kaldir|kaldır|iptal et)\b/.test(q);
+  const isUpdate = /\b(degistir|değiştir|guncelle|güncelle|duzelt|düzelt)\b/.test(q);
+  if ((isDelete || isUpdate) && date) {
+    const records = context?.shift_records || [], leaves = context?.leave_records || [], money = context?.income_expense_records || [];
+    if (/vardiya|mesai|katilim|çalışma|calisma/.test(q)) {
+      const row = records.find((x:any)=>x.work_date===date);
+      if (isDelete && row) return {answer:dateTR(date)+" tarihli "+shiftLabel(row.shift_type)+" vardiyasını ("+Number(row.work_duration_hours||0)+" saat, ek mesai "+Number(row.extra_shift_hours||0)+" saat) silmek üzere hazırladım. Onaylamadan silinmez.",action:{type:"shift_delete",payload:{work_date:date}}};
+      if (isUpdate) {
+        const shift=/gece/.test(q)?"night":/gunduz|gündüz/.test(q)?"day":/izin|bos gun|boş gün/.test(q)?"off":row?.shift_type;
+        const hm=question.match(/(\d+(?:[.,]\d+)?)\s*(?:saat|sa)\b/i);
+        const duration=hm?Number(hm[1].replace(",",".")):Number(row?.work_duration_hours??(shift==="off"?0:11));
+        if (shift && Number.isFinite(duration) && duration>=0 && duration<=24) return {answer:dateTR(date)+" tarihli vardiyayı "+shiftLabel(shift)+" / "+duration+" saat olarak güncellemek üzere hazırladım. Onaylamadan değişiklik yapılmaz.",action:{type:"shift_upsert",payload:{work_date:date,shift_type:shift,work_duration_hours:duration,extra_shift_hours:Number(row?.extra_shift_hours||0),extra_shift_type:row?.extra_shift_type||null,attended:row?.attended===true,note:row?.note||null}}};
+      }
+    }
+    if (/izin/.test(q)) {
+      const row=leaves.find((x:any)=>x.start_date<=date&&x.end_date>=date);
+      if (isDelete && row) return {answer:dateTR(row.start_date)+" – "+dateTR(row.end_date)+" tarihli "+row.leave_type+" izin kaydını silmek üzere hazırladım. Onaylamadan silinmez.",action:{type:"leave_delete",payload:{id:row.id}}};
+      if (isUpdate && row) {
+        const ds=dateMatches(question,context?.today_istanbul).filter(validDate),nextType=/yillik|yıllık/.test(q)?"annual":/ucretsiz|ücretsiz/.test(q)?"unpaid":/mazeret|rapor/.test(q)?"excuse":row.leave_type,start=ds[0]||row.start_date,end=ds[1]||start;
+        return {answer:"İzin kaydını "+dateTR(start)+" – "+dateTR(end)+" / "+nextType+" olarak güncellemek üzere hazırladım. Onaylamadan değişiklik yapılmaz.",action:{type:"leave_update",payload:{id:row.id,start_date:start,end_date:end,leave_type:nextType,note:row.note||null}}};
+      }
+    }
+    if (/gelir|gider|harcama|kazanc|kazanç/.test(q)) {
+      const matches=money.filter((x:any)=>x.entry_date===date&&(!/gelir/.test(q)||x.entry_type==="income")&&(!/gider/.test(q)||x.entry_type==="expense"));
+      if(matches.length===1&&isDelete){const row=matches[0];return {answer:dateTR(date)+" tarihli "+row.category+" kaydını "+trMoney(Number(row.amount||0))+" TL olarak silmek üzere hazırladım. Onaylamadan silinmez.",action:{type:"income_expense_delete",payload:{id:row.id}}};}
+      if(matches.length===1&&isUpdate){const row=matches[0],amount=moneyFrom(question)||Number(row.amount||0),period=payPeriodFor(date,context?.payroll_period_preference,context?.user_settings);return {answer:dateTR(date)+" tarihli "+row.category+" kaydını "+trMoney(amount)+" TL olarak güncellemek üzere hazırladım. Onaylamadan değişiklik yapılmaz.",action:{type:"income_expense_update",payload:{id:row.id,entry_type:row.entry_type,entry_date:date,category:row.category,description:row.description||null,amount,period_start:period.start,period_end:period.end}}};}
+      if(matches.length>1)return {answer:dateTR(date)+" tarihinde birden fazla gelir/gider kaydı var. Kategori veya tutarı belirtin; yanlış kaydı seçmeyeceğim.",action:null};
+    }
+    if (/yemek/.test(q) && isUpdate) {const amount=moneyFrom(question);if(amount>0)return {answer:dateTR(date)+" tarihli yemek tutarını "+trMoney(amount)+" TL olarak güncellemek üzere hazırladım. Onaylamadan kaydedilmez.",action:{type:"meal_upsert",payload:{work_date:date,meal_allowance:amount}}};}
+  }
   return null;
 }
 
