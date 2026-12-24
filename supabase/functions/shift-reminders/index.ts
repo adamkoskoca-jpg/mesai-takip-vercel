@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
 
       const [remindersResult, settingsResult, shiftsResult, leavesResult] = await Promise.all([
         admin.from("shift_reminder_days").select("id,user_id,work_date").eq("work_date", tomorrow).is("notified_at", null).in("user_id", subscribedUserIds),
-        admin.from("user_settings").select("user_id,cycle_anchor_date,schedule_start_date,schedule_model,schedule_pattern,schedule_workdays").in("user_id", subscribedUserIds),
+        admin.from("user_settings").select("user_id,cycle_anchor_date,cycle_anchor_shift,schedule_start_date,schedule_model,schedule_pattern,schedule_workdays").in("user_id", subscribedUserIds),
         admin.from("shift_days").select("user_id,work_date,shift_type").eq("work_date", tomorrow).in("user_id", subscribedUserIds),
         admin.from("planned_leaves").select("user_id,start_date,end_date,leave_type").lte("start_date", tomorrow).gte("end_date", tomorrow).in("user_id", subscribedUserIds),
       ]);
