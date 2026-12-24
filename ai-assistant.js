@@ -95,7 +95,7 @@
   }
   function mount() {
     if (isLoginScreen()) { removeAssistant(); return; }
-    if(document.getElementById("mesai-ai-launcher")||!accessToken())return;
+    if(document.getElementById("mesai-ai-launcher"))return;
     const launcher=document.createElement("button");launcher.id="mesai-ai-launcher";launcher.type="button";launcher.innerHTML='<svg viewBox="0 0 24 24" width="29" height="29" aria-hidden="true" focusable="false"><path d="M12 3v2M8 5h8a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 11h.01M15.5 11h.01M9 15h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M2 11v3M22 11v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';launcher.setAttribute("aria-label","Mesai Takip asistanını aç");launcher.title="Mesai Takip asistanı";
     const panel=document.createElement("section");panel.id="mesai-ai-panel";panel.setAttribute("aria-label","Mesai Takip yapay zekâ asistanı");panel.setAttribute("aria-hidden","true");
     const header=document.createElement("div");header.id="mesai-ai-head";const heading=document.createElement("div");const strong=document.createElement("strong");strong.textContent="Mesai Takip Asistanı";const sub=document.createElement("small");sub.textContent="Kayıtlarınızı hazırlar; onayınızla işler";heading.append(strong,sub);
