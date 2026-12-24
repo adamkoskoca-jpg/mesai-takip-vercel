@@ -13,7 +13,11 @@ export function scheduledShiftType(dateString: string, settings: any): "day" | "
   // schedule_start_date marks the first day of the configured pattern.
   // cycle_anchor_date preserves the legacy Mesai Takip anchor, where the
   // anchor date is the second day of the 2-day day-shift block.
-  const offset = settings?.schedule_start_date ? diff : diff + 1;
+  const anchorShift = Math.min(
+    Math.max(0, Number(settings?.cycle_anchor_shift ?? 1) || 0),
+    total - 1,
+  );
+  const offset = settings?.schedule_start_date ? diff : diff + anchorShift;
   let position = ((offset % total) + total) % total;
   for (const item of pattern) {
     const days = Math.max(0, Number(item.days) || 0);
