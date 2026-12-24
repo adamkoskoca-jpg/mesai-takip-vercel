@@ -182,131 +182,105 @@ function cycleAnswer(question: string, context: any) {
   return intro+"\n"+rows.join("\n")+"\n\nHesap dayanağı: "+(first.detail||"kayıtlı hafta içi çalışma günleri")+". Bu plan tahminidir; fiili çalışma/katılım kaydı ve tek seferlik vardiya değişiklikleri ayrıca kontrol edilmelidir.";
 }
 
-function makeAction(question: string, context: any) {
-  const q = fold(question);
-  const dates = dateMatches(question, context?.today_istanbul).filter(validDate);
-  const date = dates[0];
-  const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q);
-  // A shift-cycle move is a distinct operation, not a single-day shift edit.
-  // This first-stage action is deliberately preview-only: it never changes shift_days or user_settings.
-  if (/vardiya/.test(q) && /(kaydir|ileri al|geri al|one al)/.test(q)) {
-    if (!date) return { answer:"Vardiya kaydırma taslağı için başlangıç tarihini yazın (ör. 22.01.2027).", action:null };
-    const amountMatch = q.match(/(bir|1|iki|2|uc|3)\\s*(?:gun|gunluk)/);
-    const amountWord = amountMatch?.[1] || "1";
-    const days = ({bir:1,iki:2,uc:3,"1":1,"2":2,"3":3} as any)[amountWord] || 1;
-    const direction = /(geri al|geriye|geri kaydir)/.test(q) ? -1 : 1;
-    const offsetDays = days * direction;
-    const dateLabel = dateTR(date);
-    return {
-      answer: dateLabel + " tarihinden itibaren vardiya döngüsünü " + (offsetDays > 0 ? days + " gün ileri" : days + " gün geri") + " kaydırma isteğini test taslağı olarak tanıdım. Sonraki vardiyalar da aynı kaydırmaya dahil. Bu yalnızca tanıma/önizleme testidir; gerçek vardiya ve ayar kayıtları değiştirilmeyecek. Onaylarsanız yalnızca test işlemi tamamlanacak.",
-      action: { type:"shift_move_preview", payload:{ effective_from:date, offset_days:offsetDays, include_following:true, preview_only:true } }
-    };
-  }
-  if (/izin/.test(q) && explicitAdd) {
-    if (!date) return { answer:"İzin taslağı hazırlayabilmem için başlangıç tarihini yazın (ör. 25.12.2026). Birden fazla günse bitiş tarihini de belirtin.", action:null };
-    const type = /ucretsiz/.test(q) ? "unpaid" : /mazeret|rapor/.test(q) ? "excuse" : /yillik/.test(q) ? "annual" : null;
-    if (!type) return { answer:"İzin türünü belirtin: yıllık, mazeret veya ücretsiz izin.", action:null };
-    return { answer:"Aşağıdaki izin kaydını hazırladım. Tarih ve izin türünü kontrol edin; onayınızdan önce kaydedilmeyecek.", action:{type:"leave_create",payload:{start_date:date,end_date:dates[1]||date,leave_type:type,note:null}} };
-  }
-  if (/ise gittim|ise gitmedim|katilim/.test(q) && date) {
-    const attended = !/gitmedim|gitmedigim|gitmedigin/.test(q);
-    const existing = (context?.shift_records || []).find((s:any) => s.work_date === date);
-    let shiftType = existing?.shift_type;
-    if (!shiftType) {
-      const planned = shiftOnDate(context, date);
-      if (planned.error) return { answer:"Bu tarihin planlı vardiyasını belirleyemedim. Önce vardiya döngüsü ayarlarını kontrol edin. "+planned.error, action:null };
-      shiftType = planned.shift;
-    }
-    const duration = Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
-    return { answer:dateTR(date)+" tarihli "+shiftLabel(shiftType)+" vardiyasını "+(attended?"işe gittim":"işe gitmedim")+" olarak işaretlemek üzere hazırladım.", action:{type:"attendance_update",payload:{work_date:date,attended,shift_type:shiftType,work_duration_hours:duration}} };
-  }
-  // Generic "mesai" with a duration means the user's worked shift, not overtime.
-  // Overtime is recorded only when the user explicitly says "fazla mesai" / "ek mesai".
-  if (/(mesai|calistim|calisma surem)/.test(q) && explicitAdd && !/(fazla mesai|ek mesai|fazla calisma)/.test(q)) {
-    if (!date) return {answer:"Çalışma kaydı için tarih belirtin (ör. bugün, dün veya 22.12.2026).",action:null};
-    const h = question.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:saat|sa)\\b/i);
-    const duration = h ? Number(h[1].replace(",", ".")) : 11;
-    if (!Number.isFinite(duration) || duration <= 0 || duration > 24) return {answer:"Çalışma süresini 24 saati aşmayacak şekilde belirtin.",action:null};
-    const existing = (context?.shift_records || []).find((item:any) => item.work_date === date);
-    let shiftType = existing?.shift_type;
-    if (!shiftType) {
-      const planned = shiftOnDate(context, date);
-      if (planned.error) return {answer:"Bu tarihin vardiyasını belirleyemedim. "+planned.error,action:null};
-      shiftType = planned.shift;
-    }
-    return {answer:dateTR(date)+" tarihine "+duration+" saat fiili çalışma ve işe katılım kaydı hazırladım. Bu fazla mesai değil, normal çalışma süresi kaydıdır. Onayınızdan önce kaydedilmeyecek.",action:{type:"attendance_update",payload:{work_date:date,attended:true,shift_type:shiftType,work_duration_hours:duration}}};
-  }
-  if (/(ek mesai|fazla mesai|fazla calisma|mesai ekle)/.test(q) && explicitAdd) {
-    if (!date) return {answer:"Fazla mesai taslağı için tarihi yazın (ör. 15.01.2027).",action:null};
-    const h = question.match(/(\d+(?:[.,]\d+)?)\s*(?:saat|sa)\b/i);
-    const hours = h ? Number(h[1].replace(",", ".")) : 0;
-    if (!Number.isFinite(hours) || hours <= 0 || hours > 24) return {answer:"Eklenecek fazla mesai süresini saat olarak belirtin (ör. 2 saat).",action:null};
-    const existing = (context?.shift_records || []).find((s:any) => s.work_date === date);
-    let shiftType = existing?.shift_type;
-    if (!shiftType) {
-      const planned = shiftOnDate(context, date);
-      if (planned.error) return {answer:"Fazla mesaiyi takvime bağlayabilmem için önce bu tarihin vardiyasını tanımlayın. "+planned.error,action:null};
-      shiftType = planned.shift;
-    }
-    const currentExtra = Number(existing?.extra_shift_hours || 0);
-    const totalExtra = currentExtra + hours;
-    const baseHours = Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
-    return {answer:dateTR(date)+" tarihine "+hours+" saat fazla mesai eklemek üzere taslak hazırladım. Mevcut ek mesai: "+currentExtra+" saat; işlem sonrası toplam: "+totalExtra+" saat. Normal vardiya süresi korunacak. Onayınızdan önce kaydedilmeyecek.",action:{type:"overtime_add",payload:{work_date:date,hours,shift_type:shiftType,work_duration_hours:baseHours}}};
-  }
-  if (/vardiya/.test(q) && explicitAdd) {
-    if (!date) return {answer:"Vardiya eklemek için tarihi yazın (ör. 25.12.2026).",action:null};
-    const shift = /gece/.test(q) ? "night" : /gunduz/.test(q) ? "day" : /izin|bos gun|tatil/.test(q) ? "off" : null;
-    if (!shift) return {answer:"Vardiya türünü belirtin: gündüz, gece veya izin.",action:null};
-    const h = question.match(/(\d+(?:[.,]\d+)?)\s*saat/);
-    const configuredHours = Number(context?.user_settings?.default_work_hours ?? context?.work_rule_profile?.defaultWorkHours ?? 8);
-    const duration = shift==="off" ? 0 : (h ? Number(h[1].replace(",",".")) : (Number.isFinite(configuredHours) && configuredHours > 0 ? configuredHours : 8));
-    const attended = /ise gittim|calistim/.test(q);
-    return {answer:date+" için "+({day:"gündüz",night:"gece",off:"izin"} as any)[shift]+" vardiyasını "+duration+" saat olarak hazırladım. Katılım: "+(attended?"işe gittim":"henüz teyit edilmedi")+".",action:{type:"shift_upsert",payload:{work_date:date,shift_type:shift,work_duration_hours:duration,extra_shift_hours:0,extra_shift_type:null,attended,note:null}}};
-  }
-  if (/(yemek|yemegi|yemegini|ogle yemegi|oglen yemegi)/.test(q) && explicitAdd) {
-    if (!date) return {answer:"Yemek kaydı için tarihi yazın.",action:null};
-    const amount=moneyFrom(question);
-    if (!amount) return {answer:"Yemek tutarını TL olarak yazın (ör. 535 TL).",action:null};
-    return {answer:date+" tarihine "+trMoney(amount)+" TL yemek kaydı hazırladım.",action:{type:"meal_upsert",payload:{work_date:date,meal_allowance:amount}}};
-  }
-  if (/(gelir|gider)/.test(q) && explicitAdd) {
-    if (!date) return {answer:"Gelir/gider kaydı için işlem tarihini yazın.",action:null};
-    const amount=moneyFrom(question);
-    if (!amount) return {answer:"Tutarı TL olarak belirtin (ör. 1500 TL).",action:null};
-    const period=payPeriodFor(date,context?.payroll_period_preference,context?.user_settings);
-    const type=/gider/.test(q)?"expense":"income";
-    const category=/maas/.test(q)?"Maaş":/yemek/.test(q)?"Yemek":/kira/.test(q)?"Kira":"Diğer";
-    return {answer:date+" tarihine "+trMoney(amount)+" TL "+(type==="income"?"gelir":"gider")+" kaydı hazırladım. Maaş dönemi: "+period.start+" – "+period.end+".",action:{type:"income_expense_create",payload:{entry_type:type,entry_date:date,category,description:null,amount,period_start:period.start,period_end:period.end}}};
-  }
-  return null;
-}
 
-export function buildDeterministicReply(question: string, context: any, history: any[] = []) {
-  const q=fold(question);
-  let action=makeAction(question,context);
-  if(!action && history.length > 1) {
-    const previousUser=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="user" && typeof m.content==="string");
-    const previousAssistant=[...history.slice(0,-1)].reverse().find((m:any)=>m?.role==="assistant" && typeof m.content==="string");
-    const askedForDetails=previousAssistant && /tarih|tutar|izin turu|vardiya turu|baslangic tarih/i.test(fold(previousAssistant.content));
-    if(previousUser && askedForDetails) action=makeAction(previousUser.content+" "+question,context);
+function annualOvertimeReport(context: any) {
+  const today=String(context?.today_istanbul||new Date().toISOString().slice(0,10));
+  const year=today.slice(0,4);
+  const rows=(context?.shift_records||[]).filter((s:any)=>s.attended===true && String(s.work_date||"")>=String(Number(year)-1)+"-12-26" && s.work_date<=today);
+  const weeks=new Map<string,any[]>();
+  for(const s of rows){
+    const d=new Date(String(s.work_date)+"T00:00:00Z");
+    const monday=new Date(d.getTime()-((d.getUTCDay()+6)%7)*86400000).toISOString().slice(0,10);
+    const list=weeks.get(monday)||[];list.push(s);weeks.set(monday,list);
   }
-  if(action) return action;
-  if (/vardiya dongu|vardiya takvim|vardiya plan|vardiya.*hesapla|14 gunluk.*vardiya|hangi vardiya|vardiyam ne|calisma dongu|nobet dongu/.test(q)) return {answer:cycleAnswer(question,context),action:null};
-  if (/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
-  if (/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)) {
-    const range=selectedRange(context,question);
-    const shifts=(context?.shift_records||[]).filter((s:any)=>s.attended===true && s.work_date>=range.start && s.work_date<=range.end);
+  let overtime=0;const details:string[]=[];
+  for(const [start,items] of [...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){
+    let running=0,weekOvertime=0;
+    items.sort((a:any,b:any)=>String(a.work_date).localeCompare(String(b.work_date)));
+    for(const s of items){
+      const dayHours=Number(s.work_duration_hours||0)+Number(s.extra_shift_hours||0);
+      const excessToday=Math.max(0,running+dayHours-45)-Math.max(0,running-45);
+      running+=dayHours;
+      if(String(s.work_date).startsWith(year+"-")){overtime+=excessToday;weekOvertime+=excessToday;}
+    }
+    if(weekOvertime>0)details.push(start+": "+hours(running)+" saat kayıtlı, bu yıl 45 saat üstü "+hours(weekOvertime)+" saat");
+  }
+  const unconfirmed=(context?.shift_records||[]).filter((s:any)=>s.attended!==true&&s.shift_type!=="off"&&String(s.work_date||"").startsWith(year+"-")&&s.work_date<=today).length;
+  const remaining=270-overtime;
+  return {year,overtime:hours(overtime),remaining:hours(Math.max(0,remaining)),exceeded:hours(Math.max(0,-remaining)),details,unconfirmed,attendedDays:rows.filter((s:any)=>String(s.work_date).startsWith(year+"-")).length};
+}
+function annualOvertimeAnswer(context:any){
+  const r=annualOvertimeReport(context);
+  const out:string[]=[r.year+" takvim yılı yıllık fazla çalışma ön denetimi:","Haftalık 45 saati aşan kayıtlı çalışma: "+r.overtime+" saat.","270 saat yıllık üst sınıra göre kalan: "+r.remaining+" saat."];
+  if(r.exceeded>0)out.push("Kayıtlı toplam sınırı "+r.exceeded+" saat aşmış görünüyor; kayıtlar ve hukuki koşullar ayrıca incelenmeli.");
+  if(r.details.length)out.push("45 saat aşımı görülen haftalar: "+r.details.slice(-12).join("; "));
+  if(r.unconfirmed)out.push(r.unconfirmed+" geçmiş vardiyada katılım teyidi yok; bu günler hesaba katılmadı ve toplam düşük görünebilir.");
+  if(!r.attendedDays)out.push("Bu yıl işe gidildiği onaylanmış kayıt bulunmuyor; 0 saat gerçek çalışılmadığını kanıtlamaz.");
+  out.push("Yöntem: yalnızca işe gidildiği işaretli vardiyalarda, her haftanın 45 saati aşan kısmı toplandı. 180 saat aylık işyeri hedefi bu hesaptan ayrıdır. Denkleştirme, sözleşme, sektör istisnası ve eksik fiilî kayıtlar sonucu değiştirebilir. Bu nedenle sonuç kayıt temelli ön denetimdir; kesin hukuki tespit değildir.");
+  return out.join("\n");
+}
+function mealEntitlementAnswer(context:any,question:string){
+  const range=selectedRange(context,question),settings=context?.user_settings||{},dayEnd=String(settings.day_shift_end||"20:00"),after18=dayEnd>"18:00";
+  const rows=(context?.shift_records||[]).filter((s:any)=>s.attended===true&&s.work_date>=range.start&&s.work_date<=range.end);
+  let lunch=0,after=0,night=0,weekend=0,recorded=0,dayCount=0;
+  for(const s of rows){
+    const wd=new Date(String(s.work_date)+"T00:00:00Z").getUTCDay(),isWeekend=wd===0||wd===6;
+    if(s.shift_type==="night")night+=1050;
+    else if(isWeekend)weekend+=1050;
+    else{lunch+=535;dayCount++;if(after18)after+=525;}
+    recorded+=Number(s.meal_allowance||0);
+  }
+  const expected=lunch+after+night+weekend;
+  return ["Yemek hakedişi — "+range.start+" – "+range.end,
+    "Hafta içi gündüz/öğlen: "+trMoney(lunch)+" TL ("+dayCount+" vardiya × 535 TL).",
+    "Hafta içi 18:00 sonrası: "+trMoney(after)+" TL ("+(after18?"kayıtlı gündüz vardiyası bitişi "+dayEnd+" kabul edildi; her vardiya için 525 TL.":"vardiya bitişi 18:00 sonrasını göstermiyor.")+")",
+    "Gece vardiyası: "+trMoney(night)+" TL.","Hafta sonu gündüz: "+trMoney(weekend)+" TL.",
+    "Kurala göre tahmini toplam: "+trMoney(expected)+" TL.","Takvimde kayıtlı yemek tutarı: "+trMoney(recorded)+" TL; fark: "+trMoney(expected-recorded)+" TL.",
+    "Yalnızca işe gidildiği işaretli vardiyalar sayıldı. Gece ve hafta sonu 1.050 TL; hafta içi gündüz 535 TL ve vardiya 18:00 sonrasına uzuyorsa ayrıca 525 TL esas alındı. Resmî tatil/özel ödeme uygulaması ayrıca doğrulanmalıdır."
+  ].join("\n");
+}
+function salaryAnswer(question:string,context:any){
+  const q=fold(question),profile=context?.work_rule_profile||{};
+  let gross=Number(profile.monthlyGrossSalary??profile.grossMonthlySalary??profile.monthly_gross_salary??0);
+  if(!(gross>0)&&/(brut|maas|ucret)/.test(q)&&/(tl|₺|lira)/i.test(question))gross=Number(moneyFrom(question)||0);
+  const hm=question.match(/(\d+(?:[.,]\d+)?)\s*(?:saat|sa)\b/i),h=hm?Number(hm[1].replace(",",".")):null;
+  if(!(gross>0))return "Kişisel brüt hesabı için aylık brüt maaşını TL olarak yaz. Saatlik brüt = aylık brüt / 225; haftalık 45 saati aşan fazla çalışma = saatlik × 1,5; 45 saate kadar sözleşme üstü fazla sürelerle çalışma = saatlik × 1,25. Net tutarı kesin hesaplamak için bordrodaki vergi ve kesinti kalemleri de gerekir.";
+  const hourly=gross/225,out:string[]=["Kişisel brüt ücret hesabı:","Aylık brüt: "+trMoney(gross)+" TL.","225 böleniyle saatlik brüt: "+trMoney(hourly)+" TL.","Fazla çalışma (1,5 kat): "+trMoney(hourly*1.5)+" TL/saat.","Fazla sürelerle çalışma (1,25 kat): "+trMoney(hourly*1.25)+" TL/saat."];
+  if(h!==null&&Number.isFinite(h)&&h>0&&h<=300){out.push(h+" saat fazla çalışma brüt karşılığı: "+trMoney(h*hourly*1.5)+" TL.");out.push(h+" saat fazla sürelerle çalışma brüt karşılığı: "+trMoney(h*hourly*1.25)+" TL.");}
+  const net=Number(profile.monthlyNetSalary??profile.netMonthlySalary??profile.monthly_net_salary??0);
+  if(net>0)out.push("Kayıtlı net aylık ücret: "+trMoney(net)+" TL. Bu bilgi tek başına fazla mesainin net karşılığını vermez; vergi matrahı ve kesintiler dönemsel değişebilir.");
+  else out.push("Net ücret bu profilde kayıtlı değil. SGK, işsizlik, gelir vergisi, damga vergisi ve diğer bordro kesintileri olmadan net fazla mesai tutarı kesinleştirilemez.");
+  out.push("Bu sonuç brüt ön hesaptır; sözleşme haftalığı, denkleştirme, fiilî saatler ve bordrodaki daha elverişli hükümler ayrıca kontrol edilmelidir.");
+  return out.join("\n");
+}
+function knowledgeBaseAnswer(question:string,knowledge:string){
+  if(!knowledge)return null;
+  const q=fold(question),sections=knowledge.split(/\n(?=## )/).filter((s:string)=>s.trim());
+  const tokens=[...new Set(q.split(/[^a-z0-9çğıöşü]+/).filter((x:string)=>x.length>=4))];
+  const scored=sections.map((section:string)=>({section,score:tokens.reduce((n:number,t:string)=>n+(fold(section).includes(t)?1:0),0)})).filter((x:any)=>x.score>0).sort((a:any,b:any)=>b.score-a.score);
+  if(!scored.length)return null;
+  return "Mevzuat bilgi tabanından ilgili bölüm:\n"+scored.slice(0,2).map((x:any)=>x.section.slice(0,1500)).join("\n\n");
+}
+export function buildDeterministicReply(question:string,context:any,history:any[]=[]){
+  const q=fold(question);
+  if(/270\s*saat|yillik.*fazla mesai|fazla mesai.*yillik|yillik.*fazla calisma|kalan.*mesai.*hak/.test(q))return {answer:annualOvertimeAnswer(context),action:null};
+  if(/yemek.*(hak|hesap|tutar|para)|(hak|hesap).*yemek|yemek parasi/.test(q))return {answer:mealEntitlementAnswer(context,question),action:null};
+  if(/225|brut.*net|net.*brut|fazla mesai.*ucret|saatlik.*ucret|maas.*hesap|ucret.*hesap/.test(q))return {answer:salaryAnswer(question,context),action:null};
+  if(/vardiya dongu|vardiya takvim|vardiya plan|vardiya.*hesapla|14 gunluk.*vardiya|hangi vardiya|vardiyam ne|calisma dongu|nobet dongu/.test(q))return {answer:cycleAnswer(question,context),action:null};
+  if(/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q))return {answer:auditText(context?.proactive_audit||{}),action:null};
+  if(/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)){
+    const range=selectedRange(context,question),shifts=(context?.shift_records||[]).filter((s:any)=>s.attended===true&&s.work_date>=range.start&&s.work_date<=range.end);
     const total=shifts.reduce((sum:number,s:any)=>sum+Number(s.work_duration_hours||0)+Number(s.extra_shift_hours||0),0);
-    return {answer:range.start+" – "+range.end+" döneminde kayıtlı ve işe gidildiği onaylanmış toplam "+hours(total)+" saat görünüyor ("+shifts.length+" vardiya). Bu toplam yalnızca seçili dönem ve mevcut kayıtlara dayanır; işaretlenmemiş vardiyalar dahil değildir.",action:null};
+    return {answer:range.start+" – "+range.end+" döneminde işe gidildiği onaylanmış toplam "+hours(total)+" saat ("+shifts.length+" vardiya). İşaretlenmemiş vardiyalar dahil değildir.",action:null};
   }
   for(const item of legal){if(item.keys.some(k=>q.includes(fold(k))))return {answer:item.answer,action:null};}
+  const knowledge=knowledgeBaseAnswer(question,String(context?.legal_knowledge||""));
+  if(knowledge)return {answer:knowledge,action:null};
   if(/gelir|gider|harcama|kazanc/.test(q)){
-    const range=selectedRange(context,question);
-    const entries=(context?.income_expense_records||[]).filter((e:any)=>e.entry_date>=range.start && e.entry_date<=range.end);
-    const income=entries.filter((e:any)=>e.entry_type==="income").reduce((s:number,e:any)=>s+Number(e.amount||0),0);
-    const expense=entries.filter((e:any)=>e.entry_type==="expense").reduce((s:number,e:any)=>s+Number(e.amount||0),0);
-    return {answer:range.start+" – "+range.end+" döneminde kayıtlı gelir toplamı "+trMoney(income)+" TL, gider toplamı "+trMoney(expense)+" TL; fark "+trMoney(income-expense)+" TL. Bu, yalnızca seçili döneme girilmiş kayıtların toplamıdır.",action:null};
+    const range=selectedRange(context,question),entries=(context?.income_expense_records||[]).filter((e:any)=>e.entry_date>=range.start&&e.entry_date<=range.end);
+    const income=entries.filter((e:any)=>e.entry_type==="income").reduce((s:number,e:any)=>s+Number(e.amount||0),0),expense=entries.filter((e:any)=>e.entry_type==="expense").reduce((s:number,e:any)=>s+Number(e.amount||0),0);
+    return {answer:range.start+" – "+range.end+" döneminde gelir "+trMoney(income)+" TL, gider "+trMoney(expense)+" TL; fark "+trMoney(income-expense)+" TL. Yalnızca kayıtlı kalemler dahildir.",action:null};
   }
-  if(/merhaba|selam|iyi gunler|iyi aksamlar/.test(q)) return {answer:"Merhaba! Vardiya, mesai, izin, yemek ve gelir-gider kayıtlarını inceleyebilirim. Örneğin “mesai kayıtlarımı denetle” veya “fazla mesai hakkım nedir?” yazabilirsiniz.",action:null};
-  return {answer:"Bu isteği mevcut anahtarsız yardımcı motorun tanıdığı bir konuya eşleyemedim. Şunları yapabilirim: mesai/katılım denetimi, fazla çalışma ve izin hakları hakkında bilgi, kayıtlı saat ve gelir-gider özeti, tarih belirterek vardiya/izin/yemek/gelir-gider taslağı hazırlama. Daha serbest sohbet ve her cümleyi anlayan bir dil modeli bu sürümde yok; bu sistem dış API kullanmadan kurallarla çalışır.",action:null};
+  if(/merhaba|selam|iyi gunler|iyi aksamlar/.test(q))return {answer:"Merhaba! Vardiya, mesai, yıllık 270 saat denetimi, brüt ücret ve yemek hakedişini inceleyebilirim. Kayıtları değiştirmem veya silmem; yalnızca hesaplama ve denetim sunarım.",action:null};
+  return {answer:"Bu soruyu mevcut kurallarla eşleyemedim. Vardiya, mesai, yıllık 270 saat sınırı, brüt fazla mesai, yemek hakedişi ve mevzuat başlıklarında yardımcı olabilirim. Kayıtlar salt-okunur incelenir; hiçbir kayıt eklenmez, değiştirilmez veya silinmez.",action:null};
 }
