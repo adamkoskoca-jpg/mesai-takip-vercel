@@ -86,25 +86,26 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 }
 `;
 
-/* Mobile layout containment and summary alignment */
-html,body,#root{max-width:100%;box-sizing:border-box}
-body{overflow-x:clip}
-#root [class*="_page_"]{width:100%;max-width:900px;box-sizing:border-box;min-width:0}
-#root [class*="_page_"] *{min-width:0}
-#root [class*="_statsGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;box-sizing:border-box}
-#root [class*="_sectionHeading_"]{width:100%;max-width:100%;box-sizing:border-box}
-#root [class*="_period_"]{max-width:100%;box-sizing:border-box}
-#root [class*="_period_"] input{min-width:0;max-width:100%;box-sizing:border-box}
-@media(max-width:640px){
- #root [class*="_page_"]{padding-left:12px;padding-right:12px;gap:12px}
- #root [class*="_statsGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #root [class*="_stat_"]{min-width:0;padding:10px}
- #root [class*="_stat_"] strong{font-size:clamp(15px,4.5vw,19px);letter-spacing:-.4px}
- #root [class*="_sectionHeading_"] h2{font-size:clamp(19px,5.2vw,22px);overflow-wrap:anywhere}
- #root [class*="_period_"]{gap:5px!important}
- #root [class*="_period_"] input{font-size:12px!important;padding:5px 3px!important}
- #mesai-ai-launcher{bottom:calc(16px + env(safe-area-inset-bottom));right:12px;width:46px;height:46px}
-}
 
+/* Mobile dashboard: prevent horizontal overflow and keep summary sections aligned */
+html,body,#root{width:100%;max-width:100%;box-sizing:border-box}
+html,body{overflow-x:hidden}
+#root main[class*="_page_"]{width:100%;max-width:760px;min-width:0;box-sizing:border-box;margin-left:auto;margin-right:auto;padding-left:12px;padding-right:12px}
+#root main[class*="_page_"] *{box-sizing:border-box;min-width:0}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{width:100%;max-width:100%;min-width:0;display:block}
+#root main[class*="_page_"] [class*="_sectionHeading_"]>div{width:100%;max-width:100%;min-width:0}
+#root main[class*="_page_"] [class*="_statsGrid_"]{display:grid;width:100%;max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#root main[class*="_page_"] [class*="_stat_"]{width:100%;min-width:0;overflow:hidden}
+#root main[class*="_page_"] [class*="_period_"]{width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal}
+#root main[class*="_page_"] [class*="_period_"] input{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+#root main[class*="_page_"] [aria-label*="Yemek parası"]{min-width:0}
+@media(max-width:560px){
+ #root main[class*="_page_"]{padding:14px 12px 96px;gap:12px}
+ #root main[class*="_page_"] [class*="_sectionHeading_"] h2{font-size:clamp(19px,5.2vw,22px);line-height:1.15;overflow-wrap:anywhere}
+ #root main[class*="_page_"] [class*="_period_"]{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px!important}
+ #root main[class*="_page_"] [class*="_period_"] input{font-size:12px!important;padding:7px 3px!important}
+ #root main[class*="_page_"] [class*="_stat_"]{padding:10px 8px}
+ #root main[class*="_page_"] [class*="_stat_"] strong{font-size:clamp(14px,4.4vw,19px);letter-spacing:-.4px;white-space:normal;overflow-wrap:anywhere}
+}
 document.head.append(s);
 })();
