@@ -223,3 +223,58 @@ ${P} [class*="_sectionHeading_"]{text-align:left!important;justify-content:flex-
 `;
 document.head.appendChild(s);
 })();
+
+
+/* Final layout normalization: visual-only, keeps application logic and data untouched. */
+(()=>{"use strict";
+if(document.getElementById("mesai-layout-final"))return;
+const s=document.createElement("style");s.id="mesai-layout-final";
+s.textContent=`
+html,body,#root{max-width:100%;overflow-x:clip}
+#root main[class*="_page_"]{
+ width:100%;max-width:760px;min-width:0;margin-inline:auto;
+ padding:18px 14px 104px;gap:18px;
+}
+#root main[class*="_page_"]>*{min-width:0;max-width:100%}
+#root main[class*="_page_"]>[class*="_summary_"],
+#root main[class*="_page_"]>[class*="_calendarSection_"],
+#root main[class*="_page_"]>[class*="_editCard_"]{
+ width:100%;min-width:0;border:1px solid #e3e8ed!important;
+ border-radius:14px!important;background:#fff!important;
+ box-shadow:0 2px 8px rgba(20,40,60,.045)!important;
+}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:0 0 10px;margin:0 0 12px;
+ border-bottom:1px solid #e5e9ed;
+}
+#root main[class*="_page_"] [class*="_statsGrid_"]{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;width:100%;min-width:0;
+}
+#root main[class*="_page_"] [class*="_stat_"]{
+ min-width:0;max-width:100%;border:1px solid #e5e9ed!important;
+ border-radius:11px!important;padding:12px!important;background:#fff!important;
+}
+#root main[class*="_page_"] [class*="_stat_"] strong{
+ max-width:100%;overflow-wrap:anywhere;font-size:clamp(15px,3.8vw,20px);
+}
+#root main[class*="_page_"] input,
+#root main[class*="_page_"] select,
+#root main[class*="_page_"] textarea{max-width:100%;min-width:0;box-sizing:border-box}
+#root main[class*="_page_"] button{max-width:100%;overflow-wrap:anywhere}
+#mesai-ai-launcher{z-index:2147483000!important;right:16px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important}
+#mesai-ai-panel{z-index:2147483000!important}
+@media(max-width:640px){
+ #root main[class*="_page_"]{padding:12px 10px calc(100px + env(safe-area-inset-bottom));gap:14px}
+ #root main[class*="_page_"]>[class*="_summary_"],
+ #root main[class*="_page_"]>[class*="_calendarSection_"],
+ #root main[class*="_page_"]>[class*="_editCard_"]{padding:13px!important;border-radius:12px!important}
+ #root main[class*="_page_"] [class*="_sectionHeading_"]{flex-wrap:wrap}
+ #root main[class*="_page_"] [class*="_statsGrid_"]{gap:8px}
+ #root main[class*="_page_"] [class*="_stat_"]{padding:10px 8px!important}
+ #mesai-ai-launcher{right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}
+}
+`;
+document.head.appendChild(s);
+})();
