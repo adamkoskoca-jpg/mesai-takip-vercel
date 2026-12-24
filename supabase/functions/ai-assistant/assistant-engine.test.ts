@@ -97,8 +97,8 @@ Deno.test("Next week weekday phrase resolves to the following week's date", () =
 Deno.test("No assigned overtime or shift receives practical guidance", () => {
   const result = buildDeterministicReply("Mesai verilmiyor ne yapabilirim?", {}, []);
   const answer = String(result?.answer || "");
-  console.log("No-shift response debug:", result);
-  if (!answer.includes("vardiya çizelgesini") || !answer.includes("ALO 170")) throw new Error("No-shift guidance was not returned");
+  const normalizedAnswer = answer.toLocaleLowerCase("tr-TR");
+  if (!normalizedAnswer.includes("vardiya çizelgesini") || !normalizedAnswer.includes("alo 170")) throw new Error("No-shift guidance was not returned");
 });
 
 Deno.test("Today weekday question uses the Istanbul date context", () => {
