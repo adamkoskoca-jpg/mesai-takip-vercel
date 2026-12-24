@@ -421,66 +421,44 @@ html,body,#root{background:#f4f8fe!important;color:#172b45!important}
 `;document.head.appendChild(s)})();
 
 
-/* MAAŞ + YEMEK ÖZETİ: DIŞ KART GRUPLARI */
+
+/* MAAŞ + YEMEK ÖZETİ: SAĞLAM BAŞLIK EŞLEŞTİRMELİ KART GRUPLARI */
 (()=>{"use strict";
-if(document.getElementById("mt-payroll-meal-card-groups"))return;
+const id="mt-payroll-meal-card-groups";
+document.getElementById(id)?.remove();
 const style=document.createElement("style");
-style.id="mt-payroll-meal-card-groups";
+style.id=id;
 style.textContent=`
-#root .mt-payroll-card-heading,
-#root .mt-meal-card-heading{
-  background:#fff!important;
-  border:1px solid #cbdcf0!important;
-  border-bottom:0!important;
-  border-radius:16px 16px 0 0!important;
-  box-shadow:0 3px 12px rgba(31,83,145,.065)!important;
-  box-sizing:border-box!important;
-  padding:17px 18px 12px!important;
-  margin:0!important;
+#root .mt-payroll-card-heading,#root .mt-meal-card-heading{
+ background:#fff!important;border:1px solid #cbdcf0!important;border-bottom:0!important;
+ border-radius:16px 16px 0 0!important;box-shadow:0 3px 12px rgba(31,83,145,.065)!important;
+ box-sizing:border-box!important;padding:17px 18px 12px!important;margin:0!important
 }
-#root .mt-payroll-card-grid,
-#root .mt-meal-card-grid{
-  background:#fff!important;
-  border:1px solid #cbdcf0!important;
-  border-top:0!important;
-  border-bottom:0!important;
-  box-sizing:border-box!important;
-  padding:10px 18px 16px!important;
-  margin:0!important;
+#root .mt-payroll-card-grid,#root .mt-meal-card-grid{
+ background:#fff!important;border:1px solid #cbdcf0!important;border-top:0!important;
+ box-sizing:border-box!important;padding:10px 18px 16px!important;margin:0!important
 }
-#root .mt-payroll-card-grid ._stat_14irx_1,
-#root .mt-meal-card-grid ._stat_14irx_1{
-  min-height:94px!important;
-  height:auto!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  justify-content:space-between!important;
-  align-items:flex-start!important;
-  gap:9px!important;
-  padding:14px!important;
-  background:#f3f8ff!important;
-  border:1px solid #cbdcf0!important;
-  border-radius:12px!important;
-  box-shadow:0 2px 7px rgba(31,83,145,.045)!important;
+#root .mt-payroll-card-grid{
+ border-bottom:1px solid #cbdcf0!important;border-radius:0 0 16px 16px!important;
+ box-shadow:0 3px 12px rgba(31,83,145,.065)!important;margin-bottom:14px!important
 }
-#root .mt-payroll-card-grid ._stat_14irx_1 span,
-#root .mt-meal-card-grid ._stat_14irx_1 span{
-  color:#5d7592!important;font-size:12px!important;font-weight:650!important;line-height:1.35!important
+#root .mt-meal-card-grid{border-bottom:0!important;border-radius:0!important;box-shadow:none!important}
+#root .mt-payroll-card-grid [class*="_stat_"],#root .mt-meal-card-grid [class*="_stat_"]{
+ min-height:94px!important;height:auto!important;box-sizing:border-box!important;display:flex!important;
+ flex-direction:column!important;justify-content:space-between!important;align-items:flex-start!important;
+ gap:9px!important;padding:14px!important;background:#f3f8ff!important;border:1px solid #cbdcf0!important;
+ border-radius:12px!important;box-shadow:0 2px 7px rgba(31,83,145,.045)!important
 }
-#root .mt-payroll-card-grid ._stat_14irx_1 strong,
-#root .mt-meal-card-grid ._stat_14irx_1 strong{
-  color:#174b80!important;font-size:clamp(19px,4.8vw,24px)!important;line-height:1.2!important;font-weight:800!important
+#root .mt-payroll-card-grid [class*="_stat_"] span,#root .mt-meal-card-grid [class*="_stat_"] span{
+ color:#5d7592!important;font-size:12px!important;font-weight:650!important;line-height:1.35!important
+}
+#root .mt-payroll-card-grid [class*="_stat_"] strong,#root .mt-meal-card-grid [class*="_stat_"] strong{
+ color:#174b80!important;font-size:clamp(19px,4.8vw,24px)!important;line-height:1.2!important;font-weight:800!important
 }
 #root .mt-meal-card-total{
-  background:#fff!important;
-  border:1px solid #cbdcf0!important;
-  border-top:0!important;
-  border-radius:0 0 16px 16px!important;
-  box-shadow:0 3px 12px rgba(31,83,145,.065)!important;
-  box-sizing:border-box!important;
-  padding:12px 18px 17px!important;
-  margin:0 0 4px!important;
+ background:#fff!important;border:1px solid #cbdcf0!important;border-top:0!important;
+ border-radius:0 0 16px 16px!important;box-shadow:0 3px 12px rgba(31,83,145,.065)!important;
+ box-sizing:border-box!important;padding:12px 18px 17px!important;margin:0 0 14px!important
 }
 #root .mt-meal-card-total strong{color:#1769c2!important;font-size:clamp(20px,5vw,25px)!important;font-weight:850!important}
 #root .mt-meal-card-total>div{display:flex!important;align-items:center!important;gap:9px!important;min-width:0}
@@ -488,31 +466,38 @@ style.textContent=`
 @media(max-width:600px){
  #root .mt-payroll-card-heading,#root .mt-meal-card-heading{padding:14px 13px 10px!important;border-radius:14px 14px 0 0!important}
  #root .mt-payroll-card-grid,#root .mt-meal-card-grid{padding:9px 13px 13px!important}
- #root .mt-payroll-card-grid ._stat_14irx_1,#root .mt-meal-card-grid ._stat_14irx_1{min-height:86px!important;padding:11px!important}
+ #root .mt-payroll-card-grid [class*="_stat_"],#root .mt-meal-card-grid [class*="_stat_"]{min-height:86px!important;padding:11px!important}
  #root .mt-meal-card-total{padding:10px 13px 14px!important;border-radius:0 0 14px 14px!important}
 }
 `;
-document.head.appendChild(style);
-const norm=s=>(s||"").replace(/\\s+/g," ").trim().toLocaleLowerCase("tr-TR");
-function apply(){
+(document.head||document.documentElement).appendChild(style);
+const norm=e=>(e?.textContent||"").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g," ");
+function mark(){
  const root=document.getElementById("root");if(!root)return;
- for(const heading of root.querySelectorAll("._sectionHeading_14irx_1")){
-  const text=norm(heading.textContent);
-  const grid=heading.nextElementSibling;
-  if(!grid||!grid.classList.contains("_statsGrid_14irx_1"))continue;
-  if(text.includes("aylık özet tarih aralığı")){
-   heading.classList.add("mt-payroll-card-heading");
-   grid.classList.add("mt-payroll-card-grid");
-  }else if(text.includes("yemek parası tarih aralığı")){
-   heading.classList.add("mt-meal-card-heading");
-   grid.classList.add("mt-meal-card-grid");
-   const total=grid.nextElementSibling;
-   if(total&&total.classList.contains("_total_14irx_1"))total.classList.add("mt-meal-card-total");
-  }
+ for(const h2 of root.querySelectorAll("h2")){
+  if(norm(h2)!=="aylık özet tarih aralığı")continue;
+  const heading=h2.closest("._sectionHeading_14irx_1")||h2.parentElement?.parentElement;
+  const grid=heading?.nextElementSibling;
+  if(!heading||!grid||!grid.className?.toString().includes("_statsGrid_"))continue;
+  heading.classList.add("mt-payroll-card-heading");
+  grid.classList.add("mt-payroll-card-grid");
+ }
+ for(const el of root.querySelectorAll("span")){
+  if(norm(el)!=="yemek parası tarih aralığı")continue;
+  const heading=el.closest("._sectionHeading_14irx_1")||el.parentElement?.parentElement;
+  const grid=heading?.nextElementSibling;
+  if(!heading||!grid||!grid.className?.toString().includes("_statsGrid_"))continue;
+  heading.classList.add("mt-meal-card-heading");
+  grid.classList.add("mt-meal-card-grid");
+  const total=grid.nextElementSibling;
+  if(total&&total.className?.toString().includes("_total_"))total.classList.add("mt-meal-card-total");
  }
 }
-apply();
-const observer=new MutationObserver(apply);
-observer.observe(document.getElementById("root")||document.body,{childList:true,subtree:true,characterData:true});
-setTimeout(()=>observer.disconnect(),60000);
+mark();
+const root=document.getElementById("root");
+if(root){
+ const observer=new MutationObserver(mark);
+ observer.observe(root,{childList:true,subtree:true,characterData:true});
+ setTimeout(()=>observer.disconnect(),300000);
+}
 })();
