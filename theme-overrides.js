@@ -198,3 +198,50 @@ html,body,#root{max-width:100%;overflow-x:clip!important}
  if(document.body)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
  document.head.appendChild(style);
 })();
+
+
+/* NEON THEME — visual layer only; application logic and data remain unchanged. */
+;(()=>{"use strict";if(document.getElementById("mt-neon-theme-v1"))return;const s=document.createElement("style");s.id="mt-neon-theme-v1";s.textContent=`
+:root{color-scheme:dark;--mt-ink:#e8f4ff;--mt-muted:#9aadc2;--mt-line:#26364b;--mt-soft:#111d30;--mt-brand:#00e5ff;--mt-brand-soft:#102b3a;--mt-danger:#ff668a}
+html,body,#root{background:#080d19!important;color:#e8f4ff!important}
+#root main[class*="_page_"]{background:transparent!important;color:#e8f4ff!important}
+#root main[class*="_page_"] [class*="_header_"] h1{color:#f2f8ff!important;text-shadow:0 0 18px #00e5ff35}
+#root main[class*="_page_"] [class*="_todayCard_"]{background:linear-gradient(135deg,#14243b,#101a2c)!important;color:#f1f8ff!important;border:1px solid #00d9ff75!important;border-radius:18px!important;box-shadow:0 0 22px #00d9ff16,inset 0 0 24px #00d9ff08!important}
+#root main[class*="_page_"] [class*="_todayCard_"] *:not(button):not(button *){color:#e8f4ff!important}
+#root main[class*="_page_"] [class*="_todayCard_"] [class*="_subtle_"]{color:#9aadc2!important}
+#root main[class*="_page_"] [class*="_shiftIcon_"]{background:#15384a!important;color:#00e5ff!important}
+#root main[class*="_page_"] [class*="_tabs_"]{background:#0d1728!important;border:1px solid #263c55!important;border-radius:14px!important}
+#root main[class*="_page_"] [class*="_tabs_"] button{background:transparent!important;color:#9aadc2!important;border-color:transparent!important}
+#root main[class*="_page_"] [class*="_tabs_"] [class*="_activeTab_"]{background:#142b40!important;color:#00e5ff!important;border:1px solid #00d9ff8c!important;box-shadow:0 0 14px #00d9ff20!important}
+#root main[class*="_page_"] [class*="_summary_"],#root main[class*="_page_"] [class*="_calendarSection_"],#root main[class*="_page_"] [class*="_editCard_"]{background:#0e1728!important;color:#e8f4ff!important;border:1px solid #263b54!important;border-radius:16px!important;box-shadow:0 8px 24px #0005,0 0 16px #00d9ff0b!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{border-color:#00cce755!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"] h2{color:#eff8ff!important}
+#root main[class*="_page_"] [class*="_eyebrow_"],#root main[class*="_page_"] [class*="_stat_"] span{color:#9aadc2!important}
+#root main[class*="_page_"] [class*="_period_"],#root main[class*="_page_"] [class*="_selectedPill_"]{background:#132238!important;color:#b9d2e8!important;border:1px solid #29425e!important}
+#root main[class*="_page_"] [class*="_stat_"]{background:linear-gradient(145deg,#14243a,#101b2d)!important;border:1px solid #29415c!important;border-radius:12px!important;box-shadow:inset 0 0 16px #00d9ff08!important}
+#root main[class*="_page_"] [class*="_stat_"] strong{color:#f1f8ff!important}
+#root main[class*="_page_"] [class*="_total_"]{border-color:#00d9ff!important}
+#root main[class*="_page_"] [class*="_total_"]>div{color:#c1d4e8!important}
+#root main[class*="_page_"] [class*="_total_"]>strong{color:#00e5ff!important;text-shadow:0 0 12px #00e5ff38!important}
+#root main[class*="_page_"] [class*="_dayCell_"]{background:#111e31!important;color:#dcecff!important;border:1px solid #263b54!important}
+#root main[class*="_page_"] [class*="_fields_"] label{color:#a9bdd1!important}
+#root main[class*="_page_"] [class*="_fields_"] input,#root main[class*="_page_"] [class*="_fields_"] select,#root main[class*="_page_"] [class*="_fields_"] textarea{background:#0a1424!important;color:#edf7ff!important;border:1px solid #35506c!important}
+#root main[class*="_page_"] button,#income-expense-overlay button,#overtime-page-overlay button,#leave-page-overlay button,#inline-leave-manager button,#mesai-center button,#mt-shift-panel button{color:#dcecff}
+#root main[class*="_page_"] [class*="_primaryButton_"],#root main[class*="_page_"] [class*="_attendButton_"],#income-expense-overlay .ie-primary,#inline-leave-manager .ilm-primary,#mesai-center .primary,#mt-shift-save,#overtime-page-open,#income-expense-open,#leave-page-open,#mesai-center-launcher{background:linear-gradient(110deg,#00c9e8,#00a8ff)!important;color:#06111e!important;border:1px solid #00e5ff!important;box-shadow:0 0 16px #00d9ff30!important}
+#income-expense-overlay,#overtime-page-overlay,#leave-page-overlay{background:#080d19!important;color:#e8f4ff!important}
+#income-expense-overlay .ie-head,#overtime-page-overlay .op-head,#leave-page-overlay .lp-head{background:#101f34!important;color:#f2f8ff!important;border-bottom:1px solid #00d9ff75!important;box-shadow:0 4px 18px #0005!important}
+#income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime,#leave-page-overlay .lp-card,#mesai-center .card,#mt-shift-panel{background:#0e1728!important;color:#e8f4ff!important;border:1px solid #29415c!important;box-shadow:0 6px 20px #0004!important}
+#income-expense-overlay input,#income-expense-overlay select,#inline-leave-manager input,#inline-leave-manager select,#inline-leave-manager textarea,#gross-overtime input,#gross-overtime select,#mesai-center input,#mesai-center select,#mesai-center textarea,#mt-shift-panel input,#mt-shift-panel select{background:#0a1424!important;color:#edf7ff!important;border:1px solid #35506c!important}
+#income-expense-overlay th,#income-expense-overlay td,#overtime-page-overlay th,#overtime-page-overlay td,#leave-page-overlay th,#leave-page-overlay td,#income-expense-overlay .ie-row{border-color:#29415c!important;color:#dcecff}
+#income-expense-overlay .ie-stat,#gross-overtime .got-result,#inline-leave-manager .ilm-secondary,#mesai-center .secondary{background:#112d3b!important;color:#00e5ff!important;border-color:#176078!important}
+#income-expense-overlay .ie-income{color:#54e6a4!important}
+#income-expense-overlay .ie-expense{color:#ff7895!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"],#root main[class*="_page_"] [class*="_total_"],#root .mt-salary-period-divider,#root .mt-meal-total-divider{border-color:#00cfe8!important}
+#root main[class*="_page_"] [class*="_editRow_"],#root main[class*="_page_"] [class*="_attendance_"],#root main[class*="_page_"] [class*="_footer_"]{border-color:#29415c!important}
+#mesai-ai-panel{background:#0e1728!important;color:#e8f4ff!important;border:1px solid #29415c!important}
+#mesai-ai-head{background:#10243b!important}
+#mesai-ai-input{background:#0a1424!important;color:#edf7ff!important;border:1px solid #35506c!important}
+#mesai-ai-launcher{box-shadow:0 0 20px #00d9ff55!important}
+#root button:focus-visible,#income-expense-overlay button:focus-visible,#overtime-page-overlay button:focus-visible,#leave-page-overlay button:focus-visible{outline:2px solid #00e5ff!important;outline-offset:3px}
+@media(max-width:600px){#root main[class*="_page_"] [class*="_summary_"],#root main[class*="_page_"] [class*="_calendarSection_"],#root main[class*="_page_"] [class*="_editCard_"]{background:#0e1728!important}}
+`;document.head.appendChild(s)})();
