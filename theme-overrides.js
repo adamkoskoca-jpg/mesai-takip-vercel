@@ -92,4 +92,38 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 [class*="_authPage_"]~.mesai-pwa-install,body:has([class*="_authPage_"]) .mesai-pwa-install{bottom:calc(18px + env(safe-area-inset-bottom))}
 `;
 document.head.append(s);
+
+/* Calendar day editor: keep the mobile popup inside the viewport and prevent header text from shifting. */
+#root [class*="_editCard_"]{
+  box-sizing:border-box!important;width:min(520px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px)!important;
+  max-height:calc(100dvh - 24px)!important;padding:18px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  box-shadow:0 18px 48px rgba(12,32,52,.22),0 0 0 100vmax rgba(12,25,40,.42)!important;
+  background:#fff!important;color:#1d2937!important;
+}
+#root [class*="_editCard_"] [class*="_sectionHeading_"]{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;
+  align-items:center!important;justify-content:initial!important;gap:8px!important;
+  min-width:0!important;margin-bottom:16px!important;
+}
+#root [class*="_editCard_"] [class*="_sectionHeading_"]>div:first-child{min-width:0!important}
+#root [class*="_editCard_"] [class*="_sectionHeading_"] h2{
+  font-size:clamp(17px,5vw,22px)!important;line-height:1.2!important;
+  overflow-wrap:anywhere!important;white-space:normal!important;
+}
+#root [class*="_editCard_"] [class*="_sectionHeading_"] [class*="_selectedPill_"]{white-space:nowrap!important;flex-shrink:0!important}
+#root [class*="_editCard_"] [class*="_sectionHeading_"] button{flex-shrink:0!important;white-space:nowrap!important;padding:9px 10px!important}
+#root [class*="_editCard_"] [class*="_fields_"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important}
+#root [class*="_editCard_"] [class*="_fields_"]>*{min-width:0!important}
+#root [class*="_editCard_"] input,#root [class*="_editCard_"] select,#root [class*="_editCard_"] textarea{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#root [class*="_editCard_"] [class*="_actions_"]>*{min-width:0!important;white-space:normal!important}
+@media(max-width:420px){
+ #root [class*="_editCard_"]{padding:14px!important}
+ #root [class*="_editCard_"] [class*="_sectionHeading_"]{grid-template-columns:minmax(0,1fr) auto!important}
+ #root [class*="_editCard_"] [class*="_sectionHeading_"] [class*="_selectedPill_"]{grid-column:1;grid-row:2;justify-self:start}
+ #root [class*="_editCard_"] [class*="_sectionHeading_"] button{grid-column:2;grid-row:1 / span 2}
+ #root [class*="_editCard_"] [class*="_fields_"]{grid-template-columns:minmax(0,1fr)!important}
+}
+
 })();
