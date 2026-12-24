@@ -23,3 +23,28 @@
 #root .mt-meal-total-divider:after{content:none!important}
 @media(max-width:560px){#root .mt-meal-total-divider{gap:6px!important;margin:12px 0 17px!important;padding-bottom:14px!important}}
 `;document.head.appendChild(s);const norm=x=>(x||"").replace(/\\s+/g," ").trim().toLocaleLowerCase("tr");function mark(){const root=document.getElementById("root");if(!root)return;for(const el of root.querySelectorAll("h1,h2,h3,h4,[role=heading],label,strong,span,div,p")){if(el.children.length>2)continue;if(norm(el.textContent).replace(/:$/,"")!=="toplam yemek hakedişi")continue;let node=el;for(let i=0;i<5&&node&&node!==root;i++,node=node.parentElement){if(node.className&&String(node.className).includes("_total_")){node.classList.add("mt-meal-total-divider");break}}}}mark();new MutationObserver(mark).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,characterData:true});})();
+;(()=>{"use strict";if(document.getElementById("mt-layout-polish-v4"))return;const s=document.createElement("style");s.id="mt-layout-polish-v4";s.textContent=`
+/* Dashboard spacing and clear section hierarchy */
+#root main[class*="_page_"]{gap:20px!important;padding:22px 15px 34px!important}
+#root main[class*="_page_"] [class*="_summary_"],#root main[class*="_page_"] [class*="_calendarSection_"],#root main[class*="_page_"] [class*="_editCard_"]{border:1px solid #d7e0e4!important;border-radius:15px!important;box-shadow:0 2px 8px rgba(24,45,55,.035)!important;padding:18px!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{border-bottom:2px solid #c5d1d6!important;padding-bottom:13px!important;margin-bottom:15px!important}
+#root main[class*="_page_"] [class*="_statsGrid_"]{gap:10px!important}
+#root main[class*="_page_"] [class*="_stat_"]{border:1px solid #dce4e8!important;background:#f7f9fa!important;border-radius:11px!important}
+#root main[class*="_page_"] [class*="_editRow_"],#root main[class*="_page_"] [class*="_attendance_"]{border-bottom:1px solid #cbd6db!important;padding-bottom:10px!important;margin-bottom:10px!important}
+#root main[class*="_page_"] [class*="_total_"]{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;margin-top:17px!important;padding:15px 2px 16px!important;border-top:2px solid #aabac1!important;border-bottom:3px solid #8299a2!important;text-align:left!important}
+#root main[class*="_page_"] [class*="_total_"]>div{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;font-size:13px!important;font-weight:700!important;color:#455661!important}
+#root main[class*="_page_"] [class*="_total_"]>strong{display:block!important;width:100%!important;text-align:left!important;font-size:clamp(23px,5vw,29px)!important;line-height:1.2!important;font-weight:800!important;letter-spacing:-.45px!important;color:#0f766e!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important}
+#root main[class*="_page_"] [class*="_total_"] svg{width:18px!important;height:18px!important;flex:0 0 auto!important;color:#0f766e!important}
+#root main[class*="_page_"] [class*="_todayFooter_"]{border-top:2px solid rgba(255,255,255,.24)!important}
+#root main[class*="_page_"] [class*="_calendarSection_"] [class*="_sectionHeading_"]{border-bottom:2px solid #c5d1d6!important}
+#income-expense-overlay .ie-row,#income-expense-overlay th,#income-expense-overlay td,#overtime-page-overlay th,#overtime-page-overlay td,#leave-page-overlay th,#leave-page-overlay td{border-bottom:1px solid #cbd6db!important}
+#income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime,#leave-page-overlay .lp-card{border-color:#d5dfe3!important;box-shadow:0 2px 8px rgba(24,45,55,.035)!important}
+@media(max-width:560px){
+#root main[class*="_page_"]{gap:17px!important;padding:14px 11px 24px!important}
+#root main[class*="_page_"] [class*="_summary_"],#root main[class*="_page_"] [class*="_calendarSection_"],#root main[class*="_page_"] [class*="_editCard_"]{padding:14px!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{padding-bottom:11px!important;margin-bottom:13px!important}
+#root main[class*="_page_"] [class*="_total_"]{gap:7px!important;margin-top:14px!important;padding:13px 1px 14px!important}
+#root main[class*="_page_"] [class*="_total_"]>div{font-size:12px!important}
+#root main[class*="_page_"] [class*="_total_"]>strong{font-size:clamp(22px,6vw,26px)!important}
+}
+`;document.head.appendChild(s)})();
