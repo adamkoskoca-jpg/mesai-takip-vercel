@@ -261,8 +261,110 @@ function knowledgeBaseAnswer(question:string,knowledge:string){
   if(!scored.length)return null;
   return "Mevzuat bilgi tabanından ilgili bölüm:\n"+scored.slice(0,2).map((x:any)=>x.section.slice(0,1500)).join("\n\n");
 }
+function makeAction(question: string, context: any) {
+  const q = fold(question);
+  const dates = dateMatches(question, context?.today_istanbul).filter(validDate);
+  const date = dates[0];
+  const explicitAdd = /\b(ekle|olustur|yaz|kaydet|gir)\b/.test(q);
+  // A shift-cycle move is a distinct operation, not a single-day shift edit.
+  // This first-stage action is deliberately preview-only: it never changes shift_days or user_settings.
+  if (/vardiya/.test(q) && /(kaydir|ileri al|geri al|one al)/.test(q)) {
+    if (!date) return { answer:"Vardiya kaydırma taslağı için başlangıç tarihini yazın (ör. 22.01.2027).", action:null };
+    const amountMatch = q.match(/(bir|1|iki|2|uc|3)\\s*(?:gun|gunluk)/);
+    const amountWord = amountMatch?.[1] || "1";
+    const days = ({bir:1,iki:2,uc:3,"1":1,"2":2,"3":3} as any)[amountWord] || 1;
+    const direction = /(geri al|geriye|geri kaydir)/.test(q) ? -1 : 1;
+    const offsetDays = days * direction;
+    const dateLabel = dateTR(date);
+    return {
+      answer: dateLabel + " tarihinden itibaren vardiya döngüsünü " + (offsetDays > 0 ? days + " gün ileri" : days + " gün geri") + " kaydırma isteğini test taslağı olarak tanıdım. Sonraki vardiyalar da aynı kaydırmaya dahil. Bu yalnızca tanıma/önizleme testidir; gerçek vardiya ve ayar kayıtları değiştirilmeyecek. Onaylarsanız yalnızca test işlemi tamamlanacak.",
+      action: { type:"shift_move_preview", payload:{ effective_from:date, offset_days:offsetDays, include_following:true, preview_only:true } }
+    };
+  }
+  if (/izin/.test(q) && explicitAdd) {
+    if (!date) return { answer:"İzin taslağı hazırlayabilmem için başlangıç tarihini yazın (ör. 25.12.2026). Birden fazla günse bitiş tarihini de belirtin.", action:null };
+    const type = /ucretsiz/.test(q) ? "unpaid" : /mazeret|rapor/.test(q) ? "excuse" : /yillik/.test(q) ? "annual" : null;
+    if (!type) return { answer:"İzin türünü belirtin: yıllık, mazeret veya ücretsiz izin.", action:null };
+    return { answer:"Aşağıdaki izin kaydını hazırladım. Tarih ve izin türünü kontrol edin; onayınızdan önce kaydedilmeyecek.", action:{type:"leave_create",payload:{start_date:date,end_date:dates[1]||date,leave_type:type,note:null}} };
+  }
+  if (/ise gittim|ise gitmedim|katilim/.test(q) && date) {
+    const attended = !/gitmedim|gitmedigim|gitmedigin/.test(q);
+    const existing = (context?.shift_records || []).find((s:any) => s.work_date === date);
+    let shiftType = existing?.shift_type;
+    if (!shiftType) {
+      const planned = shiftOnDate(context, date);
+      if (planned.error) return { answer:"Bu tarihin planlı vardiyasını belirleyemedim. Önce vardiya döngüsü ayarlarını kontrol edin. "+planned.error, action:null };
+      shiftType = planned.shift;
+    }
+    const duration = Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
+    return { answer:dateTR(date)+" tarihli "+shiftLabel(shiftType)+" vardiyasını "+(attended?"işe gittim":"işe gitmedim")+" olarak işaretlemek üzere hazırladım.", action:{type:"attendance_update",payload:{work_date:date,attended,shift_type:shiftType,work_duration_hours:duration}} };
+  }
+  // Generic "mesai" with a duration means the user's worked shift, not overtime.
+  // Overtime is recorded only when the user explicitly says "fazla mesai" / "ek mesai".
+  if (/(mesai|calistim|calisma surem)/.test(q) && explicitAdd && !/(fazla mesai|ek mesai|fazla calisma)/.test(q)) {
+    if (!date) return {answer:"Çalışma kaydı için tarih belirtin (ör. bugün, dün veya 22.12.2026).",action:null};
+    const h = question.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:saat|sa)\\b/i);
+    const duration = h ? Number(h[1].replace(",", ".")) : 11;
+    if (!Number.isFinite(duration) || duration <= 0 || duration > 24) return {answer:"Çalışma süresini 24 saati aşmayacak şekilde belirtin.",action:null};
+    const existing = (context?.shift_records || []).find((item:any) => item.work_date === date);
+    let shiftType = existing?.shift_type;
+    if (!shiftType) {
+      const planned = shiftOnDate(context, date);
+      if (planned.error) return {answer:"Bu tarihin vardiyasını belirleyemedim. "+planned.error,action:null};
+      shiftType = planned.shift;
+    }
+    return {answer:dateTR(date)+" tarihine "+duration+" saat fiili çalışma ve işe katılım kaydı hazırladım. Bu fazla mesai değil, normal çalışma süresi kaydıdır. Onayınızdan önce kaydedilmeyecek.",action:{type:"attendance_update",payload:{work_date:date,attended:true,shift_type:shiftType,work_duration_hours:duration}}};
+  }
+  if (/(ek mesai|fazla mesai|fazla calisma|mesai ekle)/.test(q) && explicitAdd) {
+    if (!date) return {answer:"Fazla mesai taslağı için tarihi yazın (ör. 15.01.2027).",action:null};
+    const h = question.match(/(\d+(?:[.,]\d+)?)\s*(?:saat|sa)\b/i);
+    const hours = h ? Number(h[1].replace(",", ".")) : 0;
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 24) return {answer:"Eklenecek fazla mesai süresini saat olarak belirtin (ör. 2 saat).",action:null};
+    const existing = (context?.shift_records || []).find((s:any) => s.work_date === date);
+    let shiftType = existing?.shift_type;
+    if (!shiftType) {
+      const planned = shiftOnDate(context, date);
+      if (planned.error) return {answer:"Fazla mesaiyi takvime bağlayabilmem için önce bu tarihin vardiyasını tanımlayın. "+planned.error,action:null};
+      shiftType = planned.shift;
+    }
+    const currentExtra = Number(existing?.extra_shift_hours || 0);
+    const totalExtra = currentExtra + hours;
+    const baseHours = Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
+    return {answer:dateTR(date)+" tarihine "+hours+" saat fazla mesai eklemek üzere taslak hazırladım. Mevcut ek mesai: "+currentExtra+" saat; işlem sonrası toplam: "+totalExtra+" saat. Normal vardiya süresi korunacak. Onayınızdan önce kaydedilmeyecek.",action:{type:"overtime_add",payload:{work_date:date,hours,shift_type:shiftType,work_duration_hours:baseHours}}};
+  }
+  if (/vardiya/.test(q) && explicitAdd) {
+    if (!date) return {answer:"Vardiya eklemek için tarihi yazın (ör. 25.12.2026).",action:null};
+    const shift = /gece/.test(q) ? "night" : /gunduz/.test(q) ? "day" : /izin|bos gun|tatil/.test(q) ? "off" : null;
+    if (!shift) return {answer:"Vardiya türünü belirtin: gündüz, gece veya izin.",action:null};
+    const h = question.match(/(\d+(?:[.,]\d+)?)\s*saat/);
+    const configuredHours = Number(context?.user_settings?.default_work_hours ?? context?.work_rule_profile?.defaultWorkHours ?? 8);
+    const duration = shift==="off" ? 0 : (h ? Number(h[1].replace(",",".")) : (Number.isFinite(configuredHours) && configuredHours > 0 ? configuredHours : 8));
+    const attended = /ise gittim|calistim/.test(q);
+    return {answer:date+" için "+({day:"gündüz",night:"gece",off:"izin"} as any)[shift]+" vardiyasını "+duration+" saat olarak hazırladım. Katılım: "+(attended?"işe gittim":"henüz teyit edilmedi")+".",action:{type:"shift_upsert",payload:{work_date:date,shift_type:shift,work_duration_hours:duration,extra_shift_hours:0,extra_shift_type:null,attended,note:null}}};
+  }
+  if (/yemek/.test(q) && explicitAdd) {
+    if (!date) return {answer:"Yemek kaydı için tarihi yazın.",action:null};
+    const amount=moneyFrom(question);
+    if (!amount) return {answer:"Yemek tutarını TL olarak yazın (ör. 535 TL).",action:null};
+    return {answer:date+" tarihine "+trMoney(amount)+" TL yemek kaydı hazırladım.",action:{type:"meal_upsert",payload:{work_date:date,meal_allowance:amount}}};
+  }
+  if (/(gelir|gider)/.test(q) && explicitAdd) {
+    if (!date) return {answer:"Gelir/gider kaydı için işlem tarihini yazın.",action:null};
+    const amount=moneyFrom(question);
+    if (!amount) return {answer:"Tutarı TL olarak belirtin (ör. 1500 TL).",action:null};
+    const period=payPeriodFor(date,context?.payroll_period_preference,context?.user_settings);
+    const type=/gider/.test(q)?"expense":"income";
+    const category=/maas/.test(q)?"Maaş":/yemek/.test(q)?"Yemek":/kira/.test(q)?"Kira":"Diğer";
+    return {answer:date+" tarihine "+trMoney(amount)+" TL "+(type==="income"?"gelir":"gider")+" kaydı hazırladım. Maaş dönemi: "+period.start+" – "+period.end+".",action:{type:"income_expense_create",payload:{entry_type:type,entry_date:date,category,description:null,amount,period_start:period.start,period_end:period.end}}};
+  }
+  return null;
+}
+
+
 export function buildDeterministicReply(question:string,context:any,history:any[]=[]){
   const q=fold(question);
+  const action=makeAction(question,context);
+  if(action) return action;
   if(/270\s*saat|yillik.*fazla mesai|fazla mesai.*yillik|yillik.*fazla calisma|kalan.*mesai.*hak/.test(q))return {answer:annualOvertimeAnswer(context),action:null};
   if(/yemek.*(hak|hesap|tutar|para)|(hak|hesap).*yemek|yemek parasi/.test(q))return {answer:mealEntitlementAnswer(context,question),action:null};
   if(/225|brut.*net|net.*brut|fazla mesai.*ucret|saatlik.*ucret|maas.*hesap|ucret.*hesap/.test(q))return {answer:salaryAnswer(question,context),action:null};
