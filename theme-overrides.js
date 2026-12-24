@@ -106,3 +106,89 @@ border-bottom:5px solid #8299a2!important
 #root .mt-salary-period-divider{border-top:5px solid #8299a2!important}
 #root .mt-meal-total-divider{border-bottom:5px solid #8299a2!important}
 `;document.head.appendChild(s)})();
+
+;(()=>{"use strict";if(document.getElementById("mt-system-color-refresh-v1"))return;const s=document.createElement("style");s.id="mt-system-color-refresh-v1";s.textContent=`
+:root{
+ --mt-bg:#f2f5f8;--mt-paper:#ffffff;--mt-ink:#1d2b3a;--mt-muted:#617386;
+ --mt-line:#d6e0e8;--mt-blue:#315f91;--mt-blue-soft:#edf4fb;
+ --mt-teal:#087f78;--mt-teal-soft:#eaf7f5;--mt-amber:#a66a17;--mt-amber-soft:#fff6e8;
+ --mt-violet:#6855a2;--mt-violet-soft:#f3f0fb;--mt-red:#b54747;--mt-red-soft:#fff0ef;
+ --mt-green:#28764f;--mt-green-soft:#edf8f1
+}
+html,body,#root{background:var(--mt-bg)!important;color:var(--mt-ink)!important}
+#root main[class*="_page_"]{background:transparent!important;color:var(--mt-ink)!important}
+#root main[class*="_page_"] [class*="_todayCard_"]{background:linear-gradient(120deg,#e8f4f4 0%,#f0f6fb 100%)!important;border:1px solid #b9d5d7!important;border-left:5px solid var(--mt-teal)!important;color:var(--mt-ink)!important;box-shadow:0 3px 12px #26465c0d!important}
+#root main[class*="_page_"] [class*="_todayCard_"] *:not(button):not(button *){color:var(--mt-ink)!important}
+#root main[class*="_page_"] [class*="_summary_"]{background:linear-gradient(145deg,#fff 0%,#f3f7fc 100%)!important;border:1px solid #c9d9e8!important;border-left:5px solid var(--mt-blue)!important;box-shadow:0 3px 12px #26465c0b!important}
+#root main[class*="_page_"] [class*="_calendarSection_"]{background:linear-gradient(145deg,#fff 0%,#f0f8f7 100%)!important;border:1px solid #c6e0dc!important;border-left:5px solid var(--mt-teal)!important;box-shadow:0 3px 12px #26465c0b!important}
+#root main[class*="_page_"] [class*="_editCard_"]{background:linear-gradient(145deg,#fff 0%,#fff8ed 100%)!important;border:1px solid #ead9bd!important;border-left:5px solid var(--mt-amber)!important;box-shadow:0 3px 12px #59401b0b!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"] h2{color:var(--mt-ink)!important}
+#root main[class*="_page_"] [class*="_summary_"] [class*="_sectionHeading_"] h2{color:var(--mt-blue)!important}
+#root main[class*="_page_"] [class*="_calendarSection_"] [class*="_sectionHeading_"] h2{color:var(--mt-teal)!important}
+#root main[class*="_page_"] [class*="_editCard_"] [class*="_sectionHeading_"] h2{color:var(--mt-amber)!important}
+#root main[class*="_page_"] [class*="_stat_"]{border:1px solid #d5e0e9!important;background:var(--mt-blue-soft)!important;border-radius:12px!important}
+#root main[class*="_page_"] [class*="_stat_"]:nth-child(4n+2){background:var(--mt-teal-soft)!important;border-color:#c8e3df!important}
+#root main[class*="_page_"] [class*="_stat_"]:nth-child(4n+3){background:var(--mt-amber-soft)!important;border-color:#eddfc6!important}
+#root main[class*="_page_"] [class*="_stat_"]:nth-child(4n+4){background:var(--mt-violet-soft)!important;border-color:#ddd5ef!important}
+#root main[class*="_page_"] [class*="_stat_"] span{color:#52677b!important}
+#root main[class*="_page_"] [class*="_stat_"] strong{color:#20374c!important}
+#root main[class*="_page_"] [class*="_total_"]{background:#eaf5f3!important;border-radius:10px!important;padding:13px 12px!important;border-top:5px solid #91bdb7!important;border-bottom:5px solid #91bdb7!important}
+#root main[class*="_page_"] [class*="_total_"] strong{color:#08766e!important}
+#root main[class*="_page_"] [class*="_fields_"] input,
+#root main[class*="_page_"] [class*="_fields_"] select,
+#root main[class*="_page_"] [class*="_fields_"] textarea,
+#root [class*="_authForm_"] input,
+#income-expense-overlay input,#income-expense-overlay select,#income-expense-overlay textarea,
+#overtime-page-overlay input,#overtime-page-overlay select,#overtime-page-overlay textarea,
+#leave-page-overlay input,#leave-page-overlay select,#leave-page-overlay textarea,
+#inline-leave-manager input,#inline-leave-manager select,#inline-leave-manager textarea,
+#gross-overtime input,#gross-overtime select,
+#mt-shift-panel input,#mt-shift-panel select,
+#mesai-center input,#mesai-center select,#mesai-center textarea{
+background:#f1f6fa!important;color:#1e3347!important;border:1px solid #b9cbd9!important;border-radius:9px!important;box-shadow:inset 0 1px 2px #29465b08!important
+}
+#root input:focus,#root select:focus,#root textarea:focus,
+#income-expense-overlay input:focus,#income-expense-overlay select:focus,#income-expense-overlay textarea:focus,
+#overtime-page-overlay input:focus,#overtime-page-overlay select:focus,
+#leave-page-overlay input:focus,#leave-page-overlay select:focus,
+#inline-leave-manager input:focus,#inline-leave-manager select:focus,
+#mesai-center input:focus,#mesai-center select:focus{
+outline:0!important;border-color:#258b87!important;box-shadow:0 0 0 3px #16847b20!important;background:#fff!important
+}
+#root main[class*="_page_"] [class*="_tabs_"]{background:#e8eef4!important;border:1px solid #cfdae4!important}
+#root main[class*="_page_"] [class*="_tabs_"] button{color:#53677a!important}
+#root main[class*="_page_"] [class*="_tabs_"] [class*="_activeTab_"]{background:#fff!important;color:#176b70!important;border:1px solid #b9d8d6!important;box-shadow:0 2px 5px #24475b12!important}
+#root main[class*="_page_"] [class*="_shiftChoices_"] button{background:#edf3f8!important;border:1px solid #cbd8e3!important;color:#38536c!important}
+#root main[class*="_page_"] [class*="_shiftChoices_"] [class*="_choiceActive_"]{background:#dcefeb!important;color:#086c65!important;border:1px solid #7ebbb2!important}
+#root main[class*="_page_"] [class*="_dayCell_"]{border:1px solid #d5e0e8!important}
+#root main[class*="_page_"] [class*="_dayCell_"][class*="_day_"]{background:#e4effc!important;color:#285b91!important;border-color:#b9cde5!important}
+#root main[class*="_page_"] [class*="_dayCell_"][class*="_night_"]{background:#ece9f8!important;color:#5c4c91!important;border-color:#d1c8e9!important}
+#root main[class*="_page_"] [class*="_dayCell_"][class*="_off_"]{background:#edf1f4!important;color:#657586!important;border-color:#d9e0e5!important}
+#root main[class*="_page_"] [class*="_dayCell_"][class*="_selected_"]{outline:3px solid #16847b!important;outline-offset:1px}
+#root main[class*="_page_"] [class*="_attendance_"]{background:#f0f7f4!important;border-radius:8px;padding:12px 10px!important;border-bottom:5px solid #b5d8c8!important}
+#root main[class*="_page_"] [class*="_editRow_"]{background:#f5f8fb!important;padding:12px 10px!important;border-radius:8px;border-bottom:5px solid #c4d4e1!important}
+#root main[class*="_page_"] button[class*="_primaryButton_"],
+#root main[class*="_page_"] button[class*="_attendButton_"],
+#income-expense-overlay .ie-primary,#inline-leave-manager .ilm-primary,
+#mesai-center .primary,#mt-shift-save,#overtime-page-open,#income-expense-open,#leave-page-open,#mesai-center-launcher{
+background:linear-gradient(135deg,#087f78,#126b82)!important;color:#fff!important;border:1px solid #08736f!important;box-shadow:0 2px 5px #0b69631c!important
+}
+#root main[class*="_page_"] button[class*="_dangerButton_"],
+#income-expense-overlay .ie-danger,#inline-leave-manager .ilm-danger{background:#fff0ef!important;color:#a33d3d!important;border:1px solid #edc7c4!important}
+#income-expense-overlay,#overtime-page-overlay,#leave-page-overlay{background:#edf2f6!important;color:var(--mt-ink)!important}
+#income-expense-overlay .ie-head,#overtime-page-overlay .op-head,#leave-page-overlay .lp-head{background:linear-gradient(110deg,#214d70,#087b78)!important;color:#fff!important}
+#income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime,#leave-page-overlay .lp-card,#mesai-center .card,#mt-shift-panel{background:#fff!important;border:1px solid #d1dce5!important;box-shadow:0 4px 14px #243e5510!important}
+#income-expense-overlay .ie-stat,#gross-overtime .got-result{background:#eaf4fb!important;color:#28577c!important;border:1px solid #c8dce9!important}
+#income-expense-overlay .ie-income{color:#28764f!important}
+#income-expense-overlay .ie-expense{color:#b54747!important}
+#mesai-ai-head{background:linear-gradient(110deg,#214d70,#087b78)!important}
+#mesai-ai-shortcuts{background:#edf4f7!important;border-bottom:5px solid #bdd2da!important}
+#mesai-ai-form{background:#f2f6f9!important;border-top:5px solid #bdd2da!important}
+#mesai-ai-input{background:#fff!important;border:1px solid #b9cbd9!important;border-radius:9px!important}
+#root [class*="_authCard_"]{background:linear-gradient(145deg,#fff,#f0f6fa)!important;border:1px solid #cbd9e4!important;box-shadow:0 12px 34px #20384d16!important}
+#root [class*="_authForm_"] input{background:#f1f6fa!important}
+@media(max-width:560px){
+#root main[class*="_page_"] [class*="_summary_"],#root main[class*="_page_"] [class*="_calendarSection_"],#root main[class*="_page_"] [class*="_editCard_"]{border-radius:12px!important}
+#root main[class*="_page_"] [class*="_stat_"]{min-height:78px}
+}
+`;document.head.appendChild(s)})();
