@@ -180,3 +180,46 @@ html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
 
 document.head.append(s);
 })();
+/* Yeni tasarım: yalnızca görünüm. Veri, hesaplama ve davranış değişmez. */
+(()=>{"use strict";
+if(document.getElementById("mesai-a-design"))return;
+const s=document.createElement("style");s.id="mesai-a-design";
+const P='#root [class*="_page_"]';
+s.textContent=`
+:root{color-scheme:light}
+html,body{background:#fff!important;color:#17212b!important;overflow-x:hidden}
+${P}{background:#fff!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
+${P} h1,${P} h2,${P} h3,${P} [class*="_todayShift_"]{font-family:inherit!important;color:#17212b!important}
+${P} [class*="_eyebrow_"]{display:none!important}
+${P} [class*="_sectionHeading_"] [class*="_eyebrow_"]{display:block!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+${P} [class*="_todayCard_"]{background:#fff!important;color:#17212b!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #e4e8ec!important;border-radius:0!important;padding:12px 0 16px!important}
+${P} [class*="_todayCard_"] *:not(button):not(button *){color:#17212b!important}
+${P} [class*="_todayCard_"] [class*="_subtle_"]{color:#66727f!important}
+${P} [class*="_shiftIcon_"]{background:#eef6f5!important}
+${P} [class*="_todayFooter_"]{border:0!important;flex-wrap:wrap;gap:10px}
+${P} [class*="_attendButton_"],${P} [class*="_primaryButton_"]{background:#0f766e!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:44px}
+${P} [class*="_tabs_"]{background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;column-gap:8px!important;row-gap:10px!important}
+${P} [class*="_tabs_"] button{background:#fff!important;color:#17212b!important;border:1px solid #dfe4e8!important;border-radius:8px!important;box-shadow:none!important;min-height:44px}
+${P} [class*="_tabs_"] [class*="_activeTab_"]{color:#0f766e!important;border-color:#0f766e!important;background:#eef6f5!important}
+${P} [class*="_period_"]{background:transparent!important;padding:4px 0!important}
+${P} [class*="_period_"] input{min-width:0;background:#fff!important;border:1px solid #dfe4e8!important}
+${P} [class*="_statsGrid_"]{gap:0!important;border-top:1px solid #e4e8ec;border-bottom:1px solid #e4e8ec}
+${P} [class*="_stat_"]{border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;text-align:left!important;align-items:flex-start!important;padding:12px 4px!important;min-height:80px}
+${P} [class*="_stat_"]+[class*="_stat_"]{border-left:1px solid #e4e8ec!important;padding-left:16px!important}
+${P} [class*="_stat_"] strong{font-size:26px!important;color:#17212b!important}
+${P} [class*="_total_"] strong{color:#0f766e!important}
+${P} [class*="_calendarSection_"]{border:0!important;box-shadow:none!important;padding:8px 0!important;background:#fff!important}
+${P} [class*="_dayCell_"]{border:1px solid transparent!important;border-radius:6px!important;box-shadow:none!important;min-width:0}
+${P} .calendar-regular{background:#f4f6f7!important;color:#17212b!important}
+${P} .calendar-weekend{background:#fdf0f0!important;color:#9b2c2c!important}
+${P} [class*="_selected_"]{border:2px solid #0f766e!important}
+${P} .calendar-legend-regular{background:#f4f6f7!important;border-color:#c9d1d8!important}
+${P} [class*="_editCard_"]{box-shadow:none!important;border:1px solid #e4e8ec!important;border-radius:10px!important}
+:root{--mt-brand:#0f766e!important;--mt-brand-strong:#0b5c56!important;--mt-brand-soft:#eef6f5!important;--mt-bg:#fff!important;--mt-border:#e4e8ec!important;--mt-primary:#0f766e!important;--mt-primary-hover:#0b5c56!important}
+#root [class*="_page_"] section[class*="_calendarSection_"]{border:none!important;border-radius:0!important;outline:0!important}
+${P} [class*="_sectionHeading_"]{text-align:left!important;justify-content:flex-start!important;align-items:flex-start!important}
+#income-expense-overlay .ie-head,#overtime-page-overlay .op-head,#leave-page-overlay .lp-head{box-shadow:none!important}
+@media(min-width:900px){${P}{max-width:760px!important;margin-inline:auto!important}}
+`;
+document.head.appendChild(s);
+})();
