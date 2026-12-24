@@ -16,3 +16,10 @@
 #root main[class*="_page_"] [class*="_statsGrid_"]{row-gap:10px!important;column-gap:8px!important}
 #root main[class*="_page_"] [class*="_total_"]{margin-top:15px!important;padding-top:14px!important}
 }`;document.head.appendChild(s)})();
+;(()=>{"use strict";if(document.getElementById("mt-meal-total-layout-v3"))return;const s=document.createElement("style");s.id="mt-meal-total-layout-v3";s.textContent=`
+#root .mt-meal-total-divider{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;box-sizing:border-box!important;border-top:0!important;border-bottom:3px solid #9aaeb3!important;margin:14px 0 20px!important;padding:0 0 16px!important;text-align:left!important}
+#root .mt-meal-total-divider>*{display:block!important;width:100%!important;max-width:100%!important;text-align:left!important}
+#root .mt-meal-total-divider strong,#root .mt-meal-total-divider [class*="value"],#root .mt-meal-total-divider [class*="amount"]{font-size:clamp(21px,5vw,27px)!important;line-height:1.2!important;font-weight:750!important;color:#0f766e!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#root .mt-meal-total-divider:after{content:none!important}
+@media(max-width:560px){#root .mt-meal-total-divider{gap:6px!important;margin:12px 0 17px!important;padding-bottom:14px!important}}
+`;document.head.appendChild(s);const norm=x=>(x||"").replace(/\\s+/g," ").trim().toLocaleLowerCase("tr");function mark(){const root=document.getElementById("root");if(!root)return;for(const el of root.querySelectorAll("h1,h2,h3,h4,[role=heading],label,strong,span,div,p")){if(el.children.length>2)continue;if(norm(el.textContent).replace(/:$/,"")!=="toplam yemek hakedişi")continue;let node=el;for(let i=0;i<5&&node&&node!==root;i++,node=node.parentElement){if(node.className&&String(node.className).includes("_total_")){node.classList.add("mt-meal-total-divider");break}}}}mark();new MutationObserver(mark).observe(document.getElementById("root")||document.body,{childList:true,subtree:true,characterData:true});})();
