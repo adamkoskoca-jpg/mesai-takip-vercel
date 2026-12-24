@@ -244,4 +244,14 @@ html,body,#root{background:#080d19!important;color:#e8f4ff!important}
 #mesai-ai-launcher{box-shadow:0 0 20px #00d9ff55!important}
 #root button:focus-visible,#income-expense-overlay button:focus-visible,#overtime-page-overlay button:focus-visible,#leave-page-overlay button:focus-visible{outline:2px solid #00e5ff!important;outline-offset:3px}
 @media(max-width:600px){#root main[class*="_page_"] [class*="_summary_"],#root main[class*="_page_"] [class*="_calendarSection_"],#root main[class*="_page_"] [class*="_editCard_"]{background:#0e1728!important}}
+#root [class*="_authPage_"]{background:#080d19!important;color:#e8f4ff!important}
+#root [class*="_authCard_"]{background:linear-gradient(145deg,#101c30,#0d1728)!important;color:#e8f4ff!important;border:1px solid #00d9ff75!important;box-shadow:0 0 28px #00d9ff18,0 16px 40px #0008!important}
+#root [class*="_authCard_"] h1,#root [class*="_authCard_"] p{color:#e8f4ff!important}
+#root [class*="_authCard_"] [class*="_eyebrow_"]{color:#00e5ff!important}
+#root [class*="_authCard_"] [class*="_tabs_"]{background:#0a1424!important;border:1px solid #29415c!important}
+#root [class*="_authCard_"] [class*="_tabs_"] button{color:#9aadc2!important}
+#root [class*="_authCard_"] [class*="_tabs_"] button[aria-selected="true"],#root [class*="_authCard_"] [class*="_tabs_"] button[class*="_active_"]{background:#143349!important;color:#00e5ff!important}
+#root [class*="_authCard_"] input{background:#0a1424!important;color:#edf7ff!important;border:1px solid #35506c!important}
+#root [class*="_authCard_"] button[type="submit"]{background:linear-gradient(110deg,#00c9e8,#00a8ff)!important;color:#06111e!important;border:1px solid #00e5ff!important;box-shadow:0 0 16px #00d9ff30!important}
+#root [class*="_authCard_"] a{color:#00e5ff!important}
 `;document.head.appendChild(s)})();
