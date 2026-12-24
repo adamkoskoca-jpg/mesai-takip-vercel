@@ -150,6 +150,7 @@ s.textContent += `
   min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
 }
 `;
+s.textContent += `
 /* Center only the report and backup action buttons. */
 #root [class*="_exportButtons_14irx_1"]{
   display:flex!important;flex-wrap:wrap!important;
@@ -162,4 +163,5 @@ s.textContent += `
   display:inline-flex!important;align-items:center!important;
   justify-content:center!important;text-align:center!important;
 }
+`;
 })();
