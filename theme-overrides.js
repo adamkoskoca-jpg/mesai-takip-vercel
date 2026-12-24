@@ -4,7 +4,7 @@ const s=document.createElement("style");s.id="mesai-unified-theme";
 s.textContent=`
 :root{
  --mt-brand:#183b5b;--mt-brand-strong:#12314e;--mt-brand-soft:#e8eff6;
- --mt-bg:#f4f6f8;--mt-card:#fff;--mt-border:#d8e0e8;--mt-text:#1d2937;--mt-muted:#667587;
+ --mt-bg:#f6f9fd;--mt-card:#fff;--mt-border:#d8e0e8;--mt-text:#1d2937;--mt-muted:#667587;
  --mt-primary:#245783;--mt-primary-hover:#19466e;--mt-radius:14px;
 }
 body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-text))}
@@ -84,6 +84,12 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime{padding:14px!important}
  #mesai-center main{padding:12px 10px 88px!important}
 }
+/* blue-white: floating buttons follow the brand blue instead of teal */
+#mesai-ai-launcher,#mesai-ai-head,.mesai-pwa-install,.mesai-pwa-close,.mesai-weekly-enable{background:var(--mt-primary)!important;border-color:var(--mt-primary)!important}
+#mesai-ai-launcher:hover{background:var(--mt-primary-hover)!important}
+/* login: keep the install button below the card instead of on top of its text */
+[class*="_authPage_"]{padding-bottom:84px!important;box-sizing:border-box}
+[class*="_authPage_"]~.mesai-pwa-install,body:has([class*="_authPage_"]) .mesai-pwa-install{bottom:calc(18px + env(safe-area-inset-bottom))}
 `;
 document.head.append(s);
 })();
