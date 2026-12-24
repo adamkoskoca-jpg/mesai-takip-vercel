@@ -106,4 +106,36 @@ s.textContent += `
 `;
 
 
+
+/* Mesailer and Özet: centered section titles; keep the Mesai date and shift on one row. */
+#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"],
+#root main > section[class*="_summary_"] > [class*="_sectionHeading_"]{
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;text-align:center!important;width:100%!important;
+}
+#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"] > div,
+#root main > section[class*="_summary_"] > [class*="_sectionHeading_"] > div{
+  flex:1 1 100%!important;width:100%!important;text-align:center!important;
+}
+#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"] h2,
+#root main > section[class*="_summary_"] > [class*="_sectionHeading_"] h2{
+  width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important;
+}
+#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"] [class*="_selectedPill_"]{
+  position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
+}
+@media(max-width:560px){
+  #root main > section[class*="_editCard_"] > [class*="_fields_"]{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    column-gap:10px!important;row-gap:12px!important;
+  }
+  #root main > section[class*="_editCard_"] > [class*="_fields_"] > label{
+    min-width:0!important;width:100%!important;
+  }
+  #root main > section[class*="_editCard_"] > [class*="_fields_"] input,
+  #root main > section[class*="_editCard_"] > [class*="_fields_"] select{
+    min-width:0!important;width:100%!important;box-sizing:border-box!important;
+  }
+}
+
 })();
