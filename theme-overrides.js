@@ -83,3 +83,26 @@ border-bottom:5px solid #8299a2!important
 #root main[class*="_page_"] [class*="_attendance_"]{padding-bottom:12px!important}
 #root main[class*="_page_"] [class*="_sectionHeading_"]{padding-bottom:14px!important}
 `;document.head.appendChild(s)})();
+
+;(()=>{"use strict";if(document.getElementById("mt-global-divider-audit-5px"))return;const s=document.createElement("style");s.id="mt-global-divider-audit-5px";s.textContent=`
+/* Uygulamadaki gerçek bölüm ve satır ayraçları: tamamı 5px */
+#root [class*="_sectionHeading_"]{border-bottom:5px solid #8299a2!important;padding-bottom:13px!important}
+#root [class*="_total_"]{border-top:5px solid #8299a2!important;border-bottom:5px solid #8299a2!important}
+#root [class*="_todayFooter_"]{border-top:5px solid #8299a2!important}
+#root [class*="_editRow_"]:not(:last-child),
+#root [class*="_attendance_"]:not(:last-child){border-bottom:5px solid #8299a2!important}
+#income-expense-overlay .ie-row:not(:last-child),
+#income-expense-overlay th,#income-expense-overlay td,
+#overtime-page-overlay th,#overtime-page-overlay td,
+#leave-page-overlay th,#leave-page-overlay td,
+#inline-leave-manager .ilm-row:not(:last-child),
+.mce-extra .item:not(:last-child),
+#mesai-center .leave-row,#mesai-center .notice{
+border-bottom:5px solid #8299a2!important
+}
+#income-expense-overlay .ie-row{border-top:0!important}
+#mesai-ai-shortcuts{border-bottom:5px solid #8299a2!important}
+#mesai-ai-form{border-top:5px solid #8299a2!important}
+#root .mt-salary-period-divider{border-top:5px solid #8299a2!important}
+#root .mt-meal-total-divider{border-bottom:5px solid #8299a2!important}
+`;document.head.appendChild(s)})();
