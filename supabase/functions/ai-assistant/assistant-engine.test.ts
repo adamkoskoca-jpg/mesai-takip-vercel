@@ -76,6 +76,24 @@ Deno.test("Weekday dates resolve against Istanbul today", () => {
 });
 
 
+Deno.test("Previous weekday phrase resolves to the prior matching date", () => {
+  const result = buildDeterministicReply("Geçen cuma 11 saat mesai ekle", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2026-12-18", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "attendance_update") throw new Error("Previous Friday command was not recognized");
+  if ((result?.action?.payload as any)?.work_date !== "2026-12-18") throw new Error("Previous Friday was not resolved correctly");
+});
+
+Deno.test("Next week weekday phrase resolves to the following week's date", () => {
+  const result = buildDeterministicReply("Önümüzdeki hafta cuma 11 saat mesai ekle", {
+    today_istanbul: "2026-12-22",
+    shift_records: [{ work_date: "2027-01-01", shift_type: "day", work_duration_hours: 11 }]
+  }, []);
+  if (result?.action?.type !== "attendance_update") throw new Error("Next-week Friday command was not recognized");
+  if ((result?.action?.payload as any)?.work_date !== "2027-01-01") throw new Error("Next-week Friday was not resolved correctly");
+});
+
 Deno.test("No assigned overtime or shift receives practical guidance", () => {
   const result = buildDeterministicReply("Mesai verilmiyor ne yapabilirim?", {}, []);
   const answer = String(result?.answer || "");
