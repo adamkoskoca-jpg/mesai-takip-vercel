@@ -127,6 +127,49 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 #mesai-ai-send{background:#1769c2!important}
 #mesai-ai-input:focus{border-color:#1769c2!important;box-shadow:0 0 0 2px rgba(23,105,194,.14)!important}
 
+/* Maaş ve yemek dönemi alanlarını birbirinden ayır, tarihleri başlıkların altına hizala. */
+#root .summary>.mt-payroll-period-heading,
+#root .summary>.mt-meal-period-heading{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:9px!important;width:100%!important;
+ box-sizing:border-box!important;margin:0!important;padding:0 0 14px!important;
+}
+#root .summary>.mt-meal-period-heading{
+ margin-top:15px!important;padding-top:15px!important;
+ border-top:1px solid #e2ebf5!important;
+}
+#root .summary>.mt-payroll-period-heading>div,
+#root .summary>.mt-meal-period-heading>div{width:100%!important;min-width:0!important}
+#root .summary>.mt-payroll-period-heading .period,
+#root .summary>.mt-meal-period-heading .period{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:nowrap!important;gap:10px!important;width:100%!important;min-width:0!important;
+ margin:0!important;box-sizing:border-box!important;
+}
+#root .summary>.mt-payroll-period-heading .period input,
+#root .summary>.mt-meal-period-heading .period input{
+ flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+ box-sizing:border-box!important;padding:10px 9px!important;
+ border:1px solid #cbdced!important;border-radius:9px!important;
+ background:#f8fbff!important;color:#183b5b!important;font-size:14px!important;
+}
+#root .summary>.mt-payroll-period-heading .period span,
+#root .summary>.mt-meal-period-heading .period span{
+ flex:0 0 auto!important;color:#66809b!important;font-weight:700!important;
+}
+#root .summary>.mt-payroll-period-heading .eyebrow,
+#root .summary>.mt-meal-period-heading .eyebrow{
+ display:block!important;margin-bottom:2px!important;
+}
+#root .summary>.statsGrid{margin-top:5px!important}
+@media(max-width:560px){
+ #root .summary>.mt-payroll-period-heading,
+ #root .summary>.mt-meal-period-heading{gap:8px!important}
+ #root .summary>.mt-payroll-period-heading .period,
+ #root .summary>.mt-meal-period-heading .period{gap:7px!important}
+ #root .summary>.mt-payroll-period-heading .period input,
+ #root .summary>.mt-meal-period-heading .period input{font-size:12px!important;padding:9px 5px!important}
+}
 @media(min-width:900px){#root [class*="_page_"]{padding:32px 30px 64px!important;gap:20px!important}#root [class*="_statsGrid_"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){#root [class*="_page_"]{padding:17px 12px 42px!important;gap:13px!important}#root [class*="_todayCard_"]{padding:17px!important;border-radius:16px!important}#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:14px!important;border-radius:14px!important}#root [class*="_sectionHeading_"] h2{font-size:18px!important}#root [class*="_stat_"]{padding:11px!important}#root [class*="_stat_"] strong{font-size:18px!important}}
 
@@ -145,7 +188,10 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 const markMealPeriodHeading=()=>{
  document.querySelectorAll('#root [class*="sectionHeading"]').forEach(el=>{
   const label=el.querySelector('[class*="eyebrow"]');
-  if(label&&label.textContent.trim()==="YEMEK PARASI TARİH ARALIĞI"){
+  if(!label)return;
+  const text=label.textContent.trim();
+  if(text==="MAAŞ DÖNEMİ")el.classList.add("mt-payroll-period-heading");
+  if(text==="YEMEK PARASI TARİH ARALIĞI"){
    el.classList.add("mt-meal-period-heading");
    const next=el.nextElementSibling;
    if(next&&(next.tagName==="HR"||next.getAttribute("role")==="separator"))next.classList.add("mt-meal-period-separator");
