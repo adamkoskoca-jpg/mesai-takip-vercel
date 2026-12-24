@@ -79,11 +79,30 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 #inline-leave-manager .ilm-day{background:#eef2f6!important;color:#34465a!important}
 #inline-leave-manager .ilm-day.ilm-leave,#mesai-center .day.leave{background:#e5edf6!important;color:#234e73!important;border-color:#b7cadd!important}
 #inline-leave-manager .ilm-day.ilm-today,#mesai-center .day.today{outline:2px solid #527da3!important}
+/* Yalnızca yemek parası tarih aralığının altındaki ayraç kaldırılır. */
+#root .mt-meal-period-heading{border-bottom:0!important;box-shadow:none!important}
+#root .mt-meal-period-heading::after{content:none!important;display:none!important}
+#root .mt-meal-period-heading+.mt-meal-period-separator{display:none!important}
+
 @media(max-width:560px){
  #income-expense-overlay main,#overtime-page-overlay .op-body,#leave-page-overlay main{padding:12px!important}
  #income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime{padding:14px!important}
  #mesai-center main{padding:12px 10px 88px!important}
 }
 `;
+
+const markMealPeriodHeading=()=>{
+ document.querySelectorAll('#root [class*="sectionHeading"]').forEach(el=>{
+  const label=el.querySelector('[class*="eyebrow"]');
+  if(label&&label.textContent.trim()==="YEMEK PARASI TARİH ARALIĞI"){
+   el.classList.add("mt-meal-period-heading");
+   const next=el.nextElementSibling;
+   if(next&&(next.tagName==="HR"||next.getAttribute("role")==="separator"))next.classList.add("mt-meal-period-separator");
+  }
+ });
+};
+markMealPeriodHeading();
+if(document.body)new MutationObserver(markMealPeriodHeading).observe(document.body,{childList:true,subtree:true});
+
 document.head.append(s);
 })();
