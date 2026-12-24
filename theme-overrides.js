@@ -107,41 +107,47 @@ s.textContent += `
 
 
 
-/* Layout corrections: real CSS-module selectors used by the app. */
+s.textContent += `
+/* Layout corrections: keep section titles centered and summary dates in one row. */
 #root [class*="_sectionHeading_14irx_1"]{
   display:flex!important;align-items:center!important;justify-content:center!important;
   text-align:center!important;width:100%!important;position:relative!important;
 }
-#root [class*="_sectionHeading_14irx_1"] > div{
-  flex:1 1 auto!important;min-width:0!important;text-align:center!important;
+#root [class*="_sectionHeading_14irx_1"] > *{
+  text-align:center!important;
 }
-#root [class*="_sectionHeading_14irx_1"] h2{
-  width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important;
+#root [class*="_sectionHeading_14irx_1"] h1,
+#root [class*="_sectionHeading_14irx_1"] h2,
+#root [class*="_sectionHeading_14irx_1"] h3{
+  flex:1 1 100%!important;width:100%!important;text-align:center!important;
+  margin-left:auto!important;margin-right:auto!important;
 }
 #root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] [class*="_selectedPill_14irx_1"]{
   position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
 }
-/* Özet: başlangıç ve bitiş tarihleri aynı satırda kalsın. */
-#root [class*="_summary_14irx_1"] > [class*="_fields_14irx_1"]{
+/* Summary fields: descendant selector, not direct-child-only. */
+#root [class*="_summary_14irx_1"] [class*="_fields_14irx_1"]{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:10px!important;align-items:end!important;
+  gap:10px!important;align-items:end!important;width:100%!important;
 }
-#root [class*="_summary_14irx_1"] > [class*="_fields_14irx_1"] > label{
-  display:flex!important;min-width:0!important;width:100%!important;
+#root [class*="_summary_14irx_1"] [class*="_fields_14irx_1"] > label{
+  display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;
 }
-#root [class*="_summary_14irx_1"] > [class*="_fields_14irx_1"] input{
-  min-width:0!important;width:100%!important;box-sizing:border-box!important;
+#root [class*="_summary_14irx_1"] [class*="_fields_14irx_1"] input{
+  display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;
 }
-/* Mesai girişinde Tarih ve Vardiya ilk satırda yan yana. */
-#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"]{
+/* Mesai date and shift fields remain side by side. */
+#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"]{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:10px!important;
+  gap:10px!important;width:100%!important;
 }
-#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"] > label{
+#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"] > label{
   min-width:0!important;width:100%!important;
 }
-#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"] input,
-#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"] select{
-  min-width:0!important;width:100%!important;box-sizing:border-box!important;
+#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"] input,
+#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"] select{
+  min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
 }
+`;
 })();
