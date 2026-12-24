@@ -609,3 +609,79 @@ if(root){
  `;
  document.head.append(s);
 })();
+
+
+/* Final production pass: one consistent blue/white card system. */
+(()=> {
+ if(document.getElementById("mesai-blue-white-final-v2"))return;
+ const s=document.createElement("style");
+ s.id="mesai-blue-white-final-v2";
+ s.textContent=`
+  :root{color-scheme:light!important}
+  html,body,#root{background:#f5f9ff!important;color:#172b4d!important}
+  #root main[class*="_page_"]{background:#f5f9ff!important;color:#172b4d!important}
+  #root main[class*="_page_"] [class*="_todayCard_"]{
+   background:linear-gradient(135deg,#174ea6,#2563eb)!important;
+   color:#fff!important;border:1px solid #174ea6!important;border-radius:16px!important
+  }
+  #root main[class*="_page_"] [class*="_summary_"],
+  #root main[class*="_page_"] [class*="_calendarSection_"],
+  #root main[class*="_page_"] [class*="_editCard_"]{
+   background:#fff!important;color:#172b4d!important;border:1px solid #d8e4f3!important;
+   border-radius:16px!important;box-shadow:0 2px 8px rgba(23,43,77,.05)!important
+  }
+  #root main[class*="_page_"] [class*="_sectionHeading_"]{
+   border-bottom:1px solid #d8e4f3!important
+  }
+  #root main[class*="_page_"] [class*="_stat_"]{
+   background:#f0f6ff!important;border:1px solid #d8e4f3!important;border-radius:12px!important
+  }
+  #root main[class*="_page_"] [class*="_stat_"] strong{color:#174ea6!important}
+  #root main[class*="_page_"] button[class*="_primaryButton_"],
+  #root main[class*="_page_"] button[class*="_attendButton_"]{
+   background:#2563eb!important;color:#fff!important;border-color:#2563eb!important
+  }
+  #root .mt-payroll-card-heading,#root .mt-meal-card-heading{
+   background:#fff!important;border-color:#cbdcf0!important
+  }
+  #root .mt-payroll-card-grid,#root .mt-meal-card-grid{
+   background:#fff!important;border-color:#cbdcf0!important
+  }
+  #root .mt-meal-card-total,#root .mt-meal-total-divider{
+   display:flex!important;flex-direction:row!important;align-items:center!important;
+   justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;
+   width:100%!important;box-sizing:border-box!important;
+   background:#fff!important;border:1px solid #cbdcf0!important;
+   border-top:1px solid #cbdcf0!important;border-bottom:3px solid #2563eb!important;
+   border-radius:0 0 16px 16px!important;
+   margin:0 0 15px!important;padding:13px 18px 15px!important;text-align:left!important
+  }
+  #root .mt-meal-card-total>* ,#root .mt-meal-total-divider>*{
+   display:block!important;width:auto!important;max-width:100%!important;text-align:left!important
+  }
+  #root .mt-meal-card-total>div,#root .mt-meal-total-divider>div{
+   display:flex!important;align-items:center!important;gap:8px!important;min-width:0
+  }
+  #root .mt-meal-card-total strong,#root .mt-meal-total-divider strong{
+   color:#174ea6!important;font-size:clamp(20px,5vw,25px)!important;
+   font-weight:850!important;line-height:1.2!important;white-space:nowrap!important;
+   font-variant-numeric:tabular-nums!important
+  }
+  #income-expense-overlay,#overtime-page-overlay,#leave-page-overlay{
+   background:#f5f9ff!important;color:#172b4d!important
+  }
+  #income-expense-overlay .ie-head,#overtime-page-overlay .op-head,#leave-page-overlay .lp-head{
+   background:#174ea6!important;color:#fff!important
+  }
+  #income-expense-overlay .ie-card,#overtime-page-overlay .op-card,#leave-page-overlay .lp-card{
+   background:#fff!important;border:1px solid #d8e4f3!important;border-radius:15px!important
+  }
+  #income-expense-overlay .ie-table th{background:#eaf2ff!important;color:#24456f!important}
+  #income-expense-overlay .ie-table td{border-color:#e3ebf6!important;color:#243b5b!important}
+  @media(max-width:600px){
+   #root .mt-meal-card-total,#root .mt-meal-total-divider{padding:11px 13px 13px!important;gap:8px!important}
+   #root .mt-meal-card-total strong,#root .mt-meal-total-divider strong{font-size:20px!important}
+  }
+ `;
+ (document.head||document.documentElement).appendChild(s);
+})();
