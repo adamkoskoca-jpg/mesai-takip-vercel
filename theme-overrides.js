@@ -300,6 +300,70 @@ html,body{max-width:100%;overflow-x:clip;background:#fff;color:var(--mt-ink)}
   #mesai-ai-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
 
+
+/* Dashboard redesign: clearer hierarchy and balanced desktop composition */
+@media(min-width:900px){
+ #root main[class*="_page_"]{
+  width:min(100% - 48px,1040px)!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:start!important;
+  column-gap:18px!important;
+  row-gap:18px!important;
+  padding:28px 0 56px!important;
+ }
+ #root main[class*="_page_"]>[class*="_header_"],
+ #root main[class*="_page_"]>[class*="_todayCard_"],
+ #root main[class*="_page_"]>[class*="_tabs_"],
+ #root main[class*="_page_"]>[class*="_editCard_"]{
+  grid-column:1 / -1!important;
+ }
+ #root main[class*="_page_"]>[class*="_summary_"],
+ #root main[class*="_page_"]>[class*="_calendarSection_"]{
+  width:100%;height:100%;box-sizing:border-box;
+ }
+ #root main[class*="_page_"] [class*="_summary_"],
+ #root main[class*="_page_"] [class*="_calendarSection_"],
+ #root main[class*="_page_"] [class*="_editCard_"]{
+  border-radius:16px!important;
+  border-color:#dce5e8!important;
+  box-shadow:0 5px 18px rgba(24,35,46,.045)!important;
+ }
+ #root main[class*="_page_"] [class*="_todayCard_"]{
+  background:linear-gradient(125deg,#173f4a 0%,#286675 100%)!important;
+  color:#fff!important;border:0!important;border-radius:18px!important;
+  padding:22px 24px!important;
+ }
+ #root main[class*="_page_"] [class*="_todayCard_"] *:not(button):not(button *){
+  color:#fff;
+ }
+ #root main[class*="_page_"] [class*="_todayCard_"] [class*="_subtle_"]{color:#d4e4e8!important}
+ #root main[class*="_page_"] [class*="_sectionHeading_"] h2{font-size:19px!important}
+}
+@media(max-width:899px){
+ #root main[class*="_page_"]{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;gap:14px!important;
+ }
+ #root main[class*="_page_"]>[class*="_summary_"],
+ #root main[class*="_page_"]>[class*="_calendarSection_"],
+ #root main[class*="_page_"]>[class*="_editCard_"]{width:100%;box-sizing:border-box}
+}
+@media(max-width:560px){
+ #root main[class*="_page_"]>[class*="_todayCard_"]{
+  background:linear-gradient(125deg,#173f4a 0%,#286675 100%)!important;
+  color:#fff!important;border:0!important;border-radius:15px!important;
+ }
+ #root main[class*="_page_"]>[class*="_todayCard_"] *:not(button):not(button *){color:#fff}
+ #root main[class*="_page_"]>[class*="_todayCard_"] [class*="_subtle_"]{color:#d4e4e8!important}
+ #root main[class*="_page_"]>[class*="_summary_"],
+ #root main[class*="_page_"]>[class*="_calendarSection_"],
+ #root main[class*="_page_"]>[class*="_editCard_"]{
+  border-radius:13px!important;
+  box-shadow:0 2px 9px rgba(24,35,46,.035)!important;
+ }
+}
+
 `;
 document.head.appendChild(style);
 })();
