@@ -120,6 +120,13 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 #root input[type="checkbox"],#root input[type="radio"]{accent-color:#1769c2}
 #root button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
 #root button:focus-visible{outline:3px solid #8dbce9!important;outline-offset:2px}
+#mesai-ai-launcher{background:#1769c2!important;color:#fff!important;box-shadow:0 6px 22px rgba(23,105,194,.3)!important}
+#mesai-ai-launcher:hover{background:#0b4f94!important}
+#mesai-ai-head{background:#0b4f94!important}
+#mesai-ai-shortcuts button{background:#edf4fc!important;color:#1559a5!important;border-color:#cfe0f3!important}
+#mesai-ai-send{background:#1769c2!important}
+#mesai-ai-input:focus{border-color:#1769c2!important;box-shadow:0 0 0 2px rgba(23,105,194,.14)!important}
+
 @media(min-width:900px){#root [class*="_page_"]{padding:32px 30px 64px!important;gap:20px!important}#root [class*="_statsGrid_"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){#root [class*="_page_"]{padding:17px 12px 42px!important;gap:13px!important}#root [class*="_todayCard_"]{padding:17px!important;border-radius:16px!important}#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:14px!important;border-radius:14px!important}#root [class*="_sectionHeading_"] h2{font-size:18px!important}#root [class*="_stat_"]{padding:11px!important}#root [class*="_stat_"] strong{font-size:18px!important}}
 
