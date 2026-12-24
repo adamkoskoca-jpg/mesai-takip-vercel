@@ -20,5 +20,6 @@ Deno.test("Custom cycle pattern supports night shifts", () => {
   };
   if (scheduledShiftType("2026-12-22", settings) !== "night") throw new Error("Cycle start should be night");
   if (scheduledShiftType("2026-12-23", settings) !== "night") throw new Error("Second cycle day should remain night");
-  if (scheduledShiftType("2026-12-24", settings) !== "off") throw new Error("Off segment should follow the night shifts");
+  if (scheduledShiftType("2026-12-24", settings) !== "night") throw new Error("Third configured night day should remain night");
+  if (scheduledShiftType("2026-12-25", settings) !== "off") throw new Error("Off segment should follow all three night shifts");
 });
