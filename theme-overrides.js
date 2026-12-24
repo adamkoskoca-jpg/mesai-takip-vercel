@@ -324,4 +324,35 @@ html,body{max-width:100%;overflow-x:clip;background:#fff;color:var(--mt-ink)}
 #root main[class*="_page_"] [class*="_total_"] strong{color:var(--mt-brand)!important}
 `;
 document.head.appendChild(style);
+
+/* Front-page spacing and footer balance */
+#root main[class*="_page_"]{
+  gap:18px!important;
+  padding-bottom:26px!important;
+}
+#root main[class*="_page_"]>[class*="_todayCard_"],
+#root main[class*="_page_"]>[class*="_tabs_"],
+#root main[class*="_page_"]>[class*="_summary_"],
+#root main[class*="_page_"]>[class*="_calendarSection_"],
+#root main[class*="_page_"]>[class*="_editCard_"]{
+  margin-block:0!important;
+}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{
+  margin-bottom:13px!important;
+}
+#root main[class*="_page_"] [class*="_footer_"]{
+  margin:0!important;
+  padding:10px 0 0!important;
+  line-height:1.45;
+}
+@media(max-width:560px){
+  #root main[class*="_page_"]{
+    gap:16px!important;
+    padding:14px 11px 22px!important;
+  }
+  #root main[class*="_page_"] [class*="_sectionHeading_"]{
+    margin-bottom:12px!important;
+  }
+}
+
 })();
