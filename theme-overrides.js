@@ -195,6 +195,111 @@ html,body{max-width:100%;overflow-x:clip;background:#fff;color:var(--mt-ink)}
   transition:none!important;animation:none!important;scroll-behavior:auto!important;
  }
 }
+
+/* Consistent separators and predictable card rhythm */
+#root main[class*="_page_"] [class*="_summary_"],
+#root main[class*="_page_"] [class*="_calendarSection_"],
+#root main[class*="_page_"] [class*="_editCard_"]{
+  display:block;
+}
+#root main[class*="_page_"] [class*="_sectionHeading_"]>div:first-child{
+  min-width:0;flex:1;
+}
+#root main[class*="_page_"] [class*="_sectionHeading_"] h2{
+  overflow-wrap:anywhere;
+}
+#root main[class*="_page_"] [class*="_fields_"] label{
+  line-height:1.4;
+}
+#root main[class*="_page_"] [class*="_fields_"] input:focus,
+#root main[class*="_page_"] [class*="_fields_"] select:focus,
+#root main[class*="_page_"] [class*="_fields_"] textarea:focus,
+#income-expense-overlay input:focus,
+#income-expense-overlay select:focus,
+#overtime-page-overlay input:focus,
+#leave-page-overlay input:focus{
+  outline:2px solid #a9c7cc;outline-offset:1px;border-color:#6e9ba4;
+}
+#root main[class*="_page_"] [class*="_actions_"] button,
+#root main[class*="_page_"] [class*="_exportButtons_"] button,
+#root main[class*="_page_"] [class*="_exportButtons_"] label{
+  min-height:40px;
+}
+#root main[class*="_page_"] [class*="_footer_"]{
+  border-top:1px solid var(--mt-line);margin-top:2px;padding-top:14px;
+}
+#income-expense-overlay .ie-head,
+#overtime-page-overlay .op-head,
+#leave-page-overlay .lp-head{
+  position:sticky;top:0;z-index:5;
+}
+#income-expense-overlay .ie-body,
+#overtime-page-overlay .op-body,
+#leave-page-overlay .lp-body{
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+#income-expense-overlay table,
+#overtime-page-overlay table,
+#leave-page-overlay table{
+  width:100%;max-width:100%;border-collapse:collapse;
+}
+#income-expense-overlay th,#income-expense-overlay td,
+#overtime-page-overlay th,#overtime-page-overlay td,
+#leave-page-overlay th,#leave-page-overlay td{
+  padding:9px 8px;border-bottom:1px solid var(--mt-line);
+  text-align:left;vertical-align:middle;overflow-wrap:anywhere;
+}
+#mesai-ai-launcher{
+  right:14px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;
+  width:52px!important;height:52px!important;box-shadow:0 4px 16px #172b3528!important;
+}
+#mesai-ai-panel{
+  max-width:470px;max-height:calc(100dvh - 104px);
+  border:1px solid var(--mt-line);box-shadow:0 12px 36px #172b3526;
+}
+#mesai-ai-head{background:var(--mt-brand)!important}
+#mesai-ai-shortcuts{gap:6px}
+#mesai-ai-shortcuts button{min-height:34px;border-radius:8px}
+#mesai-ai-messages{overscroll-behavior:contain}
+#mesai-ai-form{gap:7px}
+#mesai-ai-input{min-height:42px;box-sizing:border-box}
+#mesai-ai-send{min-height:42px}
+#mesai-pwa-install{
+  right:14px;bottom:calc(14px + env(safe-area-inset-bottom));
+  z-index:2147482000;min-height:42px;
+}
+@media(max-width:560px){
+  #root main[class*="_page_"] [class*="_sectionHeading_"]{
+    gap:8px;padding-bottom:10px;margin-bottom:11px;
+  }
+  #root main[class*="_page_"] [class*="_sectionHeading_"] h2{font-size:17px}
+  #root main[class*="_page_"] [class*="_tabs_"] button{
+    min-height:42px;font-size:11px;line-height:1.2;
+  }
+  #root main[class*="_page_"] [class*="_calendarGrid_"]{gap:4px}
+  #root main[class*="_page_"] [class*="_dayCell_"]{aspect-ratio:1;min-height:34px}
+  #root main[class*="_page_"] [class*="_actions_"]>*,
+  #root main[class*="_page_"] [class*="_exportButtons_"]>*{
+    flex:1 1 auto;
+  }
+  #income-expense-overlay .ie-head,
+  #overtime-page-overlay .op-head,
+  #leave-page-overlay .lp-head{
+    padding-top:calc(12px + env(safe-area-inset-top));
+  }
+  #mesai-ai-launcher{
+    right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;
+    width:48px!important;height:48px!important;
+  }
+  #mesai-ai-panel{
+    inset:0!important;width:100vw!important;height:100dvh!important;
+    max-width:none!important;max-height:100dvh!important;border:0!important;
+    border-radius:0!important;box-sizing:border-box;
+    padding-top:env(safe-area-inset-top);
+  }
+  #mesai-ai-form{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+
 `;
 document.head.appendChild(style);
 })();
