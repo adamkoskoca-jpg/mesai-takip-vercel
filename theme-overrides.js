@@ -60,3 +60,26 @@
 #root main[class*="_page_"] [class*="_total_"]>div{grid-column:1!important;grid-row:1!important;min-width:0!important;width:auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important}
 #root main[class*="_page_"] [class*="_total_"]>strong{grid-column:2!important;grid-row:1!important;justify-self:end!important;align-self:center!important;width:auto!important;max-width:100%!important;margin:0!important;text-align:right!important;white-space:nowrap!important;font-size:clamp(20px,4.8vw,27px)!important}
 `;document.head.appendChild(s)})();
+
+;(()=>{"use strict";if(document.getElementById("mt-all-dividers-5px"))return;const s=document.createElement("style");s.id="mt-all-dividers-5px";s.textContent=`
+/* Tüm içerik ayraçları belirgin 5px */
+#root main[class*="_page_"] [class*="_sectionHeading_"],
+#root main[class*="_page_"] [class*="_total_"],
+#root main[class*="_page_"] [class*="_editRow_"],
+#root main[class*="_page_"] [class*="_attendance_"],
+#root main[class*="_page_"] [class*="_footer_"],
+#root .mt-salary-period-divider,
+#root .mt-meal-total-divider,
+#income-expense-overlay .ie-row,
+#income-expense-overlay th,#income-expense-overlay td,
+#overtime-page-overlay th,#overtime-page-overlay td,
+#leave-page-overlay th,#leave-page-overlay td{
+border-bottom:5px solid #8299a2!important
+}
+#root main[class*="_page_"] [class*="_sectionHeading_"],
+#root main[class*="_page_"] [class*="_total_"],
+#root .mt-salary-period-divider{border-top:5px solid #8299a2!important}
+#root main[class*="_page_"] [class*="_editRow_"],
+#root main[class*="_page_"] [class*="_attendance_"]{padding-bottom:12px!important}
+#root main[class*="_page_"] [class*="_sectionHeading_"]{padding-bottom:14px!important}
+`;document.head.appendChild(s)})();
