@@ -127,6 +127,21 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 #mesai-ai-send{background:#1769c2!important}
 #mesai-ai-input:focus{border-color:#1769c2!important;box-shadow:0 0 0 2px rgba(23,105,194,.14)!important}
 
+/* Maaş dönemi etiketi ile Aylık özet başlığını aynı sol çizgiye hizala. */
+#root .mt-payroll-period-heading>div:first-child{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:flex-start!important;width:100%!important;min-width:0!important;
+ gap:3px!important;text-align:left!important;
+}
+#root .mt-payroll-period-heading>div:first-child>[class*="eyebrow"],
+#root .mt-payroll-period-heading>div:first-child h2{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:0!important;padding:0!important;text-align:left!important;
+ align-self:flex-start!important;transform:none!important;
+}
+#root .mt-payroll-period-heading>div:first-child h2{
+ line-height:1.25!important;
+}
 /* Maaş ve yemek dönemi başlıkları ile tarih aralıklarını aynı hizada, alt alta göster. */
 #root .mt-payroll-period-heading,
 #root .mt-meal-period-heading{
