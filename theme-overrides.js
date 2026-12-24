@@ -338,3 +338,9 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 #income-expense-overlay .ie-message{background:#eaf3ff!important;color:#1b5795!important}
 @media(max-width:600px){#income-expense-overlay .ie-card{border-radius:13px!important}#income-expense-overlay .ie-table tr{border-color:#dce7f3!important}}
 \`;document.head.appendChild(s)})();
+
+
+/* YEMEK HAKEDİŞİ — yalnızca toplam tutarın hemen altında ayraç */
+(()=>{const s=document.createElement("style");s.id="mt-meal-total-bottom-divider";s.textContent=String.raw\`
+#root [class*="_total_14irx_1"]{border-bottom:1px solid #dce7f3!important;padding-bottom:12px!important}
+\`;document.head.appendChild(s)})();
