@@ -107,35 +107,41 @@ s.textContent += `
 
 
 
-/* Mesailer and Özet: centered section titles; keep the Mesai date and shift on one row. */
-#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"],
-#root main > section[class*="_summary_"] > [class*="_sectionHeading_"]{
-  position:relative!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;text-align:center!important;width:100%!important;
+/* Layout corrections: real CSS-module selectors used by the app. */
+#root [class*="_sectionHeading_14irx_1"]{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;width:100%!important;position:relative!important;
 }
-#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"] > div,
-#root main > section[class*="_summary_"] > [class*="_sectionHeading_"] > div{
-  flex:1 1 100%!important;width:100%!important;text-align:center!important;
+#root [class*="_sectionHeading_14irx_1"] > div{
+  flex:1 1 auto!important;min-width:0!important;text-align:center!important;
 }
-#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"] h2,
-#root main > section[class*="_summary_"] > [class*="_sectionHeading_"] h2{
+#root [class*="_sectionHeading_14irx_1"] h2{
   width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important;
 }
-#root main > section[class*="_editCard_"] > [class*="_sectionHeading_"] [class*="_selectedPill_"]{
+#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] [class*="_selectedPill_14irx_1"]{
   position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
 }
-@media(max-width:560px){
-  #root main > section[class*="_editCard_"] > [class*="_fields_"]{
-    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    column-gap:10px!important;row-gap:12px!important;
-  }
-  #root main > section[class*="_editCard_"] > [class*="_fields_"] > label{
-    min-width:0!important;width:100%!important;
-  }
-  #root main > section[class*="_editCard_"] > [class*="_fields_"] input,
-  #root main > section[class*="_editCard_"] > [class*="_fields_"] select{
-    min-width:0!important;width:100%!important;box-sizing:border-box!important;
-  }
+/* Özet: başlangıç ve bitiş tarihleri aynı satırda kalsın. */
+#root [class*="_summary_14irx_1"] > [class*="_fields_14irx_1"]{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;align-items:end!important;
 }
-
+#root [class*="_summary_14irx_1"] > [class*="_fields_14irx_1"] > label{
+  display:flex!important;min-width:0!important;width:100%!important;
+}
+#root [class*="_summary_14irx_1"] > [class*="_fields_14irx_1"] input{
+  min-width:0!important;width:100%!important;box-sizing:border-box!important;
+}
+/* Mesai girişinde Tarih ve Vardiya ilk satırda yan yana. */
+#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"]{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"] > label{
+  min-width:0!important;width:100%!important;
+}
+#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"] input,
+#root [class*="_editCard_14irx_1"] > [class*="_fields_14irx_1"] select{
+  min-width:0!important;width:100%!important;box-sizing:border-box!important;
+}
 })();
