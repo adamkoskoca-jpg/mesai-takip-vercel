@@ -126,6 +126,7 @@
       ".mesai-weekly-retry{margin-left:8px;border:0;background:transparent;color:#0284c7;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;padding:0;}",
       ".mesai-weekly-enable{background:#0f766e;color:#fff;border-color:#0f766e;font-weight:600;}",
       ".mesai-weekly-note{font-size:11px;opacity:.7;margin-top:8px;}",
+      ".mesai-notify-settings{border:1px solid rgba(120,130,145,.28);border-radius:12px;padding:12px;margin:10px 0 14px}.mesai-notify-settings h3{font-size:14px;margin:0 0 10px}.mesai-notify-pref{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;font-size:13px}.mesai-notify-pref input[type=checkbox]{width:18px;height:18px;flex:0 0 auto}.mesai-notify-pref span{flex:1;min-width:160px}.mesai-notify-pref input[type=number]{width:76px;padding:7px;border:1px solid rgba(120,130,145,.4);border-radius:8px;background:transparent;color:inherit}.mesai-notify-pref-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mesai-notify-pref-actions button{border:1px solid rgba(120,130,145,.35);border-radius:9px;padding:8px 12px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:650}.mesai-notify-pref-actions .primary{background:#183b5b;color:#fff;border-color:#183b5b}.mesai-notify-pref-status{font-size:12px;min-height:18px;margin-top:8px;opacity:.85}",
       "@media(prefers-color-scheme:dark){.mesai-weekly-box{background:#18212d;color:#f3f4f6}.mesai-weekly-day[aria-pressed=true]{background:#123d55;color:#d9f2ff;border-color:#38bdf8}.mesai-weekly-enable{background:#0f766e;color:#fff}}"
     ].join("");
     document.head.appendChild(style);
@@ -255,6 +256,65 @@
         (!("Notification" in window) ? "Desteklenmiyor" : Notification.permission === "granted" ? "Açık" : Notification.permission === "denied" ? "Kapalı" : "Henüz verilmedi");
     }
     updatePermission();
+
+    const settingsBox = document.createElement("div");
+    settingsBox.className = "mesai-notify-settings";
+    const settingsTitle = document.createElement("h3");
+    settingsTitle.textContent = "Bildirim ayarları";
+    function makePreferenceRow(labelText, defaultChecked, defaultNumber, min, max, suffix) {
+      const row = document.createElement("label");
+      row.className = "mesai-notify-pref";
+      const toggle = document.createElement("input");
+      toggle.type = "checkbox";
+      toggle.checked = defaultChecked;
+      const label = document.createElement("span");
+      label.textContent = labelText;
+      const number = document.createElement("input");
+      number.type = "number";
+      number.min = String(min);
+      number.max = String(max);
+      number.step = "1";
+      number.value = String(defaultNumber);
+      number.setAttribute("aria-label", labelText + " " + suffix);
+      const unit = document.createElement("small");
+      unit.textContent = suffix;
+      row.append(toggle, label, number, unit);
+      return { row: row, toggle: toggle, number: number };
+    }
+    const preShiftPref = makePreferenceRow("Vardiya başlamadan önce uyar", true, 60, 15, 360, "dk önce");
+    const missedPref = makePreferenceRow("İşe gittim işaretlenmezse uyar", false, 30, 5, 240, "dk sonra");
+    const overtimePref = makePreferenceRow("Fazla mesai eşiğine ulaşınca uyar", true, 160, 120, 180, "saat");
+    const prefActions = document.createElement("div");
+    prefActions.className = "mesai-notify-pref-actions";
+    const savePrefsButton = document.createElement("button");
+    savePrefsButton.type = "button";
+    savePrefsButton.className = "primary";
+    savePrefsButton.textContent = "Ayarları kaydet";
+    const testPushButton = document.createElement("button");
+    testPushButton.type = "button";
+    testPushButton.textContent = "Test bildirimi gönder";
+    const prefStatus = document.createElement("div");
+    prefStatus.className = "mesai-notify-pref-status";
+    prefStatus.setAttribute("aria-live", "polite");
+    prefActions.append(savePrefsButton, testPushButton);
+    settingsBox.append(settingsTitle, preShiftPref.row, missedPref.row, overtimePref.row, prefActions, prefStatus);
+
+    async function loadPreferences() {
+      try {
+        const result = await api("get_preferences");
+        const p = result.preferences || {};
+        preShiftPref.toggle.checked = p.pre_shift_enabled === true;
+        preShiftPref.number.value = String(p.pre_shift_minutes ?? 60);
+        missedPref.toggle.checked = p.missed_mark_enabled === true;
+        missedPref.number.value = String(p.missed_mark_delay_minutes ?? 30);
+        overtimePref.toggle.checked = p.overtime_enabled !== false;
+        overtimePref.number.value = String(p.overtime_threshold_hours ?? 160);
+        prefStatus.textContent = "";
+      } catch (error) {
+        prefStatus.textContent = "Bildirim ayarları yüklenemedi: " + (error.message || "Bağlantı hatası.");
+      }
+    }
+
     const header = document.createElement("div");
     header.className = "mesai-weekly-head";
     const title = document.createElement("span");
@@ -289,10 +349,52 @@
     note.className = "mesai-weekly-note";
     note.textContent = "İşaretlediğin vardiya gününden bir gün önce, saat 09.00'da bildirim gönderilir. Bildirim için telefonunda site bildirim izni açık olmalı.";
     actions.append(enable);
-    box.append(managerHead, permission, header, days, actions, status, note);
+    box.append(managerHead, permission, settingsBox, header, days, actions, status, note);
     anchor.insertAdjacentElement("afterend", box);
 
-    refresh.addEventListener("click", function () { updatePermission(); renderWeek(box, status); });
+    savePrefsButton.addEventListener("click", async function () {
+      savePrefsButton.disabled = true;
+      prefStatus.textContent = "Ayarlar kaydediliyor…";
+      try {
+        const preferences = {
+          pre_shift_enabled: preShiftPref.toggle.checked,
+          pre_shift_minutes: Number(preShiftPref.number.value),
+          missed_mark_enabled: missedPref.toggle.checked,
+          missed_mark_delay_minutes: Number(missedPref.number.value),
+          overtime_enabled: overtimePref.toggle.checked,
+          overtime_threshold_hours: Number(overtimePref.number.value)
+        };
+        if (!Number.isFinite(preferences.pre_shift_minutes) || preferences.pre_shift_minutes < 15 || preferences.pre_shift_minutes > 360 ||
+            !Number.isFinite(preferences.missed_mark_delay_minutes) || preferences.missed_mark_delay_minutes < 5 || preferences.missed_mark_delay_minutes > 240 ||
+            !Number.isFinite(preferences.overtime_threshold_hours) || preferences.overtime_threshold_hours < 120 || preferences.overtime_threshold_hours > 180) {
+          throw new Error("Dakika ve saat değerlerini izin verilen aralıklarda gir.");
+        }
+        await api("save_preferences", { preferences: preferences });
+        prefStatus.textContent = "Bildirim ayarların kaydedildi.";
+      } catch (error) {
+        prefStatus.textContent = error.message || "Ayarlar kaydedilemedi.";
+      } finally {
+        savePrefsButton.disabled = false;
+      }
+    });
+    testPushButton.addEventListener("click", async function () {
+      testPushButton.disabled = true;
+      prefStatus.textContent = "Test bildirimi hazırlanıyor…";
+      try {
+        await ensurePush();
+        updatePermission();
+        const result = await api("test_push");
+        if (!result.ok || !result.sent) throw new Error("Test bildirimi gönderilemedi. Telefon bildirim iznini ve bağlantıyı kontrol et.");
+        prefStatus.textContent = "Test bildirimi telefonuna gönderildi.";
+      } catch (error) {
+        prefStatus.textContent = error.message || "Test bildirimi gönderilemedi.";
+      } finally {
+        testPushButton.disabled = false;
+      }
+    });
+    loadPreferences();
+
+    refresh.addEventListener("click", function () { updatePermission(); renderWeek(box, status); loadPreferences(); });
     previous.addEventListener("click", function () {
       weekOffset--;
       renderWeek(box, status);
