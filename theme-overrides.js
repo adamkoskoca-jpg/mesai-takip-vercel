@@ -79,6 +79,50 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 #inline-leave-manager .ilm-day{background:#eef2f6!important;color:#34465a!important}
 #inline-leave-manager .ilm-day.ilm-leave,#mesai-center .day.leave{background:#e5edf6!important;color:#234e73!important;border-color:#b7cadd!important}
 #inline-leave-manager .ilm-day.ilm-today,#mesai-center .day.today{outline:2px solid #527da3!important}
+/* MODERN MAVİ — genel uygulama teması */
+:root{--background:#f5f9ff;--foreground:#172b45;--surface:#edf4fc;--surface-foreground:#243b56;--sidebar:#0b4f94;--sidebar-foreground:#fff;--card:#fff;--card-foreground:#172b45;--popup:#fff;--popup-foreground:#172b45;--primary:#1769c2;--primary-foreground:#fff;--secondary:#e8f1fc;--secondary-foreground:#204a78;--accent:#dcecff;--accent-foreground:#1559a5;--muted:#edf3fa;--muted-foreground:#647891;--success:#18865a;--error:#c43d4b;--warning:#bd7a13;--info:#1769c2;--border:#dce7f3;--font-family-base:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--font-family-display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--font-family-heading:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--shadow:0 2px 8px rgba(23,72,125,.055);--shadow-md:0 8px 24px rgba(23,72,125,.09);--shadow-lg:0 16px 38px rgba(23,72,125,.13);--shadow-focus:0 0 0 3px rgba(23,105,194,.18);--radius:12px;--radius-md:16px;--radius-lg:20px}
+html,body{min-height:100%;background:#f5f9ff!important;color:#172b45!important}
+body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+#root{min-height:100vh;background:linear-gradient(180deg,#f7faff 0%,#f1f6fd 100%)}
+#root [class*="_page_"]{width:min(100%,1000px)!important;max-width:1000px!important;padding:26px 22px 54px!important;gap:18px!important}
+#root [class*="_header_"]{padding:2px 2px 8px}
+#root [class*="_header_"] h1{font-family:var(--font-family-base)!important;font-size:clamp(25px,3vw,32px)!important;font-weight:750!important;letter-spacing:-.8px!important;color:#153b65!important}
+#root [class*="_eyebrow_"]{color:#63809f!important;letter-spacing:1.2px!important;font-weight:750!important}
+#root [class*="_avatar_"]{background:#e1efff!important;color:#1769c2!important;border:1px solid #c7def8}
+#root [class*="_todayCard_"]{background:linear-gradient(125deg,#0b4f94 0%,#176fc7 58%,#328fe0 100%)!important;color:#fff!important;border:1px solid #1769c2!important;border-radius:20px!important;padding:22px!important;box-shadow:0 12px 28px rgba(20,91,160,.2)!important}
+#root [class*="_todayCard_"] [class*="_cardTop_"]{color:#dcecff!important}
+#root [class*="_todayCard_"] [class*="_todayShift_"]{font-family:var(--font-family-base)!important;font-weight:750!important;letter-spacing:-1px}
+#root [class*="_todayCard_"] [class*="_attendButton_"]{background:#fff!important;color:#14599e!important;border-radius:10px!important;box-shadow:0 2px 8px #073d7333}
+#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{background:#fff!important;border:1px solid #e0eaf5!important;border-radius:17px!important;box-shadow:0 3px 14px rgba(23,72,125,.055)!important;padding:19px!important}
+#root [class*="_sectionHeading_"]{margin-bottom:17px!important}
+#root [class*="_sectionHeading_"] h2{font-family:var(--font-family-base)!important;font-size:20px!important;font-weight:720!important;letter-spacing:-.35px;color:#1a385a!important}
+#root [class*="_tabs_"]{background:#eaf2fc!important;border:1px solid #deebf9!important;border-radius:13px!important;padding:5px!important;gap:5px!important}
+#root [class*="_tabs_"] button{color:#55708e!important;font-weight:650!important}
+#root [class*="_tabs_"] [class*="_activeTab_"]{background:#fff!important;color:#145fae!important;box-shadow:0 2px 7px rgba(27,83,142,.12)!important}
+#root [class*="_statsGrid_"]{gap:10px!important}
+#root [class*="_stat_"]{background:#f1f6fd!important;border:1px solid #e5eef9!important;border-radius:12px!important;padding:14px!important}
+#root [class*="_stat_"] span{color:#637c99!important;font-size:11px!important;font-weight:600}
+#root [class*="_stat_"] strong{color:#173e68!important;font-family:var(--font-family-base)!important;font-size:21px!important;font-weight:750!important;letter-spacing:-.5px!important}
+#root [class*="_total_"]{border-top:1px solid #e4edf7!important}
+#root [class*="_total_"] strong{color:#1769c2!important;font-family:var(--font-family-base)!important;font-weight:750!important}
+#root [class*="_monthNav_"] button{background:#f4f8fd!important;border:1px solid #dce8f5!important;color:#245784!important;border-radius:9px!important}
+#root [class*="_dayCell_"]{border-radius:10px!important;border-color:#e7eef7!important}
+#root [class*="_dayCell_"][class*="_day_"]{background:#e5f1ff!important;color:#15589e!important}
+#root [class*="_dayCell_"][class*="_night_"]{background:#e8eefa!important;color:#344f7c!important}
+#root [class*="_dayCell_"][class*="_selected_"]{outline:2px solid #1769c2!important;outline-offset:1px}
+#root [class*="_editRow_"]{border-bottom-color:#e8eff7!important}
+#root [class*="_fields_"] input,#root [class*="_fields_"] select,#root [class*="_fields_"] textarea{background:#fbfdff!important;border:1px solid #d7e4f2!important;border-radius:10px!important;color:#193653!important}
+#root [class*="_fields_"] input:focus,#root [class*="_fields_"] select:focus,#root [class*="_fields_"] textarea:focus{border-color:#69a5e2!important;box-shadow:0 0 0 3px rgba(23,105,194,.12)!important;outline:0!important}
+#root [class*="_primaryButton_"],#root [class*="_choiceActive_"]{background:#1769c2!important;color:#fff!important;border-color:#1769c2!important;border-radius:10px!important}
+#root [class*="_dangerButton_"],#root [class*="_exportButtons_"] button,#root [class*="_uploadButton_"]{background:#f5f9ff!important;color:#355a80!important;border:1px solid #dce8f5!important;border-radius:10px!important}
+#root [class*="_authPage_"]{background:linear-gradient(145deg,#eaf3ff,#f8fbff)!important}
+#root [class*="_authCard_"]{border:1px solid #dfebf8!important;border-radius:20px!important;box-shadow:0 14px 36px rgba(23,72,125,.1)!important}
+#root input[type="checkbox"],#root input[type="radio"]{accent-color:#1769c2}
+#root button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+#root button:focus-visible{outline:3px solid #8dbce9!important;outline-offset:2px}
+@media(min-width:900px){#root [class*="_page_"]{padding:32px 30px 64px!important;gap:20px!important}#root [class*="_statsGrid_"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:600px){#root [class*="_page_"]{padding:17px 12px 42px!important;gap:13px!important}#root [class*="_todayCard_"]{padding:17px!important;border-radius:16px!important}#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:14px!important;border-radius:14px!important}#root [class*="_sectionHeading_"] h2{font-size:18px!important}#root [class*="_stat_"]{padding:11px!important}#root [class*="_stat_"] strong{font-size:18px!important}}
+
 /* Yalnızca yemek parası tarih aralığının altındaki ayraç kaldırılır. */
 #root .mt-meal-period-heading{border-bottom:0!important;box-shadow:none!important}
 #root .mt-meal-period-heading::after{content:none!important;display:none!important}
