@@ -27,7 +27,8 @@
   `;
   document.head.appendChild(style);
   function accessToken() {
-    try { for (let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("sb-")||!key.endsWith("-auth-token"))continue;const session=JSON.parse(localStorage.getItem(key)||"{}");if(session&&typeof session.access_token==="string")return session.access_token;} } catch (_) {}
+    const stores=[window.localStorage,window.sessionStorage];
+    for(const store of stores){try{for(let i=0;i<store.length;i++){const key=store.key(i);if(!key||!key.endsWith("-auth-token"))continue;const raw=store.getItem(key)||"";let session;try{session=JSON.parse(raw)}catch(_){if(raw.startsWith("base64-")){try{session=JSON.parse(atob(raw.slice(7)))}catch(__){}}}if(session&&typeof session.access_token==="string")return session.access_token;}}catch(_){}}
     return "";
   }
   const destinations = [
@@ -79,7 +80,7 @@
   const announcementCleanupObserver=new MutationObserver(removeAnnouncementBoard);
   if (document.documentElement) announcementCleanupObserver.observe(document.documentElement,{childList:true,subtree:true});
   function mount() {
-    if(document.getElementById("mesai-ai-launcher")||!accessToken())return;
+    if(document.getElementById("mesai-ai-launcher"))return;
     const launcher=document.createElement("button");launcher.id="mesai-ai-launcher";launcher.type="button";launcher.innerHTML='<svg viewBox="0 0 24 24" width="29" height="29" aria-hidden="true" focusable="false"><path d="M12 3v2M8 5h8a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 11h.01M15.5 11h.01M9 15h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M2 11v3M22 11v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';launcher.setAttribute("aria-label","Mesai Takip asistanını aç");launcher.title="Mesai Takip asistanı";
     const panel=document.createElement("section");panel.id="mesai-ai-panel";panel.setAttribute("aria-label","Mesai Takip yapay zekâ asistanı");panel.setAttribute("aria-hidden","true");
     const header=document.createElement("div");header.id="mesai-ai-head";const heading=document.createElement("div");const strong=document.createElement("strong");strong.textContent="Mesai Takip Asistanı";const sub=document.createElement("small");sub.textContent="Kayıtlarınızı hazırlar; onayınızla işler";heading.append(strong,sub);
@@ -110,5 +111,5 @@
     panel.append(header,shortcuts,messagesEl,note,form);
     document.body.append(launcher,panel);
   }
-  function start(){if(!document.body){document.addEventListener("DOMContentLoaded",start,{once:true});return;}if(accessToken())mount();const observer=new MutationObserver(()=>{if(accessToken()){mount();if(document.getElementById("mesai-ai-launcher"))observer.disconnect();}});observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("storage",()=>{if(accessToken()){mount();if(document.getElementById("mesai-ai-launcher"))observer.disconnect();}});window.addEventListener("pageshow",()=>{if(accessToken())mount();});}start();
+  function start(){if(!document.body){document.addEventListener("DOMContentLoaded",start,{once:true});return;}mount();const observer=new MutationObserver(()=>{if(!document.getElementById("mesai-ai-launcher"))mount();});observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("pageshow",()=>{if(!document.getElementById("mesai-ai-launcher"))mount();});}start();
 })();
