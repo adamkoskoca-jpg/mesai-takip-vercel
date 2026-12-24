@@ -55,3 +55,8 @@
 #root main[class*="_page_"] [class*="_total_"] svg{width:18px!important;height:18px!important;flex:0 0 auto!important;color:#0f766e!important}
 @media(max-width:360px){#root main[class*="_page_"] [class*="_total_"]{gap:7px!important}#root main[class*="_page_"] [class*="_total_"]>div{font-size:11px!important;gap:5px!important}#root main[class*="_page_"] [class*="_total_"]>strong{font-size:19px!important;max-width:52%!important}}
 `;document.head.appendChild(s)})();
+;(()=>{"use strict";if(document.getElementById("mt-meal-inline-v6"))return;const s=document.createElement("style");s.id="mt-meal-inline-v6";s.textContent=`
+#root main[class*="_page_"] [class*="_total_"]{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;justify-content:stretch!important;column-gap:12px!important;row-gap:0!important;text-align:left!important}
+#root main[class*="_page_"] [class*="_total_"]>div{grid-column:1!important;grid-row:1!important;min-width:0!important;width:auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important}
+#root main[class*="_page_"] [class*="_total_"]>strong{grid-column:2!important;grid-row:1!important;justify-self:end!important;align-self:center!important;width:auto!important;max-width:100%!important;margin:0!important;text-align:right!important;white-space:nowrap!important;font-size:clamp(20px,4.8vw,27px)!important}
+`;document.head.appendChild(s)})();
