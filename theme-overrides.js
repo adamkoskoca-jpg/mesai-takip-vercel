@@ -93,6 +93,7 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 `;
 document.head.append(s);
 
+s.textContent += `
 /* Calendar day editor: keep the mobile popup inside the viewport and prevent header text from shifting. */
 #root [class*="_editCard_"]{
   box-sizing:border-box!important;width:min(520px,calc(100vw - 24px))!important;
@@ -125,5 +126,7 @@ document.head.append(s);
  #root [class*="_editCard_"] [class*="_sectionHeading_"] button{grid-column:2;grid-row:1 / span 2}
  #root [class*="_editCard_"] [class*="_fields_"]{grid-template-columns:minmax(0,1fr)!important}
 }
+`;
+
 
 })();
