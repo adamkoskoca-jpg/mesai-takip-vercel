@@ -126,6 +126,16 @@ s.textContent += `
  #root [class*="_editCard_"] [class*="_sectionHeading_"] button{grid-column:2;grid-row:1 / span 2}
  #root [class*="_editCard_"] [class*="_fields_"]{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Mark today's date clearly in the calendar without changing shift colors. */
+#root .calendar-today{
+  position:relative!important;outline:2px solid #245f96!important;outline-offset:-3px!important;
+  background:#eaf3fc!important;color:#173f63!important;font-weight:800!important;
+}
+#root .calendar-today-label{
+  display:block!important;margin-top:2px!important;color:#174f80!important;
+  font-size:9px!important;font-style:normal!important;font-weight:800!important;line-height:1.1!important;
+}
 `;
 
 
