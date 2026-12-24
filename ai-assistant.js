@@ -60,7 +60,10 @@
   removeAnnouncementBoard();
   const announcementCleanupObserver=new MutationObserver(removeAnnouncementBoard);
   if (document.documentElement) announcementCleanupObserver.observe(document.documentElement,{childList:true,subtree:true});
+  function isLoginScreen(){return !!document.querySelector('[class*="_authPage_"]');}
+  function removeAssistantFromLogin(){if(!isLoginScreen())return;document.getElementById("mesai-ai-launcher")?.remove();document.getElementById("mesai-ai-panel")?.remove();}
   function mount() {
+    if(isLoginScreen()){removeAssistantFromLogin();return;}
     if(document.getElementById("mesai-ai-launcher")||!accessToken())return;
     const launcher=document.createElement("button");launcher.id="mesai-ai-launcher";launcher.type="button";launcher.innerHTML='<svg viewBox="0 0 24 24" width="29" height="29" aria-hidden="true" focusable="false"><path d="M12 3v2M8 5h8a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 11h.01M15.5 11h.01M9 15h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M2 11v3M22 11v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';launcher.setAttribute("aria-label","Mesai Takip asistanını aç");launcher.title="Mesai Takip asistanı";
     const panel=document.createElement("section");panel.id="mesai-ai-panel";panel.setAttribute("aria-label","Mesai Takip yapay zekâ asistanı");panel.setAttribute("aria-hidden","true");
@@ -92,5 +95,5 @@
     panel.append(header,shortcuts,messagesEl,note,form);
     document.body.append(launcher,panel);
   }
-  function start(){if(!document.body){document.addEventListener("DOMContentLoaded",start,{once:true});return;}if(accessToken())mount();const observer=new MutationObserver(()=>{if(accessToken()){mount();if(document.getElementById("mesai-ai-launcher"))observer.disconnect();}});observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("storage",()=>{if(accessToken()){mount();if(document.getElementById("mesai-ai-launcher"))observer.disconnect();}});window.addEventListener("pageshow",()=>{if(accessToken())mount();});}start();
+  function start(){if(!document.body){document.addEventListener("DOMContentLoaded",start,{once:true});return;}if(isLoginScreen())removeAssistantFromLogin();else if(accessToken())mount();const observer=new MutationObserver(()=>{if(isLoginScreen()){removeAssistantFromLogin();return;}if(accessToken())mount();});observer.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("storage",()=>{if(isLoginScreen())removeAssistantFromLogin();else if(accessToken())mount();});window.addEventListener("pageshow",()=>{if(isLoginScreen())removeAssistantFromLogin();else if(accessToken())mount();});}start();
 })();
