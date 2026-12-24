@@ -163,3 +163,34 @@ html,body,#root{max-width:100%;overflow-x:clip!important}
  #root [class*="_total_"]>strong{font-size:14px!important}
 }
 `;document.head.appendChild(s)})();
+/* Dönem başlıkları ve yemek toplamı — mevcut canlı bileşenlere hedefli hizalama. */
+;(()=>{"use strict";
+ if(document.getElementById("mt-live-period-alignment"))return;
+ const style=document.createElement("style");
+ style.id="mt-live-period-alignment";
+ style.textContent = "\n #root .mt-payroll-period-heading,\n #root .mt-meal-period-heading{\n  display:flex!important;flex-direction:column!important;align-items:stretch!important;\n  justify-content:flex-start!important;gap:8px!important;width:100%!important;\n  min-width:0!important;box-sizing:border-box!important;text-align:left!important;\n }\n #root .mt-payroll-period-heading>div:first-child,\n #root .mt-meal-period-heading>div:first-child{\n  display:flex!important;flex-direction:column!important;align-items:flex-start!important;\n  justify-content:flex-start!important;width:100%!important;min-width:0!important;\n  text-align:left!important;gap:3px!important;\n }\n #root .mt-payroll-period-heading [class*=\"eyebrow\"],\n #root .mt-payroll-period-heading h2,\n #root .mt-meal-period-heading [class*=\"eyebrow\"],\n #root .mt-meal-period-heading h2{\n  display:block!important;width:100%!important;max-width:100%!important;\n  margin:0!important;text-align:left!important;align-self:flex-start!important;\n  transform:none!important;\n }\n #root .mt-payroll-period-heading [class*=\"period\"],\n #root .mt-meal-period-heading [class*=\"period\"]{\n  display:flex!important;align-items:center!important;justify-content:flex-start!important;\n  flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important;\n  margin:6px 0 0!important;box-sizing:border-box!important;\n }\n #root .mt-payroll-period-heading [class*=\"period\"] input,\n #root .mt-meal-period-heading [class*=\"period\"] input{\n  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;\n  box-sizing:border-box!important;\n }\n #root .mt-meal-period-heading{padding-bottom:0!important;border-bottom:0!important;box-shadow:none!important}\n #root .mt-meal-period-heading::after,\n #root .mt-meal-period-heading+.mt-meal-period-separator{content:none!important;display:none!important}\n #root .mt-meal-total-divider{\n  display:flex!important;flex-direction:row!important;align-items:center!important;\n  justify-content:space-between!important;gap:12px!important;min-width:0!important;\n  border-bottom:5px solid #8299a2!important;padding:10px 0 14px!important;\n  margin:12px 0 18px!important;box-sizing:border-box!important;\n }\n #root .mt-meal-total-divider>div{\n  display:flex!important;flex:1 1 auto!important;align-items:center!important;\n  min-width:0!important;gap:8px!important;margin:0!important;\n }\n #root .mt-meal-total-divider>strong{\n  display:block!important;flex:0 0 auto!important;max-width:none!important;\n  margin:0!important;text-align:right!important;white-space:nowrap!important;\n  font-variant-numeric:tabular-nums!important;\n }\n @media(max-width:600px){\n  #root .mt-payroll-period-heading,#root .mt-meal-period-heading{gap:7px!important}\n  #root .mt-payroll-period-heading [class*=\"period\"],\n  #root .mt-meal-period-heading [class*=\"period\"]{gap:5px!important}\n  #root .mt-payroll-period-heading [class*=\"period\"] input,\n  #root .mt-meal-period-heading [class*=\"period\"] input{font-size:12px!important;padding:8px 5px!important}\n  #root .mt-meal-total-divider{gap:8px!important;padding:9px 0 12px!important}\n  #root .mt-meal-total-divider>div{font-size:13px!important}\n  #root .mt-meal-total-divider>strong{font-size:clamp(15px,4vw,19px)!important}\n }\n @media(max-width:380px){\n  #root .mt-payroll-period-heading [class*=\"period\"] input,\n  #root .mt-meal-period-heading [class*=\"period\"] input{font-size:11px!important;padding:7px 3px!important}\n  #root .mt-meal-total-divider>div{font-size:12px!important;gap:5px!important}\n  #root .mt-meal-total-divider>strong{font-size:14px!important}\n }\n ";
+ const mark=()=>{
+  document.querySelectorAll('#root [class*="sectionHeading"]').forEach(el=>{
+   const label=el.querySelector('[class*="eyebrow"]');
+   if(!label)return;
+   const value=(label.textContent||"").trim();
+   if(value==="MAAŞ DÖNEMİ")el.classList.add("mt-payroll-period-heading");
+   if(value==="YEMEK PARASI TARİH ARALIĞI"){
+    el.classList.add("mt-meal-period-heading");
+    const next=el.nextElementSibling;
+    if(next&&(next.tagName==="HR"||next.getAttribute("role")==="separator"||/divider|separator/i.test(next.className||"")))next.classList.add("mt-meal-period-separator");
+   }
+  });
+  document.querySelectorAll('#root [class*="_total_"]').forEach(el=>{
+   if((el.textContent||"").includes("Toplam yemek hakedişi"))el.classList.add("mt-meal-total-divider");
+  });
+ };
+ mark();
+ let queued=false;
+ const observer=new MutationObserver(()=>{
+  if(queued)return;queued=true;
+  requestAnimationFrame(()=>{queued=false;mark()});
+ });
+ if(document.body)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ document.head.appendChild(style);
+})();
