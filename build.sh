@@ -18,7 +18,7 @@ manifest = {
   "description": "Vardiya, mesai, izin ve yemek takibi",
   "start_url": "/", "scope": "/", "display": "standalone",
   "orientation": "portrait", "background_color": "#ffffff",
-  "theme_color": "#183b5b",
+  "theme_color": "#174ea6",
   "icons": [
     {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
     {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
