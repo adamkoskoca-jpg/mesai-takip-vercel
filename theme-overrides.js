@@ -15,7 +15,7 @@
 #root main[class*="_page_"] [class*="_sectionHeading_"]{padding-bottom:13px!important;margin-bottom:14px!important}
 #root main[class*="_page_"] [class*="_statsGrid_"]{row-gap:10px!important;column-gap:8px!important}
 #root main[class*="_page_"] [class*="_total_"]{margin-top:15px!important;padding-top:14px!important}
-}`;
+}
 /* Giriş ekranı da aynı mavi-beyaz kart dilinde */
 #root main[class*="_authPage_"]{min-height:100vh!important;background:#f3f7fd!important;padding:22px 14px!important}
 #root main[class*="_authPage_"] [class*="_authCard_"]{background:#fff!important;border:1px solid #d5e4f6!important;border-radius:18px!important;box-shadow:0 8px 28px rgba(31,83,145,.09)!important;color:#172b45!important;padding:26px 22px!important}
@@ -25,6 +25,7 @@
 #root main[class*="_authPage_"] input{border:1px solid #cbdcf0!important;border-radius:10px!important}
 #root main[class*="_authPage_"] button{border-radius:10px!important}
 @media(max-width:600px){#root main[class*="_authPage_"] [class*="_authCard_"]{padding:22px 16px!important;border-radius:15px!important}}
+`;
 document.head.appendChild(s)})();
 ;(()=>{"use strict";if(document.getElementById("mt-meal-total-layout-v3"))return;const s=document.createElement("style");s.id="mt-meal-total-layout-v3";s.textContent=`
 #root .mt-meal-total-divider{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;box-sizing:border-box!important;border-top:0!important;border-bottom:3px solid #9aaeb3!important;margin:14px 0 20px!important;padding:0 0 16px!important;text-align:left!important}
