@@ -415,6 +415,6 @@ export function buildDeterministicReply(question:string,context:any,history:any[
     const income=entries.filter((e:any)=>e.entry_type==="income").reduce((s:number,e:any)=>s+Number(e.amount||0),0),expense=entries.filter((e:any)=>e.entry_type==="expense").reduce((s:number,e:any)=>s+Number(e.amount||0),0);
     return {answer:range.start+" – "+range.end+" döneminde gelir "+trMoney(income)+" TL, gider "+trMoney(expense)+" TL; fark "+trMoney(income-expense)+" TL. Yalnızca kayıtlı kalemler dahildir.",action:null};
   }
-  if(/merhaba|selam|iyi gunler|iyi aksamlar/.test(q))return {answer:"Merhaba! Vardiya, mesai, yıllık 270 saat denetimi, brüt ücret ve yemek hakedişini inceleyebilirim. Kayıtları değiştirmem veya silmem; yalnızca hesaplama ve denetim sunarım.",action:null};
-  return {answer:"Bu soruyu mevcut kurallarla eşleyemedim. Vardiya, mesai, yıllık 270 saat sınırı, brüt fazla mesai, yemek hakedişi ve mevzuat başlıklarında yardımcı olabilirim. Kayıtlar salt-okunur incelenir; hiçbir kayıt eklenmez, değiştirilmez veya silinmez.",action:null};
+  if(/merhaba|selam|iyi gunler|iyi aksamlar/.test(q))return {answer:"Merhaba! Vardiya, mesai, yıllık 270 saat denetimi, brüt ücret ve yemek hakedişini inceleyebilirim. Kayıt ekleme, değiştirme ve silme taslaklarını önce onayınıza sunarım; siz onaylamadan hiçbir işlem yapmam.",action:null};
+  return {answer:"Bu soruyu mevcut kurallarla eşleyemedim. Vardiya, mesai, yıllık 270 saat sınırı, brüt fazla mesai, yemek hakedişi ve mevzuat başlıklarında yardımcı olabilirim. Kayıt işlemlerini yalnızca açık onayınızdan sonra uygularım.",action:null};
 }
