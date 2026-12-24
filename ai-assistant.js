@@ -127,4 +127,5 @@
     document.body.append(launcher,panel);
   }
   function start(){if(!document.body){document.addEventListener("DOMContentLoaded",start,{once:true});return;}const sync=()=>{if(isLoginScreen()||!accessToken())removeAssistant();else mount();};sync();const observer=new MutationObserver(sync);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","type"]});window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("focus",sync);}
+  start();
 })();
