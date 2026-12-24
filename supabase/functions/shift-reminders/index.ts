@@ -128,14 +128,18 @@ Deno.serve(async (req: Request) => {
 
       let sent = 0;
       async function sendReminder(userId: string, kind: string, title: string, message: string) {
-        const { data: claim, error: claimError } = await admin.from("notification_log")
-          .insert({ user_id: userId, kind, work_date: tomorrow })
-          .select("user_id").maybeSingle();
-        if (claimError) {
-          if ((claimError as any).code === "23505") return false;
-          throw claimError;
-        }
-        if (!claim) return false;
+        // notification_log currently permits only legacy kinds (pre_shift,
+        // missed_mark, overtime_threshold). Use the existing in-app notification
+        // record for a date-scoped duplicate check without changing the live schema.
+        const { data: previous, error: previousError } = await admin.from("system_notifications")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("notification_type", kind)
+          .contains("metadata", { work_date: tomorrow })
+          .limit(1)
+          .maybeSingle();
+        if (previousError) throw previousError;
+        if (previous) return false;
 
         const targets = subscriptions.filter((item: any) => item.user_id === userId);
         let delivered = false;
@@ -167,9 +171,7 @@ Deno.serve(async (req: Request) => {
             body: message,
             metadata: { work_date: tomorrow },
           });
-          if (notificationError) console.error("In-app notification insert failed", notificationError.message);
-        } else {
-          await admin.from("notification_log").delete().eq("user_id", userId).eq("kind", kind).eq("work_date", tomorrow);
+          if (notificationError) throw notificationError;
         }
         return delivered;
       }
