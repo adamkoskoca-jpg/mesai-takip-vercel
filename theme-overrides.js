@@ -239,6 +239,85 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 }
 `;
 
+
+/* MOBİL DÜZEN — dar ekranlarda yatay taşmayı ve sıkışmayı önle. */
+s.textContent += `
+html,body,#root{max-width:100%;overflow-x:clip!important}
+#root [class*="_page_"]{
+ width:100%!important;max-width:1000px!important;min-width:0!important;
+ box-sizing:border-box!important;margin-left:auto!important;margin-right:auto!important;
+}
+#root [class*="_page_"]>*{min-width:0;max-width:100%}
+#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{
+ min-width:0!important;box-sizing:border-box!important;
+}
+#root [class*="_sectionHeading_"]{min-width:0!important;flex-wrap:wrap!important}
+#root .mt-payroll-period-heading,#root .mt-meal-period-heading{
+ min-width:0!important;box-sizing:border-box!important;
+}
+#root .mt-payroll-period-heading [class*="period"],
+#root .mt-meal-period-heading [class*="period"]{max-width:100%!important}
+#root .mt-payroll-period-heading [class*="period"] input,
+#root .mt-meal-period-heading [class*="period"] input{
+ min-width:0!important;max-width:100%!important;flex:1 1 0!important;
+}
+#root [class*="_statsGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#root [class*="_stat_"]{min-width:0!important;overflow:hidden!important}
+#root [class*="_stat_"]>span,#root [class*="_stat_"]>strong{
+ max-width:100%!important;overflow-wrap:anywhere!important;
+}
+#root [class*="_total_"]{min-width:0!important}
+#root [class*="_total_"]>div{min-width:0!important;overflow-wrap:anywhere!important}
+#root [class*="_total_"]>strong{max-width:58%!important;overflow-wrap:anywhere!important}
+@media(max-width:600px){
+ #root [class*="_page_"]{padding:18px 13px 38px!important;gap:14px!important}
+ #root [class*="_header_"]{gap:8px!important;align-items:center!important}
+ #root [class*="_header_"] h1{font-size:25px!important;letter-spacing:-.55px!important}
+ #root [class*="_avatar_"]{width:36px!important;height:36px!important;flex:0 0 36px!important}
+ #root [class*="_todayCard_"]{padding:16px!important;border-radius:16px!important}
+ #root [class*="_todayShift_"]{font-size:30px!important}
+ #root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{
+  padding:14px!important;border-radius:15px!important;
+ }
+ #root [class*="_sectionHeading_"]{align-items:flex-start!important;gap:8px!important}
+ #root [class*="_sectionHeading_"] h2{font-size:19px!important}
+ #root .mt-payroll-period-heading,#root .mt-meal-period-heading{
+  padding-bottom:12px!important;gap:7px!important;
+ }
+ #root .mt-payroll-period-heading [class*="period"],
+ #root .mt-meal-period-heading [class*="period"]{gap:6px!important}
+ #root .mt-payroll-period-heading [class*="period"] input,
+ #root .mt-meal-period-heading [class*="period"] input{
+  font-size:12px!important;padding:9px 6px!important;
+ }
+ #root [class*="_stat_"]{padding:11px!important;min-height:72px!important}
+ #root [class*="_stat_"]>span{font-size:11px!important;line-height:1.25!important}
+ #root [class*="_stat_"]>strong{font-size:18px!important;letter-spacing:-.35px!important}
+ #root [class*="_total_"]{gap:8px!important;padding-top:10px!important}
+ #root [class*="_total_"]>div{font-size:10px!important;gap:5px!important}
+ #root [class*="_total_"]>strong{font-size:clamp(14px,4vw,18px)!important}
+ #root [class*="_calendarGrid_"],#root [class*="_weekdays_"]{gap:3px!important}
+ #root [class*="_dayCell_"]{border-radius:7px!important;font-size:11px!important}
+ #root [class*="_dayCell_"] i{font-size:8px!important}
+ #root [class*="_fields_"]{min-width:0!important}
+ #root [class*="_fields_"] input,#root [class*="_fields_"] select,#root [class*="_fields_"] textarea{
+  width:100%;min-width:0;box-sizing:border-box!important;
+ }
+}
+@media(max-width:380px){
+ #root [class*="_page_"]{padding-left:10px!important;padding-right:10px!important}
+ #root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:11px!important}
+ #root [class*="_stat_"]{padding:9px!important;min-height:68px!important}
+ #root [class*="_stat_"]>span{font-size:10px!important}
+ #root [class*="_stat_"]>strong{font-size:16px!important}
+ #root .mt-payroll-period-heading [class*="period"],
+ #root .mt-meal-period-heading [class*="period"]{gap:4px!important}
+ #root .mt-payroll-period-heading [class*="period"] input,
+ #root .mt-meal-period-heading [class*="period"] input{font-size:11px!important;padding:8px 4px!important}
+ #root [class*="_total_"]>strong{font-size:14px!important}
+}
+`;
+
 const markMealPeriodHeading=()=>{
  document.querySelectorAll('#root [class*="sectionHeading"]').forEach(el=>{
   const label=el.querySelector('[class*="eyebrow"]');
