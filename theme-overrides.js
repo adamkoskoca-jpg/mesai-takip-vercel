@@ -355,4 +355,47 @@ document.head.appendChild(style);
   }
 }
 
+
+/* Salary period and meal-earned separators */
+(function(){
+  const css=document.createElement("style");
+  css.id="mesai-period-meal-separators";
+  css.textContent=`
+    #root .mt-salary-period-divider{
+      border-top:1px solid #dfe6e9!important;
+      margin-top:18px!important;padding-top:17px!important;
+    }
+    #root .mt-meal-total-divider{
+      border-bottom:1px solid #dfe6e9!important;
+      margin-bottom:15px!important;padding-bottom:14px!important;
+    }
+    #root .mt-salary-period-divider,
+    #root .mt-meal-total-divider{min-width:0}
+    @media(max-width:560px){
+      #root .mt-salary-period-divider{margin-top:15px!important;padding-top:14px!important}
+      #root .mt-meal-total-divider{margin-bottom:12px!important;padding-bottom:12px!important}
+    }`;
+  document.head.appendChild(css);
+  const norm=s=>(s||"").replace(/\\s+/g," ").trim().toLocaleLowerCase("tr");
+  function mark(){
+    const nodes=document.querySelectorAll("#root h1,#root h2,#root h3,#root h4,[role='heading'],label,strong,span,div");
+    for(const el of nodes){
+      if(el.children.length>3) continue;
+      const t=norm(el.textContent);
+      if(t==="maaş dönemi" || t==="maaş dönemi:"){
+        const target=el.closest("section,article")||el.parentElement?.parentElement||el.parentElement;
+        if(target && !target.classList.contains("mt-salary-period-divider")) target.classList.add("mt-salary-period-divider");
+      }
+      if(t==="toplam yemek hakedişi" || t.startsWith("toplam yemek hakedişi ")){
+        const target=el.closest("section,article")||el.parentElement;
+        if(target && !target.classList.contains("mt-meal-total-divider")) target.classList.add("mt-meal-total-divider");
+      }
+    }
+  }
+  mark();
+  const observer=new MutationObserver(()=>mark());
+  observer.observe(document.getElementById("root")||document.body,{childList:true,subtree:true,characterData:true});
+  setTimeout(()=>observer.disconnect(),15000);
+})();
+
 })();
