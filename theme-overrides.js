@@ -175,3 +175,21 @@ document.head.append(s);
  `;
  document.head.append(s);
 })();
+
+
+/* Keep the existing AI assistant in the same blue-white design system. */
+(()=>{
+ const s=document.createElement("style");
+ s.id="mesai-ai-blue-white-v1";
+ s.textContent=`
+ #mesai-ai-panel{background:#fff!important;color:#172b4d!important;border:1px solid #d8e4f3!important;box-shadow:0 12px 34px rgba(23,43,77,.16)!important}
+ #mesai-ai-head{background:#174ea6!important;color:#fff!important}
+ #mesai-ai-launcher,#mesai-ai-send{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+ #mesai-ai-shortcuts button{background:#eff6ff!important;color:#1e40af!important;border:1px solid #d8e4f3!important}
+ #mesai-ai-messages{background:#f5f9ff!important}
+ #mesai-ai-input{background:#fff!important;color:#172b4d!important;border:1px solid #cbdaf0!important}
+ #mesai-ai-note{color:#64748b!important}
+ @media(max-width:430px){#mesai-ai-panel{max-width:calc(100vw - 20px)!important;right:10px!important;left:10px!important}}
+ `;
+ document.head.append(s);
+})();
