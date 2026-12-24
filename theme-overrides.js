@@ -128,52 +128,51 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 #mesai-ai-input:focus{border-color:#1769c2!important;box-shadow:0 0 0 2px rgba(23,105,194,.14)!important}
 
 /* Maaş ve yemek dönemi başlıkları ile tarih aralıklarını aynı hizada, alt alta göster. */
-#root .summary>.mt-payroll-period-heading,
-#root .summary>.mt-meal-period-heading{
+#root .mt-payroll-period-heading,
+#root .mt-meal-period-heading{
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
  justify-content:flex-start!important;gap:9px!important;width:100%!important;
  box-sizing:border-box!important;margin:0!important;padding:0 0 14px!important;
  text-align:left!important;
 }
-#root .summary>.mt-meal-period-heading{
+#root .mt-meal-period-heading{
  margin-top:15px!important;padding-top:15px!important;
  border-top:1px solid #e2ebf5!important;
 }
-#root .summary>.mt-payroll-period-heading>div,
-#root .summary>.mt-meal-period-heading>div{
+#root .mt-payroll-period-heading>div,
+#root .mt-meal-period-heading>div{
  display:block!important;width:100%!important;min-width:0!important;
  text-align:left!important;
 }
-#root .summary>.mt-payroll-period-heading .period,
-#root .summary>.mt-meal-period-heading .period{
+#root .mt-payroll-period-heading [class*="period"],
+#root .mt-meal-period-heading [class*="period"]{
  display:flex!important;align-items:center!important;justify-content:flex-start!important;
  flex-wrap:nowrap!important;gap:10px!important;width:100%!important;min-width:0!important;
  margin:7px 0 0!important;box-sizing:border-box!important;
 }
-#root .summary>.mt-payroll-period-heading .period input,
-#root .summary>.mt-meal-period-heading .period input{
+#root .mt-payroll-period-heading [class*="period"] input,
+#root .mt-meal-period-heading [class*="period"] input{
  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
  box-sizing:border-box!important;padding:10px 9px!important;
  border:1px solid #cbdced!important;border-radius:9px!important;
  background:#f8fbff!important;color:#183b5b!important;font-size:14px!important;
 }
-#root .summary>.mt-payroll-period-heading .period span,
-#root .summary>.mt-meal-period-heading .period span{
+#root .mt-payroll-period-heading [class*="period"] span,
+#root .mt-meal-period-heading [class*="period"] span{
  flex:0 0 auto!important;color:#66809b!important;font-weight:700!important;
 }
-#root .summary>.mt-payroll-period-heading .eyebrow,
-#root .summary>.mt-meal-period-heading .eyebrow{
+#root .mt-payroll-period-heading [class*="eyebrow"],
+#root .mt-meal-period-heading [class*="eyebrow"]{
  display:block!important;margin:0 0 3px!important;text-align:left!important;
 }
-#root .summary>.mt-payroll-period-heading h2{margin:2px 0 0!important;text-align:left!important}
-#root .summary>.statsGrid{margin-top:5px!important}
+#root .mt-payroll-period-heading h2{margin:2px 0 0!important;text-align:left!important}
 @media(max-width:560px){
- #root .summary>.mt-payroll-period-heading,
- #root .summary>.mt-meal-period-heading{gap:7px!important}
- #root .summary>.mt-payroll-period-heading .period,
- #root .summary>.mt-meal-period-heading .period{gap:7px!important}
- #root .summary>.mt-payroll-period-heading .period input,
- #root .summary>.mt-meal-period-heading .period input{font-size:12px!important;padding:9px 5px!important}
+ #root .mt-payroll-period-heading,
+ #root .mt-meal-period-heading{gap:7px!important}
+ #root .mt-payroll-period-heading [class*="period"],
+ #root .mt-meal-period-heading [class*="period"]{gap:7px!important}
+ #root .mt-payroll-period-heading [class*="period"] input,
+ #root .mt-meal-period-heading [class*="period"] input{font-size:12px!important;padding:9px 5px!important}
 }
 /* Yalnızca yemek parası tarih aralığının altındaki ayraç kaldırılır. */
 #root .mt-meal-period-heading{border-bottom:0!important;box-shadow:none!important}
