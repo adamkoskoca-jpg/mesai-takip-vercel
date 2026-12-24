@@ -223,3 +223,68 @@ ${P} [class*="_sectionHeading_"]{text-align:left!important;justify-content:flex-
 `;
 document.head.appendChild(s);
 })();
+
+
+/* Final visual rhythm pass: typography, spacing and alignment only. */
+(()=>{"use strict";
+if(document.getElementById("mesai-final-rhythm"))return;
+const s=document.createElement("style");s.id="mesai-final-rhythm";
+const P='#root main[class*="_page_"]';
+s.textContent=`
+:root{
+ --mt-font:system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mt-text:#17212b;--mt-muted:#66727f;--mt-line:#e4e8ec;
+ --mt-accent:#0f766e;--mt-soft:#eef6f5;
+}
+html,body,#root{font-family:var(--mt-font)!important}
+${P}{
+ width:min(100%,760px)!important;margin-inline:auto!important;
+ padding:18px 16px 48px!important;gap:18px!important;
+ color:var(--mt-text)!important;font-size:14px!important;line-height:1.45!important;
+}
+${P} h1{font-size:22px!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.45px!important;margin:0!important}
+${P} h2{font-size:18px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:-.2px!important;margin:0!important}
+${P} h3{font-size:15px!important;line-height:1.35!important;font-weight:650!important;margin:0!important}
+${P} p{font-size:13px;line-height:1.5}
+${P} [class*="_sectionHeading_"]{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 12px!important;padding:0 0 10px!important;border-bottom:1px solid var(--mt-line)!important}
+${P} [class*="_sectionHeading_"] h2{min-width:0}
+${P} [class*="_summary_"],${P} [class*="_calendarSection_"],${P} [class*="_editCard_"]{min-width:0!important}
+${P} [class*="_summary_"]{padding:16px!important}
+${P} [class*="_statsGrid_"]{width:100%!important;min-width:0!important}
+${P} [class*="_stat_"]{min-width:0!important;padding:12px 10px!important;gap:5px!important}
+${P} [class*="_stat_"] strong{font-size:clamp(15px,4vw,19px)!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.25px!important;white-space:normal!important}
+${P} [class*="_stat_"] span,${P} [class*="_stat_"] small,${P} [class*="_statLabel_"]{font-size:12px!important;line-height:1.35!important;color:var(--mt-muted)!important}
+${P} [class*="_todayCard_"]{padding:14px 0 16px!important}
+${P} [class*="_todayShift_"]{font-size:19px!important;line-height:1.25!important;font-weight:700!important}
+${P} [class*="_tabs_"]{display:flex!important;align-items:stretch!important;gap:8px!important;margin:0!important}
+${P} [class*="_tabs_"] button{min-height:40px!important;padding:8px 12px!important;font-size:13px!important;font-weight:600!important;line-height:1.2!important}
+${P} button{font-family:inherit!important;font-size:13px!important;line-height:1.25!important;font-weight:600!important}
+${P} input,${P} select,${P} textarea{font:inherit!important;font-size:14px!important;line-height:1.3!important;min-width:0!important;min-height:42px!important;padding:9px 11px!important;border-radius:9px!important}
+${P} label{font-size:12px!important;line-height:1.35!important;font-weight:600!important;color:#475569!important}
+${P} [class*="_fields_"]{gap:10px!important}
+${P} [class*="_editRow_"],${P} [class*="_attendance_"]{gap:10px!important;padding-block:10px!important}
+${P} [class*="_calendarSection_"]{padding:14px 0!important}
+${P} [class*="_dayCell_"]{min-height:38px!important;font-size:12px!important;line-height:1.2!important}
+#income-expense-overlay,#overtime-page-overlay,#leave-page-overlay,#inline-leave-manager,#mesai-center,#mt-shift-panel{font-family:var(--mt-font)!important;font-size:14px!important;line-height:1.45!important}
+#income-expense-overlay h1,#overtime-page-overlay h1,#leave-page-overlay h1{font-size:21px!important;line-height:1.2!important}
+#income-expense-overlay h2,#overtime-page-overlay h2,#leave-page-overlay h2{font-size:18px!important;line-height:1.3!important}
+#income-expense-overlay h3,#overtime-page-overlay h3,#leave-page-overlay h3{font-size:15px!important;line-height:1.35!important}
+#income-expense-overlay label,#overtime-page-overlay label,#leave-page-overlay label{font-size:12px!important;line-height:1.35!important;font-weight:600!important}
+#income-expense-overlay input,#income-expense-overlay select,#overtime-page-overlay input,#overtime-page-overlay select,#leave-page-overlay input,#leave-page-overlay select{font:inherit!important;min-height:42px!important;padding:9px 11px!important}
+#income-expense-overlay button,#overtime-page-overlay button,#leave-page-overlay button{font-size:13px!important;line-height:1.25!important}
+#income-expense-overlay .ie-card,#leave-page-overlay .lp-card,#overtime-page-overlay #gross-overtime{padding:15px!important}
+#income-expense-overlay .ie-grid{gap:10px!important}
+#income-expense-overlay .ie-row{gap:10px!important;padding:11px 0!important}
+@media(max-width:560px){
+ ${P}{padding:14px 12px 88px!important;gap:15px!important}
+ ${P} [class*="_summary_"]{padding:13px!important}
+ ${P} [class*="_sectionHeading_"]{margin-bottom:10px!important;padding-bottom:9px!important}
+ ${P} [class*="_stat_"]{padding:10px 8px!important}
+ ${P} [class*="_stat_"] strong{font-size:clamp(14px,4vw,17px)!important}
+ ${P} [class*="_tabs_"]{flex-wrap:wrap!important}
+ ${P} [class*="_tabs_"] button{flex:1 1 auto!important}
+ #income-expense-overlay .ie-card,#leave-page-overlay .lp-card,#overtime-page-overlay #gross-overtime{padding:13px!important}
+}
+`;
+document.head.appendChild(s);
+})();
