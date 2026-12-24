@@ -206,7 +206,7 @@ ${P} [class*="_period_"] input{min-width:0;background:#fff!important;border:1px 
 ${P} [class*="_statsGrid_"]{gap:0!important;border-top:1px solid #e4e8ec;border-bottom:1px solid #e4e8ec}
 ${P} [class*="_stat_"]{border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;text-align:left!important;align-items:flex-start!important;padding:12px 4px!important;min-height:80px}
 ${P} [class*="_stat_"]+[class*="_stat_"]{border-left:1px solid #e4e8ec!important;padding-left:16px!important}
-${P} [class*="_stat_"] strong{font-size:26px!important;color:#17212b!important}
+${P} [class*="_stat_"] strong{font-size:clamp(14px,4.2vw,19px)!important;line-height:1.2!important;color:#17212b!important}
 ${P} [class*="_total_"] strong{color:#0f766e!important}
 ${P} [class*="_calendarSection_"]{border:0!important;box-shadow:none!important;padding:8px 0!important;background:#fff!important}
 ${P} [class*="_dayCell_"]{border:1px solid transparent!important;border-radius:6px!important;box-shadow:none!important;min-width:0}
