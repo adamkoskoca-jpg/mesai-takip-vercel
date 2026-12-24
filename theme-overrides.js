@@ -3,9 +3,9 @@ if(document.getElementById("mesai-unified-theme"))return;
 const s=document.createElement("style");s.id="mesai-unified-theme";
 s.textContent=`
 :root{
- --mt-brand:#183b5b;--mt-brand-strong:#12314e;--mt-brand-soft:#e8eff6;
+ --mt-brand:#2f5f8f;--mt-brand-strong:#12314e;--mt-brand-soft:#e8eff6;
  --mt-bg:#f6f9fd;--mt-card:#fff;--mt-border:#d8e0e8;--mt-text:#1d2937;--mt-muted:#667587;
- --mt-primary:#245783;--mt-primary-hover:#19466e;--mt-radius:14px;
+ --mt-primary:#3f73a8;--mt-primary-hover:#356596;--mt-radius:14px;
 }
 body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-text))}
 #root button:not([class*="dayCell"]):not([class*="choice"]):not([role="switch"]),
