@@ -612,72 +612,106 @@ if(root){
 
 
 
-/* Unified calm blue / white theme. Keep this as the final visual override. */
+/* Dropbox Tema düzeni + tutarlı mavi-beyaz renk paleti. Görünüm dışında davranış değiştirmez. */
 (()=> {
  if(document.getElementById("mesai-unified-calm-theme"))return;
  const s=document.createElement("style");
  s.id="mesai-unified-calm-theme";
  s.textContent=`
-  :root{color-scheme:light!important;--mt-ink:#263548;--mt-muted:#687789;--mt-line:#dce3ea;--mt-soft:#f1f4f7;--mt-blue:#456b91}
-  html,body,#root{background:#f4f6f9!important;color:#263548!important;overflow-x:hidden}
-  #root main[class*="_page_"]{background:#f4f6f9!important;color:#263548!important}
-  #root main[class*="_page_"] [class*="_todayCard_"]{background:#456b91!important;color:#fff!important;border:1px solid #456b91!important;box-shadow:none!important}
+  :root{
+   color-scheme:light!important;
+   --mt-ink:#172b45;--mt-muted:#64748b;--mt-line:#d8e4f3;
+   --mt-soft:#edf4ff;--mt-blue:#174b80;--mt-primary:#2563eb;
+  }
+  html,body,#root{background:#f5f9ff!important;color:#172b45!important;overflow-x:hidden}
+  #root main[class*="_page_"]{background:#f5f9ff!important;color:#172b45!important}
+  #root main[class*="_page_"] [class*="_todayCard_"]{
+   background:#174b80!important;color:#fff!important;border:1px solid #174b80!important;
+   border-radius:14px!important;box-shadow:none!important
+  }
   #root main[class*="_page_"] [class*="_todayCard_"] *{color:inherit}
   #root main[class*="_page_"] [class*="_summary_"],
   #root main[class*="_page_"] [class*="_calendarSection_"],
   #root main[class*="_page_"] [class*="_editCard_"],
   #root .mt-payroll-card-heading,#root .mt-payroll-card-grid,
-  #root .mt-meal-card-heading,#root .mt-meal-card-grid,
-  #root .mt-meal-card-total{
-   background:#fff!important;color:#263548!important;border:1px solid #dce3ea!important;
-   box-shadow:0 1px 4px rgba(38,53,72,.045)!important;border-radius:13px!important
+  #root .mt-meal-card-heading,#root .mt-meal-card-grid,#root .mt-meal-card-total{
+   background:#fff!important;color:#172b45!important;border:1px solid #d8e4f3!important;
+   box-shadow:0 2px 8px rgba(23,43,77,.045)!important;border-radius:14px!important
   }
-  #root main[class*="_page_"] [class*="_stat_"],
-  #income-expense-overlay .ie-stat{
-   background:#f1f4f7!important;color:#34465a!important;border:1px solid #e1e7ed!important;box-shadow:none!important
+  #root main[class*="_page_"] [class*="_stat_"],#income-expense-overlay .ie-stat{
+   background:#edf4ff!important;color:#24456f!important;border:1px solid #dce8f6!important;box-shadow:none!important
   }
   #root main[class*="_page_"] [class*="_stat_"] strong,
   #root ._total_14irx_1 strong,#root .mt-meal-card-total strong,
-  #root .mt-meal-total-divider strong{color:#385b7e!important}
-  #root main[class*="_page_"] [class*="_tabs_"]{background:#edf1f5!important;border-color:#dce3ea!important;box-shadow:none!important}
-  #root main[class*="_page_"] [class*="_tabs_"] button{color:#687789!important}
-  #root main[class*="_page_"] [class*="_tabs_"] [class*="_activeTab_"]{background:#fff!important;color:#385b7e!important;border-color:#dce3ea!important;box-shadow:none!important}
+  #root .mt-meal-total-divider strong{color:#174b80!important}
+  #root main[class*="_page_"] [class*="_tabs_"]{
+   background:#eaf2ff!important;border:1px solid #d8e4f3!important;box-shadow:none!important
+  }
+  #root main[class*="_page_"] [class*="_tabs_"] button{color:#526783!important}
+  #root main[class*="_page_"] [class*="_tabs_"] [class*="_activeTab_"]{
+   background:#fff!important;color:#1d4ed8!important;border-color:#cbdcf0!important;
+   box-shadow:0 1px 4px rgba(23,43,77,.08)!important
+  }
   #root main[class*="_page_"] [class*="_dayCell_"]{box-shadow:none!important}
-  #root main[class*="_page_"] [class*="_dayCell_"][class*="_day_"]{background:#e8eff5!important;color:#385b7e!important}
-  #root main[class*="_page_"] [class*="_dayCell_"][class*="_night_"]{background:#eceef2!important;color:#566477!important}
+  #root main[class*="_page_"] [class*="_dayCell_"][class*="_day_"]{
+   background:#dbeafe!important;color:#1e40af!important
+  }
+  #root main[class*="_page_"] [class*="_dayCell_"][class*="_night_"]{
+   background:#e0e7ff!important;color:#3730a3!important
+  }
+  #root main[class*="_page_"] [class*="_dayCell_"][class*="_selected_"]{
+   outline:2px solid #2563eb!important
+  }
   #root button[class*="_primaryButton_"],#root button[class*="_attendButton_"],
   #root #income-expense-open,#root #overtime-page-open,#root #leave-page-open,
   #root #mesai-center-launcher,#root #mt-shift-save,
-  #income-expense-overlay .ie-primary,#mesai-ai-launcher,#mesai-ai-send{
-   background:#456b91!important;color:#fff!important;border-color:#456b91!important;
-   box-shadow:none!important
+  #income-expense-overlay .ie-primary,#inline-leave-manager .ilm-primary,
+  #mesai-center .primary,#mesai-ai-launcher,#mesai-ai-send{
+   background:#2563eb!important;color:#fff!important;border-color:#2563eb!important;
+   border-radius:9px!important;box-shadow:none!important
   }
-  #root input,#root select,#root textarea,
-  #income-expense-overlay input,#income-expense-overlay select,
-  #mesai-ai-input{background:#fff!important;color:#263548!important;border-color:#cfd8e1!important}
+  #root input,#root select,#root textarea,#income-expense-overlay input,
+  #income-expense-overlay select,#mesai-ai-input{
+   background:#fff!important;color:#172b45!important;border-color:#cbdaf0!important
+  }
   #income-expense-overlay,#overtime-page-overlay,#leave-page-overlay,#mesai-ai-panel{
-   background:#f4f6f9!important;color:#263548!important
+   background:#f5f9ff!important;color:#172b45!important
   }
   #income-expense-overlay .ie-head,#overtime-page-overlay .op-head,
-  #leave-page-overlay .lp-head,#mesai-ai-head{background:#456b91!important;color:#fff!important;box-shadow:none!important}
+  #leave-page-overlay .lp-head,#mesai-ai-head{
+   background:#174b80!important;color:#fff!important;box-shadow:none!important
+  }
   #income-expense-overlay .ie-card,#overtime-page-overlay .op-card,
-  #leave-page-overlay .lp-card{background:#fff!important;border:1px solid #dce3ea!important;box-shadow:none!important}
-  #income-expense-overlay .ie-table th{background:#edf1f5!important;color:#53677d!important;border-color:#dce3ea!important}
-  #income-expense-overlay .ie-table td{background:#fff!important;color:#34465a!important;border-color:#e6ebf0!important}
-  #mesai-ai-shortcuts button{background:#edf1f5!important;color:#38536f!important;border-color:#dce3ea!important}
-  #mesai-ai-messages{background:#f4f6f9!important}
-  /* Keep meal entitlement total aligned as one compact row with a clear divider. */
+  #leave-page-overlay .lp-card,#inline-leave-manager,#gross-overtime,
+  #mesai-center .card,#mt-shift-panel{
+   background:#fff!important;border:1px solid #d8e4f3!important;
+   border-radius:14px!important;box-shadow:0 2px 8px rgba(23,43,77,.045)!important;color:#172b45!important
+  }
+  #income-expense-overlay .ie-table th{
+   background:#eaf2ff!important;color:#24456f!important;border-color:#cbdcf0!important
+  }
+  #income-expense-overlay .ie-table td{
+   background:#fff!important;color:#243b5b!important;border-color:#e2ebf7!important
+  }
+  #income-expense-overlay .ie-row{border-color:#e2ebf7!important}
+  #mesai-ai-panel{border:1px solid #d8e4f3!important}
+  #mesai-ai-shortcuts button{background:#edf4ff!important;color:#1e40af!important;border-color:#d8e4f3!important}
+  #mesai-ai-messages{background:#f5f9ff!important}
+  #root .mt-salary-period-divider{border-top:2px solid #b9d1ed!important}
+  /* Yemek toplamı tek satırda hizalı ve belirgin ayraçlı kalır. */
   #root .mt-meal-card-total,#root .mt-meal-total-divider{
    display:flex!important;flex-direction:row!important;align-items:center!important;
    justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;
    width:100%!important;box-sizing:border-box!important;background:#fff!important;
-   border:1px solid #dce3ea!important;border-bottom:2px solid #7892ad!important;
-   border-radius:0 0 13px 13px!important;margin:0 0 14px!important;
+   border:1px solid #cbdcf0!important;border-bottom:3px solid #2563eb!important;
+   border-radius:0 0 14px 14px!important;margin:0 0 14px!important;
    padding:13px 16px!important;text-align:left!important
   }
-  #root .mt-meal-card-total>* ,#root .mt-meal-total-divider>*{width:auto!important;max-width:100%!important;text-align:left!important}
+  #root .mt-meal-card-total>* ,#root .mt-meal-total-divider>*{
+   width:auto!important;max-width:100%!important;text-align:left!important
+  }
   #root .mt-meal-card-total strong,#root .mt-meal-total-divider strong{
-   color:#385b7e!important;font-size:clamp(19px,4.8vw,24px)!important;
+   color:#174b80!important;font-size:clamp(19px,4.8vw,24px)!important;
    font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;
    font-variant-numeric:tabular-nums!important
   }
