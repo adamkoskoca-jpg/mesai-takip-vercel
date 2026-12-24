@@ -101,8 +101,6 @@ html,body{width:100%;max-width:100%;margin:0;overflow-x:hidden}
  #root main[class*="_page_"]{padding:16px 12px 88px;gap:14px}
  #root main[class*="_page_"] [class*="_header_"]{gap:8px;flex-wrap:wrap}
  #root main[class*="_page_"] [class*="_sectionHeading_"]{width:100%;min-width:0}
- #root main[class*="_page_"] [class*="_period_"]{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:100%;white-space:normal}
- #root main[class*="_page_"] [class*="_period_"] input{flex:1 1 120px;min-width:0;width:100%;max-width:145px;font-size:12px;padding:6px 3px}
  #root main[class*="_page_"] [class*="_stat_"]{padding:10px 8px}
  #root main[class*="_page_"] [class*="_stat_"] strong{font-size:clamp(14px,4.2vw,19px);letter-spacing:-.3px}
 }
