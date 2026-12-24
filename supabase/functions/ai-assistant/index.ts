@@ -108,6 +108,50 @@ function cleanAction(raw: any) {
 }
 
 
+function buildAudit(shifts: any[], leaves: any[], today: string, settings: any, rule: any) {
+  const past = shifts.filter(s => s.work_date <= today);
+  const unconfirmed = past.filter(s => s.attended !== true && s.shift_type !== "off").slice(-25).map(s => ({ date:s.work_date, shift:s.shift_type, planned_hours:Number(s.work_duration_hours||0), status:"attendance_not_confirmed" }));
+  const attended = past.filter(s => s.attended === true);
+  const weeks = new Map<string, {hours:number,days:number}>();
+  const daily = new Map<string, number>();
+  for (const s of attended) {
+    const date = String(s.work_date);
+    const d = new Date(date+"T00:00:00Z");
+    const weekday = (d.getUTCDay()+6)%7;
+    const monday = new Date(d.getTime()-weekday*86400000).toISOString().slice(0,10);
+    const item = weeks.get(monday) || {hours:0,days:0};
+    item.hours += Number(s.work_duration_hours||0)+Number(s.extra_shift_hours||0);
+    item.days += 1;
+    weeks.set(monday,item);
+    daily.set(date,(daily.get(date)||0)+Number(s.work_duration_hours||0)+Number(s.extra_shift_hours||0));
+  }
+  const weeklyContract = Number(rule.weeklyHours ?? 45);
+  const averaging = rule.averagingEnabled === true;
+  const weekly = [...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-16).map(([start,v])=>{
+    const end = new Date(new Date(start+"T00:00:00Z").getTime()+6*86400000).toISOString().slice(0,10);
+    const complete = end < today;
+    const excessContract = Math.max(0,v.hours-weeklyContract);
+    const overtime45 = Math.max(0,v.hours-45);
+    return {week_start:start,week_end:end,attended_days:v.days,recorded_hours:Number(v.hours.toFixed(2)),contract_weekly_hours:weeklyContract,contract_hours_overrun:Number(excessContract.toFixed(2)),hours_over_45:Number(overtime45.toFixed(2)),week_complete:complete,legal_overtime_status:averaging?"denkleştirme_ayarı_var_dönem_ortalaması_gerekli":complete?(overtime45>0?"haftalık_45_saat_aşımı_ön_tespit":excessContract>0?"sözleşme_süresi_üstü_fazla_sürelerle_çalışma_ön_tespit":"45_saat_ve_sözleşme_süresi_aşımı_kayıtlı_değil"):"devam_eden_hafta_geçici"};
+  });
+  const dailyOver11=[...daily.entries()].filter(([,h])=>h>11).map(([date,hours])=>({date,hours:Number(hours.toFixed(2)),status:"11_saat_sınırı_kontrol_edilmeli"}));
+  const overlap=[];
+  for (const s of attended) for (const l of leaves) if (s.work_date>=l.start_date && s.work_date<=l.end_date) overlap.push({date:s.work_date,shift:s.shift_type,leave_type:l.leave_type,leave_id:l.id});
+  const employerTarget = Number(settings.monthly_target_hours ?? rule.monthlyTargetHours ?? 0);
+  return {
+    scope:"Yalnızca kullanıcının kayıtlı ve attended=true işaretli geçmiş vardiyaları; eksik kayıtlar gerçek çalışılmamış gün sayılmaz.",
+    weekly_work_review:weekly,
+    attendance_needs_confirmation:unconfirmed,
+    daily_over_11_hours:dailyOver11,
+    attended_during_recorded_leave:overlap,
+    employer_monthly_target_hours:employerTarget,
+    monthly_target_note:"Aylık işyeri hedefi kanuni fazla çalışma eşiği değildir; haftalık hukuki hesaplamadan ayrı tutulur.",
+    averaging_enabled:averaging,
+    averaging_months:rule.averagingMonths||null,
+    data_limitations:["Vardiya kayıtlarında gerçek giriş/çıkış saatleri bulunmadığından 11 saat vardiyalar arası dinlenme ve 24 saat hafta tatili kesin hesaplanamaz.","Gece vardiyası etiketi, fiilen 20:00-06:00 arasında geçen saatleri tek başına göstermez.","İşe gittim işareti olmayan kayıtlar devamsızlık kanıtı değildir; kullanıcıdan teyit edilmelidir."]
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Yalnızca POST isteği kabul edilir." }, 405);
