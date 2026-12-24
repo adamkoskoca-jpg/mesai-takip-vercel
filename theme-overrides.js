@@ -304,3 +304,37 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
 @media(min-width:900px){#root [class*="_page_"]{padding:32px 30px 64px!important;gap:20px!important}#root [class*="_statsGrid_"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){#root [class*="_page_"]{padding:17px 12px 42px!important;gap:13px!important}#root [class*="_todayCard_"]{padding:17px!important;border-radius:16px!important}#root [class*="_summary_"],#root [class*="_calendarSection_"],#root [class*="_editCard_"]{padding:14px!important;border-radius:14px!important}#root [class*="_sectionHeading_"] h2{font-size:18px!important}#root [class*="_stat_"]{padding:11px!important}#root [class*="_stat_"] strong{font-size:18px!important}}
 `;document.head.appendChild(s)})();
+
+
+/* MODERN MAVİ — yardımcı panellerde tema bütünlüğü */
+(()=>{const s=document.createElement("style");s.id="mt-modern-blue-panels";s.textContent=String.raw\`
+#mesai-ai-launcher{background:#1769c2!important;box-shadow:0 6px 22px rgba(23,105,194,.28)!important}
+#mesai-ai-launcher:hover{background:#1259a7!important}
+#mesai-ai-launcher:focus-visible{outline-color:#8dbce9!important}
+#mesai-ai-panel{border-color:#dce7f3!important;box-shadow:0 16px 44px rgba(23,72,125,.2)!important}
+#mesai-ai-head{background:linear-gradient(110deg,#0b4f94,#176fc7)!important}
+#mesai-ai-shortcuts{background:#f7faff!important;border-bottom-color:#e1ebf7!important}
+#mesai-ai-shortcuts button{border-color:#cbdcf0!important;background:#edf5ff!important;color:#185b9e!important}
+#mesai-ai-messages{background:#f3f8ff!important}
+.mesai-ai-msg.user{background:#dcecff!important;color:#164d82!important}
+.mesai-ai-msg.bot{border-color:#e0eaf5!important}
+#mesai-ai-input:focus{border-color:#1769c2!important;box-shadow:0 0 0 3px rgba(23,105,194,.13)!important}
+#mesai-ai-send{background:#1769c2!important}
+#mesai-ai-send:hover:not(:disabled){background:#1259a7!important}
+#income-expense-overlay{background:#f5f9ff!important;color:#172b45!important}
+#income-expense-overlay .ie-head{background:linear-gradient(110deg,#0b4f94,#176fc7)!important;box-shadow:0 3px 14px rgba(23,72,125,.16)!important}
+#income-expense-overlay .ie-card{border-color:#e0eaf5!important;border-radius:16px!important;box-shadow:0 3px 14px rgba(23,72,125,.045)!important}
+#income-expense-overlay label{color:#526b87!important}
+#income-expense-overlay input,#income-expense-overlay select{border-color:#d5e3f2!important;background:#fbfdff!important;color:#193653!important;border-radius:10px!important}
+#income-expense-overlay input:focus,#income-expense-overlay select:focus{outline:0!important;border-color:#69a5e2!important;box-shadow:0 0 0 3px rgba(23,105,194,.12)!important}
+#income-expense-overlay .ie-primary{background:#1769c2!important;border-radius:10px!important}
+#income-expense-overlay .ie-primary:hover{background:#1259a7!important}
+#income-expense-overlay .ie-secondary{background:#edf4fc!important;color:#245784!important;border-color:#dce8f5!important}
+#income-expense-overlay .ie-table th{background:#eaf2fc!important;color:#355b83!important;border-bottom-color:#bfd5ed!important}
+#income-expense-overlay .ie-table td{border-bottom-color:#e4edf7!important;color:#243b56!important}
+#income-expense-overlay .ie-table tr{border-color:#dce7f3!important}
+#income-expense-overlay .ie-table .ie-kind{background:#e8f3ff!important;color:#15589e!important}
+#income-expense-overlay .ie-table .ie-kind.expense{background:#fff0f0!important;color:#a53b3b!important}
+#income-expense-overlay .ie-message{background:#eaf3ff!important;color:#1b5795!important}
+@media(max-width:600px){#income-expense-overlay .ie-card{border-radius:13px!important}#income-expense-overlay .ie-table tr{border-color:#dce7f3!important}}
+\`;document.head.appendChild(s)})();
