@@ -49,3 +49,8 @@ for required in ("/assets/index-manual-payroll.js", "/income-expense.js", "/over
     if not target.is_file(): raise SystemExit(f"Required deployed file is missing: {target}")
 print(f"Prepared static dist with {sum(1 for p in out.rglob('*') if p.is_file())} files.")
 PY
+
+# SEO dosyaları
+printf 'User-agent: *\nAllow: /\n\nSitemap: https://mesaitakip.net.tr/sitemap.xml\n' > "$DIST/robots.txt"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mesaitakip.net.tr/</loc></url></urlset>\n' > "$DIST/sitemap.xml"
+printf '/admin*\n  X-Robots-Tag: noindex, nofollow\n' > "$DIST/_headers"
