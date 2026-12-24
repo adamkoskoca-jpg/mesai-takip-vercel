@@ -174,6 +174,44 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!i
  #root .mt-payroll-period-heading [class*="period"] input,
  #root .mt-meal-period-heading [class*="period"] input{font-size:12px!important;padding:9px 5px!important}
 }
+/* Özet kartlarındaki tüm metinleri ve rakamları aynı dikey akışta hizala. */
+#root [class*="_summary_"] [class*="_statsGrid_"]{align-items:stretch!important}
+#root [class*="_summary_"] [class*="_stat_"]{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:space-between!important;gap:8px!important;text-align:left!important;
+ min-height:76px!important;box-sizing:border-box!important;
+}
+#root [class*="_summary_"] [class*="_stat_"]>span{
+ display:block!important;width:100%!important;min-height:2.4em!important;
+ margin:0!important;line-height:1.3!important;text-align:left!important;
+ font-size:12px!important;overflow-wrap:anywhere!important;
+}
+#root [class*="_summary_"] [class*="_stat_"]>strong{
+ display:block!important;width:100%!important;margin:0!important;
+ line-height:1.25!important;text-align:left!important;font-size:20px!important;
+ font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important;
+}
+#root [class*="_summary_"] [class*="_total_"]{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:nowrap!important;gap:12px!important;width:100%!important;
+ box-sizing:border-box!important;text-align:left!important;
+}
+#root [class*="_summary_"] [class*="_total_"]>div{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ min-width:0!important;line-height:1.35!important;
+}
+#root [class*="_summary_"] [class*="_total_"]>strong{
+ flex:0 0 auto!important;margin:0!important;text-align:right!important;
+ white-space:nowrap!important;font-size:clamp(16px,4vw,20px)!important;
+ font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:380px){
+ #root [class*="_summary_"] [class*="_stat_"]{padding:10px!important;min-height:72px!important}
+ #root [class*="_summary_"] [class*="_stat_"]>span{font-size:11px!important}
+ #root [class*="_summary_"] [class*="_stat_"]>strong{font-size:18px!important}
+ #root [class*="_summary_"] [class*="_total_"]{gap:7px!important}
+}
+
 /* Yalnızca yemek parası tarih aralığının altındaki ayraç kaldırılır. */
 #root .mt-meal-period-heading{border-bottom:0!important;box-shadow:none!important}
 #root .mt-meal-period-heading::after{content:none!important;display:none!important}
