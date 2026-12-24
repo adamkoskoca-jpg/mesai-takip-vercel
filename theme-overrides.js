@@ -501,3 +501,110 @@ if(root){
  setTimeout(()=>observer.disconnect(),300000);
 }
 })();
+
+
+/* Modern Mavi-Beyaz Tema — 24.12.2026 */
+(()=>{
+ const s=document.createElement("style");
+ s.id="mesai-modern-blue-white-v1";
+ s.textContent=`
+ :root,.dark{
+  color-scheme:light!important;
+  --background:#f5f9ff!important;--foreground:#172b4d!important;
+  --surface:#edf4ff!important;--surface-foreground:#172b4d!important;
+  --sidebar:#174ea6!important;--sidebar-foreground:#fff!important;
+  --card:#fff!important;--card-foreground:#172b4d!important;
+  --popup:#fff!important;--popup-foreground:#172b4d!important;
+  --primary:#2563eb!important;--primary-foreground:#fff!important;
+  --secondary:#eaf2ff!important;--secondary-foreground:#1e40af!important;
+  --accent:#dbeafe!important;--accent-foreground:#1e40af!important;
+  --muted:#eff4fb!important;--muted-foreground:#64748b!important;
+  --border:#d8e4f3!important;--info:#2563eb!important;
+  --chart-color-1:#2563eb!important;--chart-color-2:#0f766e!important;
+  --shadow:0 1px 3px rgba(23,43,77,.05)!important;
+  --shadow-md:0 5px 16px rgba(23,43,77,.07)!important;
+ }
+ html,body{background:#f5f9ff!important;color:#172b4d!important}
+ #root{background:#f5f9ff!important;color:#172b4d!important}
+ #root ._page_14irx_1{background:#f5f9ff!important;color:#172b4d!important}
+ #root ._todayCard_14irx_1{background:linear-gradient(135deg,#174ea6,#2563eb)!important;color:#fff!important;box-shadow:none!important;border:1px solid #174ea6!important}
+ #root ._summary_14irx_1,#root ._calendarSection_14irx_1,#root ._editCard_14irx_1,
+ #root ._authCard_14irx_3{
+  background:#fff!important;color:#172b4d!important;border:1px solid #d8e4f3!important;
+  border-radius:16px!important;box-shadow:0 2px 8px rgba(23,43,77,.045)!important;
+ }
+ #root ._total_14irx_1{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:wrap!important;gap:10px!important;width:100%!important;box-sizing:border-box!important;
+  margin-top:12px!important;padding:13px 14px 15px!important;
+  border:1px solid #c9dcfb!important;border-bottom:3px solid #2563eb!important;
+  border-radius:12px!important;background:#eff6ff!important;
+ }
+ #root ._total_14irx_1>div{display:flex!important;align-items:center!important;gap:8px!important;
+  color:#1e40af!important;font-size:12px!important;font-weight:700!important}
+ #root ._total_14irx_1>strong{color:#174ea6!important;font-size:clamp(16px,4vw,20px)!important;
+  line-height:1.25!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ #root ._sectionHeading_14irx_1 h2,#root ._header_14irx_1 h1,#root ._authCard_14irx_3 h1{color:#17365f!important}
+ #root ._eyebrow_14irx_1,#root ._stat_14irx_1 span{color:#64748b!important}
+ #root ._stat_14irx_1{background:#f0f6ff!important;border:1px solid #e1ebf8!important}
+ #root ._stat_14irx_1 strong{color:#17365f!important}
+ #root ._tabs_14irx_1{background:#eaf2ff!important;border:1px solid #d8e4f3!important}
+ #root ._tabs_14irx_1 button{color:#526783!important}
+ #root ._tabs_14irx_1 ._activeTab_14irx_1{background:#fff!important;color:#1d4ed8!important;box-shadow:0 1px 4px rgba(23,43,77,.10)!important}
+ #root ._dayCell_14irx_1{background:#f0f6ff!important;border-color:#e1ebf8!important;color:#27476f!important}
+ #root ._dayCell_14irx_1._day_14irx_1{background:#dbeafe!important;color:#1e40af!important}
+ #root ._dayCell_14irx_1._night_14irx_1{background:#e0e7ff!important;color:#3730a3!important}
+ #root ._dayCell_14irx_1._selected_14irx_1{outline:2px solid #2563eb!important}
+ #root ._primaryButton_14irx_1,#root ._choiceActive_14irx_1{
+  background:#2563eb!important;color:#fff!important;border-color:#2563eb!important
+ }
+ #root ._fields_14irx_1 input,#root ._fields_14irx_1 select,#root ._fields_14irx_1 textarea,
+ #root ._authForm_14irx_7 input{background:#fff!important;color:#172b4d!important;border-color:#cbdaf0!important}
+ #root button:focus-visible,#root input:focus-visible,#root select:focus-visible{
+  outline:2px solid #60a5fa!important;outline-offset:2px!important
+ }
+ #income-expense-overlay,#overtime-page-overlay,#leave-page-overlay{
+  background:#f5f9ff!important;color:#172b4d!important
+ }
+ #income-expense-overlay .ie-head,#overtime-page-overlay .op-head,#leave-page-overlay .lp-head{
+  background:#174ea6!important;color:#fff!important;box-shadow:none!important
+ }
+ #income-expense-overlay .ie-card,#overtime-page-overlay .op-card,#leave-page-overlay .lp-card{
+  background:#fff!important;border:1px solid #d8e4f3!important;border-radius:15px!important;box-shadow:none!important
+ }
+ #income-expense-overlay .ie-table-wrap{max-width:100%!important;overflow-x:auto!important}
+ #income-expense-overlay .ie-table{border-collapse:separate!important;border-spacing:0!important}
+ #income-expense-overlay .ie-table th{background:#eaf2ff!important;color:#24456f!important;border-bottom:2px solid #b8cdef!important}
+ #income-expense-overlay .ie-table td{border-bottom:1px solid #e3ebf6!important;color:#243b5b!important}
+ #income-expense-overlay .ie-primary,#overtime-page-open,#income-expense-open,#leave-page-open,
+ #mesai-center-launcher,#mt-shift-save{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+ @media(max-width:380px){
+  #root ._page_14irx_1{padding:14px 10px 30px!important;gap:12px!important}
+  #root ._summary_14irx_1,#root ._calendarSection_14irx_1,#root ._editCard_14irx_1{padding:12px!important}
+  #root ._total_14irx_1{padding:11px!important}
+  #root ._total_14irx_1>strong{font-size:16px!important}
+ }
+ @media(min-width:600px){
+  #root ._summary_14irx_1,#root ._calendarSection_14irx_1,#root ._editCard_14irx_1{padding:20px!important}
+ }
+ `;
+ document.head.append(s);
+})();
+
+
+/* Keep the existing AI assistant in the same blue-white design system. */
+(()=>{
+ const s=document.createElement("style");
+ s.id="mesai-ai-blue-white-v1";
+ s.textContent=`
+ #mesai-ai-panel{background:#fff!important;color:#172b4d!important;border:1px solid #d8e4f3!important;box-shadow:0 12px 34px rgba(23,43,77,.16)!important}
+ #mesai-ai-head{background:#174ea6!important;color:#fff!important}
+ #mesai-ai-launcher,#mesai-ai-send{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+ #mesai-ai-shortcuts button{background:#eff6ff!important;color:#1e40af!important;border:1px solid #d8e4f3!important}
+ #mesai-ai-messages{background:#f5f9ff!important}
+ #mesai-ai-input{background:#fff!important;color:#172b4d!important;border:1px solid #cbdaf0!important}
+ #mesai-ai-note{color:#64748b!important}
+ @media(max-width:430px){#mesai-ai-panel{max-width:calc(100vw - 20px)!important;right:10px!important;left:10px!important}}
+ `;
+ document.head.append(s);
+})();
