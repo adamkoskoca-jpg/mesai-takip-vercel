@@ -220,7 +220,7 @@ function annualOvertimeAnswer(context:any){
   return out.join("\n");
 }
 function mealEntitlementAnswer(context:any,question:string){
-  const range=selectedRange(context,question),settings=context?.user_settings||{},dayEnd=String(settings.day_shift_end||"20:00"),after18=dayEnd>"18:00";
+  const range=selectedRange(context,question),settings=context?.user_settings||{},dayEnd=String(settings.day_shift_end||"20:00"),timeParts=dayEnd.split(":").map(Number),after18=(timeParts[0]||0)*60+(timeParts[1]||0)>1080;
   const rows=(context?.shift_records||[]).filter((s:any)=>s.attended===true&&s.work_date>=range.start&&s.work_date<=range.end);
   let lunch=0,after=0,night=0,weekend=0,recorded=0,dayCount=0;
   for(const s of rows){
