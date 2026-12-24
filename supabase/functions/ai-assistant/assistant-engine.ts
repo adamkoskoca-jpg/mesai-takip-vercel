@@ -55,10 +55,10 @@ const dateMatches = (text: string, todayValue?: string) => {
         const target = weekdays[dayName];
         const phrase = normalizeIntent(text);
         let offset = (target - current + 7) % 7;
-        if (/\\b(?:gecen|onceki)\\b/.test(phrase)) {
+        if (/\b(?:gecen|onceki)\b/.test(phrase)) {
           const daysBack = (current - target + 7) % 7 || 7;
           offset = -daysBack;
-        } else if (/\\b(?:onumuzdeki hafta|gelecek hafta|sonraki hafta)\\b/.test(phrase)) {
+        } else if (/\b(?:onumuzdeki hafta|gelecek hafta|sonraki hafta)\b/.test(phrase)) {
           offset += 7;
         }
         found.unshift(addDays(offset));
