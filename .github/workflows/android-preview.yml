@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - android-preview-foundation
+      - design-cleanup-20261224
     paths:
       - "package.json"
       - "capacitor.config.json"
