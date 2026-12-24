@@ -174,7 +174,11 @@ html,body,#root{max-width:100%;overflow-x:clip!important}
    const label=el.querySelector('[class*="eyebrow"]');
    if(!label)return;
    const value=(label.textContent||"").trim();
-   if(value==="MAAŞ DÖNEMİ")el.classList.add("mt-payroll-period-heading");
+   if(value==="MAAŞ DÖNEMİ"){
+    el.classList.add("mt-payroll-period-heading");
+    const title=el.querySelector("h2");
+    if(title && title.textContent.trim()==="Aylık özet tarih aralığı")title.textContent="Aylık özet";
+   }
    if(value==="YEMEK PARASI TARİH ARALIĞI"){
     el.classList.add("mt-meal-period-heading");
     const next=el.nextElementSibling;
