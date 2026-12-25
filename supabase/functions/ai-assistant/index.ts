@@ -322,7 +322,7 @@ Deno.serve(async (req: Request) => {
               .map((part: any) => part.text)
               .join("\n") : "");
         if (!outputText) throw new Error("Gemini boş yanıt döndürdü.");
-        const jsonText = outputText.trim().replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
+        const jsonText = outputText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
         const firstBrace = jsonText.indexOf("{");
         const lastBrace = jsonText.lastIndexOf("}");
         if (firstBrace < 0 || lastBrace <= firstBrace) throw new Error("Gemini yanıtında JSON bulunamadı.");
