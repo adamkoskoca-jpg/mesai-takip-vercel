@@ -193,33 +193,5 @@ section._editCard_14irx_1 > ._sectionHeading_14irx_1 > div h2{
 }
 `;
 
-/* Site-wide heading alignment: center page and section titles without centering form labels or data. */
-#root h1,#root h2,#root h3,#root h4{
-  text-align:center!important;
-  margin-left:auto!important;margin-right:auto!important;
-}
-#root [class*="_header_"] h1,
-#root [class*="_header_"] h2,
-#root [class*="_header_"] h3,
-#root [class*="_title_"],
-#root [class*="_heading_"]{
-  text-align:center!important;
-}
-#root [class*="_header_"]{
-  align-items:center!important;
-}
-#root [class*="_header_"] > :is(h1,h2,h3){
-  flex:1 1 auto!important;min-width:0!important;
-}
-#root [class*="_sectionHeading_"]{
-  justify-content:center!important;align-items:center!important;
-  text-align:center!important;
-}
-#root [class*="_sectionHeading_"] h1,
-#root [class*="_sectionHeading_"] h2,
-#root [class*="_sectionHeading_"] h3{
-  width:100%!important;max-width:100%!important;
-  text-align:center!important;margin-inline:auto!important;
-}
 
 })();
