@@ -106,275 +106,78 @@ s.textContent += `
 `;
 
 
-
 s.textContent += `
-/* Layout corrections: keep section titles centered and summary dates in one row. */
-#root [class*="_sectionHeading_14irx_1"]{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  text-align:center!important;width:100%!important;position:relative!important;
+/* ===== Section headings, the only rule set. Edit here; do not append another block. =====
+   Eyebrow + title are centered on the card. A trailing icon sits at the right edge and
+   the title gets equal padding on both sides, so the icon never pushes it off-center. */
+#root [class*="_sectionHeading_"]{
+  display:block!important;position:relative!important;width:100%!important;
+  box-sizing:border-box!important;text-align:center!important;
 }
-#root [class*="_sectionHeading_14irx_1"] > *{
-  text-align:center!important;
+#root [class*="_sectionHeading_"] > div:first-child{
+  display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+  padding:0!important;box-sizing:border-box!important;text-align:center!important;
 }
-#root [class*="_sectionHeading_14irx_1"] h1,
-#root [class*="_sectionHeading_14irx_1"] h2,
-#root [class*="_sectionHeading_14irx_1"] h3{
-  flex:1 1 100%!important;width:100%!important;text-align:center!important;
-  margin-left:auto!important;margin-right:auto!important;
+#root [class*="_sectionHeading_"]:has(> svg) > div:first-child{padding:0 30px!important}
+#root [class*="_sectionHeading_"] > div:first-child > span,
+#root [class*="_sectionHeading_"] > div:first-child > h2{
+  display:block!important;width:100%!important;text-align:center!important;
+  overflow-wrap:anywhere!important;text-wrap:balance;
 }
-#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] [class*="_selectedPill_14irx_1"]{
+#root [class*="_sectionHeading_"] > div:first-child > span{margin:0 auto!important}
+#root [class*="_sectionHeading_"] > div:first-child > h2{margin:3px auto 0!important}
+#root [class*="_sectionHeading_"] > svg{
   position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
 }
-/* Summary fields: descendant selector, not direct-child-only. */
-#root [class*="_summary_14irx_1"] [class*="_fields_14irx_1"]{
+#root [class*="_sectionHeading_"] > [class*="_selectedPill_"]{display:none!important}
+/* Date row / month navigation under a title uses the full card width. */
+#root [class*="_sectionHeading_"] > div:not(:first-child){
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+/* Day popup: close button on its own line at the top right, title centered below it. */
+#root [class*="_sectionHeading_"]:has(> button){padding-top:48px!important}
+#root [class*="_sectionHeading_"] > button{
+  display:inline-flex!important;position:absolute!important;top:0!important;right:0!important;
+  left:auto!important;bottom:auto!important;transform:none!important;z-index:2!important;
+  width:auto!important;min-width:76px!important;height:40px!important;margin:0!important;
+  padding:10px 16px!important;background:#edf4fa!important;color:#425466!important;
+  border:1px solid #d4e0ea!important;border-radius:10px!important;font-size:14px!important;font-weight:700!important;
+}
+#root section > h2{text-align:center!important}
+
+/* ===== Form fields: two equal columns. ===== */
+#root [class*="_summary_"] [class*="_fields_"],
+#root [class*="_editCard_"] [class*="_fields_"]{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:10px!important;align-items:end!important;width:100%!important;
 }
-#root [class*="_summary_14irx_1"] [class*="_fields_14irx_1"] > label{
-  display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important;
-}
-#root [class*="_summary_14irx_1"] [class*="_fields_14irx_1"] input{
-  display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;
-  box-sizing:border-box!important;
-}
-/* Mesai date and shift fields remain side by side. */
-#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"]{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:10px!important;width:100%!important;
-}
-#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"] > label{
-  min-width:0!important;width:100%!important;
-}
-#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"] input,
-#root [class*="_editCard_14irx_1"] [class*="_fields_14irx_1"] select{
+#root [class*="_summary_"] [class*="_fields_"] > label,
+#root [class*="_editCard_"] [class*="_fields_"] > label{min-width:0!important;width:100%!important}
+#root [class*="_summary_"] [class*="_fields_"] input,
+#root [class*="_editCard_"] [class*="_fields_"] input,
+#root [class*="_editCard_"] [class*="_fields_"] select{
   min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
 }
-`;
-s.textContent += `
-/* Center only the report and backup action buttons. */
-#root [class*="_exportButtons_14irx_1"]{
-  display:flex!important;flex-wrap:wrap!important;
-  justify-content:center!important;align-items:center!important;
-  width:100%!important;text-align:center!important;
-  gap:10px!important;
-}
-#root [class*="_exportButtons_14irx_1"] > button,
-#root [class*="_exportButtons_14irx_1"] > label{
-  display:inline-flex!important;align-items:center!important;
-  justify-content:center!important;text-align:center!important;
-}
-`;
 
-/* Day-edit popup: replace the duplicate shift badge with a visible close button in the same top-right slot. */
-s.textContent += `
-section._editCard_14irx_1 > ._sectionHeading_14irx_1{
-  position:relative!important;display:block!important;min-height:44px!important;
-  margin-bottom:15px!important;padding:0!important;
+/* ===== Report / backup buttons centered. ===== */
+#root [class*="_exportButtons_"]{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  align-items:center!important;width:100%!important;gap:10px!important;
 }
-section._editCard_14irx_1 > ._sectionHeading_14irx_1 > ._selectedPill_14irx_1{
-  display:none!important;
+#root [class*="_exportButtons_"] > button,
+#root [class*="_exportButtons_"] > label{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
 }
-section._editCard_14irx_1 > ._sectionHeading_14irx_1 > button._dangerButton_14irx_1{
-  display:inline-flex!important;position:absolute!important;
-  top:0!important;right:0!important;left:auto!important;bottom:auto!important;
-  z-index:20!important;visibility:visible!important;opacity:1!important;
-  width:auto!important;min-width:76px!important;height:40px!important;
-  margin:0!important;padding:10px 16px!important;
-  background:#edf4fa!important;color:#425466!important;
-  border:1px solid #d4e0ea!important;border-radius:10px!important;
-  font-size:14px!important;font-weight:700!important;
-}
-section._editCard_14irx_1 > ._sectionHeading_14irx_1 > div{
-  width:100%!important;min-width:0!important;text-align:center!important;
-  padding-right:92px!important;box-sizing:border-box!important;
-}
-section._editCard_14irx_1 > ._sectionHeading_14irx_1 > div h2{
-  margin:2px 0 0!important;overflow-wrap:anywhere!important;
-}
-`;
 
-s.textContent += `
-/* Mesailer tab: center each section title while preserving the right-side badge/icon. */
-#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"]{
-  position:relative!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  min-height:42px!important;
-  width:100%!important;
-  text-align:center!important;
-}
-#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] > div:first-child{
-  flex:1 1 100%!important;
-  width:100%!important;
-  min-width:0!important;
-  text-align:center!important;
-}
-#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] h2{
-  display:block!important;
-  width:100%!important;
-  margin:2px auto 0!important;
-  text-align:center!important;
-}
-#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] > [class*="_selectedPill_14irx_1"],
-#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] > svg{
-  position:absolute!important;
-  right:0!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-}
-`;
+/* ===== Equal spacing: every card on a page is separated only by the page gap. ===== */
+#root [class*="_page_"] > section,#root [class*="_page_"] > .mce-extra{margin-top:0!important;margin-bottom:0!important}
 
+/* ===== Notification manager: the app is light-only, so it ignores the phone's dark mode. ===== */
+#root .mesai-weekly-box{background:transparent!important;color:var(--foreground,#1d2937)!important}
+#root .mesai-notify-manager{display:flex!important;justify-content:flex-end!important;align-items:center!important;position:static!important}
+#root .mesai-notify-manager > button{position:static!important;transform:none!important}
 
-
-s.textContent += `
-/* Center the eyebrow and title together; keep trailing controls/icons at the right edge. */
-#root [class*="_sectionHeading_14irx_1"]{
-  position:relative!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;width:100%!important;text-align:center!important;
-}
-#root [class*="_sectionHeading_14irx_1"] > div:first-child{
-  flex:1 1 100%!important;width:100%!important;min-width:0!important;
-  text-align:center!important;
-}
-#root [class*="_sectionHeading_14irx_1"] > div:first-child > span,
-#root [class*="_sectionHeading_14irx_1"] h1,
-#root [class*="_sectionHeading_14irx_1"] h2,
-#root [class*="_sectionHeading_14irx_1"] h3{
-  display:block!important;width:100%!important;text-align:center!important;
-  margin-left:auto!important;margin-right:auto!important;
-}
-#root [class*="_sectionHeading_14irx_1"] > [class*="_selectedPill_14irx_1"],
-#root [class*="_sectionHeading_14irx_1"] > svg{
-  position:absolute!important;right:0!important;top:50%!important;
-  transform:translateY(-50%)!important;
-}
-#root [class*="_sectionHeading_14irx_1"] > button{
-  position:absolute!important;right:0!important;top:50%!important;
-  transform:translateY(-50%)!important;
-}
-/* Center the weekly reminder manager title without moving its refresh control. */
-#root .mesai-notify-manager{position:relative!important;text-align:center!important}
-#root .mesai-notify-manager > h1,
-#root .mesai-notify-manager > h2,
-#root .mesai-notify-manager > h3{width:100%!important;text-align:center!important;margin-inline:auto!important}
-`;
-
-s.textContent += `
-/* Hard-center the complete eyebrow + title group on the three dashboard cards. */
-#root ._sectionHeading_14irx_1{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
-  align-items:center!important;
-  justify-items:stretch!important;
-  position:relative!important;
-  width:100%!important;
-  min-height:48px!important;
-  text-align:center!important;
-}
-#root ._sectionHeading_14irx_1 > div:first-child{
-  grid-column:1 / -1!important;
-  grid-row:1!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  justify-self:stretch!important;
-  width:100%!important;
-  min-width:0!important;
-  margin:0 auto!important;
-  text-align:center!important;
-}
-#root ._sectionHeading_14irx_1 > div:first-child > span,
-#root ._sectionHeading_14irx_1 > div:first-child > h2{
-  display:block!important;
-  width:100%!important;
-  margin-left:auto!important;
-  margin-right:auto!important;
-  text-align:center!important;
-}
-#root ._sectionHeading_14irx_1 > ._selectedPill_14irx_1,
-#root ._sectionHeading_14irx_1 > svg,
-#root ._sectionHeading_14irx_1 > button{
-  position:absolute!important;
-  right:0!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  z-index:2!important;
-}
-#root ._exportButtons_14irx_1{
-  display:flex!important;
-  flex-wrap:wrap!important;
-  justify-content:center!important;
-  align-items:center!important;
-  width:100%!important;
-}
-#root ._exportButtons_14irx_1 > button,
-#root ._exportButtons_14irx_1 > label{
-  justify-content:center!important;
-  text-align:center!important;
-}
-`;
-
-
-s.textContent += `
-/* FINAL heading alignment: center the title group independently of trailing controls. */
-#root ._sectionHeading_14irx_1,
-#root [class*="sectionHeading"]{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
-  align-items:center!important;
-  justify-items:stretch!important;
-  position:relative!important;
-  width:100%!important;
-  min-height:48px!important;
-  text-align:center!important;
-}
-#root ._sectionHeading_14irx_1 > div:first-child,
-#root [class*="sectionHeading"] > div:first-child{
-  grid-column:1 / -1!important;
-  grid-row:1!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  width:100%!important;
-  min-width:0!important;
-  margin:0 auto!important;
-  text-align:center!important;
-}
-#root ._sectionHeading_14irx_1 > div:first-child > span,
-#root [class*="sectionHeading"] > div:first-child > span,
-#root ._sectionHeading_14irx_1 > div:first-child > h2,
-#root [class*="sectionHeading"] > div:first-child > h2{
-  display:block!important;
-  width:100%!important;
-  margin:0 auto!important;
-  text-align:center!important;
-}
-#root ._sectionHeading_14irx_1 > ._selectedPill_14irx_1,
-#root ._sectionHeading_14irx_1 > svg,
-#root ._sectionHeading_14irx_1 > button,
-#root [class*="sectionHeading"] > svg,
-#root [class*="sectionHeading"] > button,
-#root [class*="sectionHeading"] > [class*="selectedPill"]{
-  position:absolute!important;
-  right:0!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  z-index:2!important;
-}
-#root .mesai-notify-manager{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  position:relative!important;width:100%!important;text-align:center!important;
-}
-#root .mesai-notify-manager > button{
-  position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
-}
-#root section:has(> #mesai-weekly-box) > h2,
-#root section > h2{
-  text-align:center!important;
-}
-#root ._exportButtons_14irx_1{justify-content:center!important}
+/* Install button sits above the assistant button instead of on top of it. */
+body:not(:has([class*="_authPage_"])) .mesai-pwa-install{bottom:calc(142px + env(safe-area-inset-bottom))!important}
 `;
 })();
