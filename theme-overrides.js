@@ -452,3 +452,5 @@ s.textContent += `
   top:50%!important;
   transform:translateY(-50%)!important;
 }
+
+/* preview trigger after enabling this branch's isolated Pages preview */
