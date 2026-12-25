@@ -165,26 +165,25 @@ s.textContent += `
 }
 `;
 
-/* Day-edit popup: the selected shift is already shown in the Vardiya row.
-   Hide the duplicate pill in the heading so it cannot collide with Kapat. */
+/* Day-edit popup: remove the duplicate shift pill; keep Kapat at the upper-right. */
 s.textContent += `
-#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"]{
-  position:relative!important;align-items:flex-start!important;
-  padding-right:0!important;gap:8px!important;
+[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"]{
+  position:relative!important;display:flex!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:8px!important;padding-right:0!important;
 }
-#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > span[class*="_selectedPill_14irx_1"]{
-  display:none!important;
+[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > span[class*="_selectedPill_14irx_1"]{
+  display:none!important;visibility:hidden!important;
 }
-#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > button{
-  position:absolute!important;right:0!important;top:0!important;
-  z-index:2!important;white-space:nowrap!important;
+[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > button{
+  position:absolute!important;right:0!important;top:0!important;z-index:5!important;
+  display:inline-flex!important;white-space:nowrap!important;
 }
-#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > div{
-  min-width:0!important;width:100%!important;padding-right:72px!important;
+[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > div{
+  min-width:0!important;width:100%!important;padding-right:82px!important;
   box-sizing:border-box!important;
 }
-#root [class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] h2{
-  overflow-wrap:anywhere!important;max-width:100%!important;
+[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] h2{
+  max-width:100%!important;overflow-wrap:anywhere!important;
 }
 `;
 })();
