@@ -378,3 +378,77 @@ s.textContent += `
 #root ._exportButtons_14irx_1{justify-content:center!important}
 `;
 })();
+
+/* PREVIEW ONLY: true geometric centering for dashboard card headings at narrow widths. */
+#root ._sectionHeading_14irx_1,
+#root [class*="sectionHeading"]{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding-inline:0!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > div:first-child,
+#root [class*="sectionHeading"] > div:first-child{
+  display:block!important;
+  position:static!important;
+  float:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  flex:none!important;
+  grid-column:auto!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > div:first-child > *,
+#root [class*="sectionHeading"] > div:first-child > *{
+  width:100%!important;
+  max-width:none!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > svg,
+#root ._sectionHeading_14irx_1 > button,
+#root ._sectionHeading_14irx_1 > [class*="selectedPill"],
+#root [class*="sectionHeading"] > svg,
+#root [class*="sectionHeading"] > button,
+#root [class*="sectionHeading"] > [class*="selectedPill"]{
+  position:absolute!important;
+  right:0!important;
+  left:auto!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  margin:0!important;
+  z-index:3!important;
+}
+#root .mesai-notify-manager{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  text-align:center!important;
+}
+#root .mesai-notify-manager > h1,
+#root .mesai-notify-manager > h2,
+#root .mesai-notify-manager > h3{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-inline:auto!important;
+  text-align:center!important;
+}
+#root .mesai-notify-manager > button{
+  position:absolute!important;
+  right:0!important;
+  left:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+}
