@@ -165,24 +165,30 @@ s.textContent += `
 }
 `;
 
-/* Day-edit popup: selected shift is duplicated in the header; keep only the close control there. */
+/* Day-edit popup: replace the duplicate shift badge with a visible close button in the same top-right slot. */
 s.textContent += `
-section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"]{
-  position:relative!important;display:block!important;min-height:38px!important;
-  margin-bottom:15px!important;padding:0 78px 0 0!important;
+section._editCard_14irx_1 > ._sectionHeading_14irx_1{
+  position:relative!important;display:block!important;min-height:44px!important;
+  margin-bottom:15px!important;padding:0!important;
 }
-section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] > span{
+section._editCard_14irx_1 > ._sectionHeading_14irx_1 > ._selectedPill_14irx_1{
   display:none!important;
 }
-section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] > button{
-  position:absolute!important;right:0!important;top:0!important;
-  margin:0!important;display:inline-flex!important;align-items:center!important;
-  justify-content:center!important;white-space:nowrap!important;
+section._editCard_14irx_1 > ._sectionHeading_14irx_1 > button._dangerButton_14irx_1{
+  display:inline-flex!important;position:absolute!important;
+  top:0!important;right:0!important;left:auto!important;bottom:auto!important;
+  z-index:20!important;visibility:visible!important;opacity:1!important;
+  width:auto!important;min-width:76px!important;height:40px!important;
+  margin:0!important;padding:10px 16px!important;
+  background:#edf4fa!important;color:#425466!important;
+  border:1px solid #d4e0ea!important;border-radius:10px!important;
+  font-size:14px!important;font-weight:700!important;
 }
-section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] > div{
-  width:100%!important;min-width:0!important;
+section._editCard_14irx_1 > ._sectionHeading_14irx_1 > div{
+  width:100%!important;min-width:0!important;text-align:center!important;
+  padding-right:92px!important;box-sizing:border-box!important;
 }
-section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] h2{
+section._editCard_14irx_1 > ._sectionHeading_14irx_1 > div h2{
   margin:2px 0 0!important;overflow-wrap:anywhere!important;
 }
 `;
