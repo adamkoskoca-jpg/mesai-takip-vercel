@@ -317,4 +317,64 @@ s.textContent += `
 `;
 
 
+s.textContent += `
+/* FINAL heading alignment: center the title group independently of trailing controls. */
+#root ._sectionHeading_14irx_1,
+#root [class*="sectionHeading"]{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  position:relative!important;
+  width:100%!important;
+  min-height:48px!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > div:first-child,
+#root [class*="sectionHeading"] > div:first-child{
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 auto!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > div:first-child > span,
+#root [class*="sectionHeading"] > div:first-child > span,
+#root ._sectionHeading_14irx_1 > div:first-child > h2,
+#root [class*="sectionHeading"] > div:first-child > h2{
+  display:block!important;
+  width:100%!important;
+  margin:0 auto!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > ._selectedPill_14irx_1,
+#root ._sectionHeading_14irx_1 > svg,
+#root ._sectionHeading_14irx_1 > button,
+#root [class*="sectionHeading"] > svg,
+#root [class*="sectionHeading"] > button,
+#root [class*="sectionHeading"] > [class*="selectedPill"]{
+  position:absolute!important;
+  right:0!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:2!important;
+}
+#root .mesai-notify-manager{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;width:100%!important;text-align:center!important;
+}
+#root .mesai-notify-manager > button{
+  position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
+}
+#root section:has(> #mesai-weekly-box) > h2,
+#root section > h2{
+  text-align:center!important;
+}
+#root ._exportButtons_14irx_1{justify-content:center!important}
+`;
 })();
