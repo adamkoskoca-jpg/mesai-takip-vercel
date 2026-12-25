@@ -234,15 +234,13 @@
 
     const panels = [
       { key: "home", title: "Hızlı erişim", buttons: [["Vardiya takvimini aç", "vardiya"], ["Finans sayfasını aç", "finans"], ["Raporları aç", "raporlar"]] },
-      { key: "finans", placeholder: true, title: "Birikim hedefi", text: "Birikim hedefi bu sürümde henüz eklenmedi. Mevcut gelir-gider kayıtları kullanılmaya hazır. Hedef takibi sonraki aşamada eklenecek." },
-      { key: "raporlar", placeholder: true, title: "Grafikler ve işlem geçmişi", text: "Grafikler ve kullanıcı işlem geçmişi bu sürümde henüz eklenmedi. Tarih aralığı raporu, PDF, CSV ve yedekleme aşağıda çalışmaya devam ediyor." },
       { key: "asistan", assistant: true, title: "Mesai Takip Asistanı", text: "Asistan; takvim, mesai, izin ve gelir-gider işlemlerini onayınızla hazırlar. Sohbet geçmişi bu cihazda saklanır." }
     ];
     panels.forEach((cfg) => {
       const panel = el("section", "mt-card mt-panel");
       panel.dataset.panel = cfg.key;
       panel.hidden = true;
-      panel.appendChild(el("p", "mt-card-eyebrow", cfg.key === "asistan" ? "ASİSTAN" : cfg.key === "home" ? "ANA SAYFA" : "SONRAKİ AŞAMA"));
+      panel.appendChild(el("p", "mt-card-eyebrow", cfg.key === "asistan" ? "ASİSTAN" : "ANA SAYFA"));
       const heading = el("h2", "", cfg.title);
       panel.appendChild(heading);
       if (cfg.text) panel.appendChild(el("p", "mt-card-text", cfg.text));
@@ -414,8 +412,8 @@
     }
     buildShell();
     document.body.classList.add("mt-shell-on");
-    document.body.dataset.mtView = view;
-    document.body.dataset.mtSub = vardiyaSub;
+    if (document.body.dataset.mtView !== view) document.body.dataset.mtView = view;
+    if (document.body.dataset.mtSub !== vardiyaSub) document.body.dataset.mtSub = vardiyaSub;
 
     tagSections();
     ensureTabForView();

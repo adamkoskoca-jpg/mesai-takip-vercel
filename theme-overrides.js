@@ -301,5 +301,90 @@ body.mt-sidebar-collapsed .mt-topbar{left:84px}
   .mt-profile-email{display:none}
   .mt-profile-btn{padding:0 4px}
 }
+
+/* ===== ANA PLAN AŞAMA 3: Finans sayfası ===== */
+.mt-finance[hidden]{display:none!important}
+.mt-finance .mt-finance-card{text-align:left}
+.mt-finance .mt-finance-card h2,.mt-finance .mt-finance-card h3{text-align:center}
+.mt-fin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt-fin-stat{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;text-align:center;min-width:0}
+.mt-fin-stat small{display:block;font-size:11px;font-weight:600;color:#64748B}
+.mt-fin-stat b{display:block;margin-top:5px;font-size:17px;color:#172B4D;overflow-wrap:anywhere}
+.mt-fin-stat b.is-income{color:#16A477}
+.mt-fin-stat b.is-expense{color:#DC4C4C}
+.mt-fin-month-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt-fin-month{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;min-width:0}
+.mt-fin-month h4{margin:0 0 8px;text-align:center;font-size:13px;color:#172B4D}
+.mt-fin-month h4 span{display:block;margin-top:2px;font-size:11px;font-weight:500;color:#64748B}
+.mt-fin-month-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #E5EAF1;font-size:13px}
+.mt-fin-month-row:first-of-type{border-top:0}
+.mt-fin-month-row span{color:#64748B}
+.mt-fin-month-row b{color:#172B4D;overflow-wrap:anywhere}
+.mt-fin-month-row b.is-income{color:#16A477}
+.mt-fin-month-row b.is-expense{color:#DC4C4C}
+.mt-fin-section-title{margin:18px 0 8px;font-size:14px;font-weight:650;color:#172B4D;text-align:center}
+.mt-fin-cat-list{display:flex;flex-direction:column;gap:9px}
+.mt-fin-cat-row{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:10px;padding:9px 10px}
+.mt-fin-cat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
+.mt-fin-cat-name{display:flex;align-items:center;gap:6px;min-width:0;color:#172B4D;font-weight:600}
+.mt-fin-cat-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-fin-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.mt-fin-badge.is-income{background:#E7F6EF;color:#0F7A58}
+.mt-fin-badge.is-expense{background:#FDEEEE;color:#B62F2F}
+.mt-fin-cat-amount{font-weight:650;white-space:nowrap}
+.mt-fin-cat-amount.is-income{color:#16A477}
+.mt-fin-cat-amount.is-expense{color:#DC4C4C}
+.mt-fin-bar-track{height:8px;border-radius:999px;background:#EEF2F7;overflow:hidden}
+.mt-fin-bar-fill{display:block;height:100%;border-radius:999px;min-width:2px}
+.mt-fin-bar-fill.is-income{background:#16A477}
+.mt-fin-bar-fill.is-expense{background:#DC4C4C}
+.mt-fin-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:180px;margin-top:8px;padding:8px 4px 0;border-bottom:1px solid #E5EAF1}
+.mt-fin-chart-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.mt-fin-chart-bars{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:138px;width:100%}
+.mt-fin-chart-bar{width:14px;max-width:32%;border-radius:4px 4px 0 0}
+.mt-fin-chart-bar.is-income{background:#16A477}
+.mt-fin-chart-bar.is-expense{background:#DC4C4C}
+.mt-fin-chart-label{font-size:11px;font-weight:600;color:#64748B;white-space:nowrap}
+.mt-fin-legend{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;font-size:12px;color:#64748B}
+.mt-fin-legend span{display:inline-flex;align-items:center;gap:5px}
+.mt-fin-legend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.mt-fin-legend i.is-income{background:#16A477}
+.mt-fin-legend i.is-expense{background:#DC4C4C}
+.mt-fin-progress{height:10px;border-radius:999px;background:#EEF2F7;overflow:hidden;margin-top:12px}
+.mt-fin-progress span{display:block;height:100%;border-radius:999px;background:#16A477;transition:width .25s ease}
+.mt-fin-goal-form{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.mt-fin-goal-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:#64748B;text-align:left;flex:1 1 220px;max-width:320px}
+.mt-fin-input{width:100%;min-height:40px;border:1px solid #E5EAF1;border-radius:10px;padding:0 12px;background:#fff;color:#172B4D;font:inherit;font-size:14px;box-sizing:border-box}
+.mt-fin-input:focus{outline:0;border-color:#3478F6;box-shadow:0 0 0 3px rgba(52,120,246,.2)}
+.mt-fin-goal-status{margin:10px 0 0;font-size:12px;color:#64748B;text-align:center}
+.mt-fin-goal-status.is-error{color:#DC4C4C}
+.mt-fin-goal-status:empty{display:none}
+.mt-fin-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;border:1px solid #E5EAF1;border-radius:12px}
+.mt-fin-table{width:100%;min-width:640px;border-collapse:collapse;font-size:13px}
+.mt-fin-table th{text-align:left;padding:10px 12px;background:#F7F9FC;color:#64748B;font-size:11.5px;font-weight:650;white-space:nowrap}
+.mt-fin-table td{padding:10px 12px;border-top:1px solid #E5EAF1;color:#172B4D;vertical-align:middle}
+.mt-fin-table tbody tr:hover{background:#EEF4FF}
+.mt-fin-table td.is-amount{font-weight:650;white-space:nowrap}
+.mt-fin-table td.is-amount.is-income{color:#16A477}
+.mt-fin-table td.is-amount.is-expense{color:#DC4C4C}
+.mt-fin-table td.is-date{white-space:nowrap}
+.mt-fin-table td.is-desc{max-width:220px;color:#64748B}
+.mt-fin-del{min-width:72px}
+.mt-fin-empty{padding:18px 14px;border:1px dashed #D6DEE8;border-radius:12px;background:#F7F9FC;color:#64748B;font-size:13px;text-align:center;margin-top:10px}
+.mt-fin-empty .mt-btn{margin-top:10px}
+.mt-fin-error{color:#DC4C4C}
+.mt-btn-danger{background:#FDEEEE;border-color:#F7D4D4;color:#DC4C4C}
+.mt-btn-danger:hover{background:#FADFDF;border-color:#DC4C4C;color:#B62F2F}
+.mt-btn:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:640px){
+  .mt-fin-stats{grid-template-columns:1fr}
+  .mt-fin-month-grid{grid-template-columns:1fr}
+  .mt-fin-goal-form{flex-direction:column;align-items:stretch}
+  .mt-fin-goal-form label{flex:none;max-width:none}
+  .mt-fin-goal-form .mt-btn{width:100%}
+  .mt-fin-chart{height:160px}
+  .mt-fin-chart-bars{height:118px}
+  .mt-fin-chart-bar{width:11px}
+}
 `;
 })();
