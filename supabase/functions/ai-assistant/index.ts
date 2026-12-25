@@ -286,7 +286,7 @@ Deno.serve(async (req: Request) => {
           "Belirsiz bir talebi işlem gibi yorumlama. Örneğin 'bugün izinliyim' ifadesi izin kaydı oluşturma isteği değildir; 'bugün için izin yaz' açık bir kayıt isteğidir.",
           "Aylık uygulama hedefini kanuni fazla mesai sınırı gibi sunma. Hukuki konularda bağlamdaki mevzuat bilgisini kullan ve kesin olmayan konularda kesin hüküm verme.",
           "İşlem türü veya payload doğrulanamıyorsa action=null döndür."
-        ].join("\\n");
+        ].join("\n");
         const prompt = [
           systemRules,
           "KULLANICI VE UYGULAMA BAĞLAMI:",
@@ -294,7 +294,7 @@ Deno.serve(async (req: Request) => {
           "SON KONUŞMA:",
           JSON.stringify(safeMessages),
           "YALNIZCA JSON DÖNDÜR."
-        ].join("\\n\\n");
+        ].join("\n\n");
         const geminiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
           method: "POST",
           headers: {
@@ -320,7 +320,7 @@ Deno.serve(async (req: Request) => {
               .flatMap((step: any) => Array.isArray(step.content) ? step.content : [])
               .filter((part: any) => part?.type === "text" && typeof part.text === "string")
               .map((part: any) => part.text)
-              .join("\\n") : "");
+              .join("\n") : "");
         if (!outputText) throw new Error("Gemini boş yanıt döndürdü.");
         const jsonText = outputText.trim().replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
         const firstBrace = jsonText.indexOf("{");
