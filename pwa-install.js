@@ -13,8 +13,10 @@
     if(!document.body || standalone()) return false;
     const password=[...document.querySelectorAll('input[type="password"]')].some(isVisible);
     if(!password) return false;
-    const text=(document.body.innerText||"").toLocaleLowerCase("tr-TR");
-    return /giriş yap|oturum aç|hesabına giriş|kişisel çalışma paneli/.test(text);
+    return [...document.querySelectorAll('button,[role="button"],a')].some(el=>{
+      const t=(el.textContent||"").replace(/\s+/g," ").trim();
+      return t==="Şifremi unuttum"||t==="Giriş yap";
+    });
   }
   function showHelp(title, message) {
     const overlay=document.createElement("div"); overlay.className="mesai-pwa-overlay";
@@ -42,5 +44,5 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
   let mountTimer=null;
   const observer=new MutationObserver(()=>{if(mountTimer!==null)return;mountTimer=setTimeout(()=>{mountTimer=null;mount();},150);});
-  observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
+  observer.observe(document.documentElement,{childList:true,subtree:true});
 })();

@@ -270,7 +270,7 @@ function makeAction(question: string, context: any) {
   // This first-stage action is deliberately preview-only: it never changes shift_days or user_settings.
   if (/vardiya/.test(q) && /(kaydir|ileri al|geri al|one al)/.test(q)) {
     if (!date) return { answer:"Vardiya kaydırma taslağı için başlangıç tarihini yazın (ör. 22.01.2027).", action:null };
-    const amountMatch = q.match(/(bir|1|iki|2|uc|3)\\s*(?:gun|gunluk)/);
+    const amountMatch = q.match(/(bir|1|iki|2|uc|3)\s*(?:gun|gunluk)/);
     const amountWord = amountMatch?.[1] || "1";
     const days = ({bir:1,iki:2,uc:3,"1":1,"2":2,"3":3} as any)[amountWord] || 1;
     const direction = /(geri al|geriye|geri kaydir)/.test(q) ? -1 : 1;
@@ -303,7 +303,7 @@ function makeAction(question: string, context: any) {
   // Overtime is recorded only when the user explicitly says "fazla mesai" / "ek mesai".
   if (/(mesai|calistim|calisma surem)/.test(q) && explicitAdd && !/(fazla mesai|ek mesai|fazla calisma)/.test(q)) {
     if (!date) return {answer:"Çalışma kaydı için tarih belirtin (ör. bugün, dün veya 22.12.2026).",action:null};
-    const h = question.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:saat|sa)\\b/i);
+    const h = question.match(/(\d+(?:[.,]\d+)?)\s*(?:saat|sa)\b/i);
     const duration = h ? Number(h[1].replace(",", ".")) : 11;
     if (!Number.isFinite(duration) || duration <= 0 || duration > 24) return {answer:"Çalışma süresini 24 saati aşmayacak şekilde belirtin.",action:null};
     const existing = (context?.shift_records || []).find((item:any) => item.work_date === date);
@@ -400,7 +400,23 @@ export function buildDeterministicReply(question:string,context:any,history:any[
   if(/270\s*saat|yillik.*fazla mesai|fazla mesai.*yillik|yillik.*fazla calisma|kalan.*mesai.*hak/.test(q))return {answer:annualOvertimeAnswer(context),action:null};
   if(/yemek.*(hak|hesap|tutar|para)|(hak|hesap).*yemek|yemek parasi/.test(q))return {answer:mealEntitlementAnswer(context,question),action:null};
   if(/225|brut.*net|net.*brut|fazla mesai.*ucret|saatlik.*ucret|maas.*hesap|ucret.*hesap/.test(q))return {answer:salaryAnswer(question,context),action:null};
-  if(/vardiya dongu|vardiya takvim|vardiya plan|vardiya.*hesapla|14 gunluk.*vardiya|hangi vardiya|vardiyam ne|calisma dongu|nobet dongu/.test(q))return {answer:cycleAnswer(question,context),action:null};
+  if(/vardiya dongu|vardiya takvim|vardiya plan|vardiya.*hesapla|14 gunluk.*vardiya|hangi vardiya|vardiyam ne|vardiyam(?:i)?.*(?:goster|listele)|bugun.*hangi vardiya|calisma dongu|nobet dongu/.test(q))return {answer:cycleAnswer(question,context),action:null};
+  if(/(?:bugun )?izinliyim|izinli miyim|bugun izinli/.test(q)){
+    const today=String(context?.today_istanbul||"");
+    const leave=(context?.leave_records||[]).find((l:any)=>l.start_date<=today&&l.end_date>=today);
+    const planned=shiftOnDate(context,today);
+    if(leave){
+      const typeLabel:Record<string,string>={annual:"yıllık izin",excuse:"mazeret izni",unpaid:"ücretsiz izin",other:"diğer izin"};
+      return {answer:dateTR(today)+" tarihinde "+(typeLabel[leave.leave_type]||"izin")+" kaydınız var ("+dateTR(leave.start_date)+" – "+dateTR(leave.end_date)+"). Bu yalnızca kayıtlı izin bilgisidir; herhangi bir kayıt değiştirilmedi.",action:null};
+    }
+    return {answer:"Bugün ("+dateTR(today)+") için kayıtlı bir izin girişi görünmüyor."+(planned.error?"":" Planlı vardiya: "+shiftLabel(planned.shift)+".")+" İzin kaydı oluşturmamı isterseniz tarih ve izin türünü belirtin (ör. 'bugün için yıllık izin yaz'); önce onayınıza sunarım.",action:null};
+  }
+  if(/(mesaimi|mesai kayit|mesai giris|mesailerim|mesai durum).*(goster|listele|ozet|ne)|bugunku mesai/.test(q)){
+    const records=(context?.shift_records||[]).slice().sort((a:any,b:any)=>String(a.work_date).localeCompare(String(b.work_date))).slice(-31);
+    if(!records.length)return {answer:"Kayıtlı mesai/vardiya girişi bulunamadı. 'bugün işe gittim' yazabilir veya Mesailer sekmesinden giriş ekleyebilirsiniz.",action:null};
+    const rows=records.map((s:any)=>dateTR(String(s.work_date))+": "+shiftLabel(String(s.shift_type))+", "+(s.attended===true?"işe gitti":"katılım teyidi yok")+", "+hours(s.work_duration_hours)+" saat"+(Number(s.extra_shift_hours||0)>0?", ek mesai "+hours(s.extra_shift_hours)+" saat":""));
+    return {answer:"Son mesai kayıtlarınız ("+records.length+" kayıt):\n"+rows.join("\n")+"\n\nYalnızca kayıtlı günler gösterilir. Yeni kayıt için örn. 'bugün işe gittim' yazın; onayınız olmadan kayıt değiştirilmez.",action:null};
+  }
   if(/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q))return {answer:auditText(context?.proactive_audit||{}),action:null};
   if(/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)){
     const range=selectedRange(context,question),shifts=(context?.shift_records||[]).filter((s:any)=>s.attended===true&&s.work_date>=range.start&&s.work_date<=range.end);

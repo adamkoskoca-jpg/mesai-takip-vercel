@@ -1,17 +1,27 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const cors = {
-  "Access-Control-Allow-Origin": "https://mesai-takip-yeni.vercel.app",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const respond = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
+const ALLOWED_ORIGINS = new Set([
+  "https://mesaitakip.net.tr",
+  "https://www.mesaitakip.net.tr",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
 
 Deno.serve(async (req) => {
+  const requestOrigin = req.headers.get("Origin") || "";
+  const cors: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (ALLOWED_ORIGINS.has(requestOrigin)) cors["Access-Control-Allow-Origin"] = requestOrigin;
+  const respond = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -76,9 +86,8 @@ Deno.serve(async (req) => {
       }
       if (operation === "reset_password") {
         if (!target.email) return respond({ error: "Kullanıcının e-posta adresi bulunamadı." }, 400);
-        const { error } = await authClient.auth.resetPasswordForEmail(target.email, {
-          redirectTo: "https://mesai-takip-yeni.vercel.app/",
-        });
+        const appUrl = Deno.env.get("APP_URL") || (ALLOWED_ORIGINS.has(requestOrigin) ? requestOrigin.replace(/\/+$/, "") + "/" : "");
+        const { error } = await authClient.auth.resetPasswordForEmail(target.email, appUrl ? { redirectTo: appUrl } : {});
         if (error) throw error;
         await audit("password_reset_sent", userId, target.email);
         return respond({ success: true, message: "Şifre yenileme e-postası gönderildi." });
