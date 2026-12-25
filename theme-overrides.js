@@ -260,5 +260,61 @@ s.textContent += `
 #root .mesai-notify-manager > h3{width:100%!important;text-align:center!important;margin-inline:auto!important}
 `;
 
+s.textContent += `
+/* Hard-center the complete eyebrow + title group on the three dashboard cards. */
+#root ._sectionHeading_14irx_1{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  position:relative!important;
+  width:100%!important;
+  min-height:48px!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > div:first-child{
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 auto!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > div:first-child > span,
+#root ._sectionHeading_14irx_1 > div:first-child > h2{
+  display:block!important;
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+}
+#root ._sectionHeading_14irx_1 > ._selectedPill_14irx_1,
+#root ._sectionHeading_14irx_1 > svg,
+#root ._sectionHeading_14irx_1 > button{
+  position:absolute!important;
+  right:0!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:2!important;
+}
+#root ._exportButtons_14irx_1{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+}
+#root ._exportButtons_14irx_1 > button,
+#root ._exportButtons_14irx_1 > label{
+  justify-content:center!important;
+  text-align:center!important;
+}
+`;
+
 
 })();
