@@ -193,5 +193,37 @@ section._editCard_14irx_1 > ._sectionHeading_14irx_1 > div h2{
 }
 `;
 
+s.textContent += `
+/* Mesailer tab: center each section title while preserving the right-side badge/icon. */
+#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"]{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  width:100%!important;
+  text-align:center!important;
+}
+#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] > div:first-child{
+  flex:1 1 100%!important;
+  width:100%!important;
+  min-width:0!important;
+  text-align:center!important;
+}
+#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] h2{
+  display:block!important;
+  width:100%!important;
+  margin:2px auto 0!important;
+  text-align:center!important;
+}
+#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] > [class*="_selectedPill_14irx_1"],
+#root [class*="_page_14irx_1"] > section[class*="_editCard_14irx_1"] > [class*="_sectionHeading_14irx_1"] > svg{
+  position:absolute!important;
+  right:0!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+}
+`;
+
 
 })();
