@@ -165,25 +165,25 @@ s.textContent += `
 }
 `;
 
-/* Day-edit popup: remove the duplicate shift pill; keep Kapat at the upper-right. */
+/* Day-edit popup: selected shift is duplicated in the header; keep only the close control there. */
 s.textContent += `
-[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"]{
-  position:relative!important;display:flex!important;align-items:flex-start!important;
-  justify-content:flex-start!important;gap:8px!important;padding-right:0!important;
+section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"]{
+  position:relative!important;display:block!important;min-height:38px!important;
+  margin-bottom:15px!important;padding:0 78px 0 0!important;
 }
-[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > span[class*="_selectedPill_14irx_1"]{
-  display:none!important;visibility:hidden!important;
+section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] > span{
+  display:none!important;
 }
-[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > button{
-  position:absolute!important;right:0!important;top:0!important;z-index:5!important;
-  display:inline-flex!important;white-space:nowrap!important;
+section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] > button{
+  position:absolute!important;right:0!important;top:0!important;
+  margin:0!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;white-space:nowrap!important;
 }
-[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] > div{
-  min-width:0!important;width:100%!important;padding-right:82px!important;
-  box-sizing:border-box!important;
+section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] > div{
+  width:100%!important;min-width:0!important;
 }
-[class*="_editCard_14irx_1"] [class*="_sectionHeading_14irx_1"] h2{
-  max-width:100%!important;overflow-wrap:anywhere!important;
+section[class*="_editCard_14irx_1"] > div[class*="_sectionHeading_14irx_1"] h2{
+  margin:2px 0 0!important;overflow-wrap:anywhere!important;
 }
 `;
 })();
