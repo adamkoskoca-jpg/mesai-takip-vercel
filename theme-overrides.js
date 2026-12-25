@@ -107,29 +107,7 @@ s.textContent += `
 
 
 s.textContent += `
-/* ===== Section headings, the only rule set. Edit here; do not append another block. =====
-   Eyebrow + title are centered on the card. A trailing icon sits at the right edge and
-   the title gets equal padding on both sides, so the icon never pushes it off-center. */
-#root [class*="_sectionHeading_"]{
-  display:block!important;position:relative!important;width:100%!important;
-  box-sizing:border-box!important;text-align:center!important;
-}
-#root [class*="_sectionHeading_"] > div:first-child{
-  display:block!important;width:100%!important;min-width:0!important;margin:0!important;
-  padding:0!important;box-sizing:border-box!important;text-align:center!important;
-}
-#root [class*="_sectionHeading_"]:has(> svg) > div:first-child{padding:0 30px!important}
-#root [class*="_sectionHeading_"] > div:first-child > span,
-#root [class*="_sectionHeading_"] > div:first-child > h2{
-  display:block!important;width:100%!important;text-align:center!important;
-  overflow-wrap:anywhere!important;text-wrap:balance;
-}
-#root [class*="_sectionHeading_"] > div:first-child > span{margin:0 auto!important}
-#root [class*="_sectionHeading_"] > div:first-child > h2{margin:3px auto 0!important}
-#root [class*="_sectionHeading_"] > svg{
-  position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;
-}
-#root [class*="_sectionHeading_"] > [class*="_selectedPill_"]{display:none!important}
+/* ===== Section headings: layout lives in assets/index-CvvbGW5U.css. ===== */
 /* Date row / month navigation under a title uses the full card width. */
 #root [class*="_sectionHeading_"] > div:not(:first-child){
   width:100%!important;max-width:100%!important;box-sizing:border-box!important;
