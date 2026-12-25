@@ -386,5 +386,77 @@ body.mt-sidebar-collapsed .mt-topbar{left:84px}
   .mt-fin-chart-bars{height:118px}
   .mt-fin-chart-bar{width:11px}
 }
+
+/* ===== ANA PLAN AŞAMA 4: Raporlar sayfası ===== */
+.mt-report[hidden]{display:none!important}
+.mt-report .mt-report-card{text-align:left}
+.mt-report .mt-report-card h2,.mt-report .mt-report-card h3{text-align:center}
+.mt-rep-filter{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.mt-rep-filter-label{display:flex;flex-direction:column;gap:5px;width:100%;max-width:420px;font-size:12px;font-weight:650;color:#64748B;text-align:left}
+.mt-rep-select{width:100%;min-height:42px;border:1px solid #E5EAF1;border-radius:10px;padding:0 12px;background:#fff;color:#172B4D;font:inherit;font-size:14px;box-sizing:border-box}
+.mt-rep-select:focus{outline:0;border-color:#3478F6;box-shadow:0 0 0 3px rgba(52,120,246,.2)}
+.mt-rep-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:#64748B;text-align:center}
+.mt-rep-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mt-rep-stat{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;text-align:center;min-width:0}
+.mt-rep-stat small{display:block;font-size:11px;font-weight:600;color:#64748B}
+.mt-rep-stat b{display:block;margin-top:5px;font-size:16px;color:#172B4D;overflow-wrap:anywhere}
+.mt-rep-stat b.is-good{color:#16A477}
+.mt-rep-stat b.is-warn{color:#E99A35}
+.mt-rep-stat.is-muted b{font-size:13px;color:#64748B}
+.mt-rep-stat-note{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:#64748B}
+.mt-rep-section-title{margin:18px 0 8px;font-size:14px;font-weight:650;color:#172B4D;text-align:center}
+.mt-rep-dist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.mt-rep-dist-box{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;text-align:center;min-width:0;border-top:3px solid #3478F6}
+.mt-rep-dist-box.is-day{border-top-color:#3478F6}
+.mt-rep-dist-box.is-night{border-top-color:#7C5CFC}
+.mt-rep-dist-box.is-weekend{border-top-color:#E99A35}
+.mt-rep-dist-box.is-leave{border-top-color:#16A477}
+.mt-rep-dist-box small{display:block;font-size:11px;font-weight:600;color:#64748B}
+.mt-rep-dist-box b{display:block;margin-top:5px;font-size:17px;color:#172B4D}
+.mt-rep-actions{display:flex;justify-content:center;margin-top:14px}
+.mt-rep-empty{padding:18px 14px;border:1px dashed #D6DEE8;border-radius:12px;background:#F7F9FC;color:#64748B;font-size:13px;text-align:center;margin-top:10px}
+.mt-rep-empty p{margin:0}
+.mt-rep-error{color:#DC4C4C}
+.mt-rep-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt-rep-compare-box{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;min-width:0}
+.mt-rep-compare-box h4{margin:0 0 8px;text-align:center;font-size:13px;color:#172B4D}
+.mt-rep-compare-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid #E5EAF1;font-size:13px}
+.mt-rep-compare-row:first-of-type{border-top:0}
+.mt-rep-compare-row span{color:#64748B}
+.mt-rep-compare-row b{color:#172B4D;overflow-wrap:anywhere;text-align:right}
+.mt-rep-compare-row b.is-good{color:#16A477}
+.mt-rep-compare-row b.is-warn{color:#E99A35}
+.mt-rep-chart-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:14px;padding-bottom:4px}
+.mt-rep-chart{display:flex;align-items:flex-end;gap:10px;min-width:760px;height:210px;padding:8px 4px 0;border-bottom:1px solid #E5EAF1;box-sizing:border-box}
+.mt-rep-chart-col{flex:1 1 0;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.mt-rep-chart-val{font-size:11px;font-weight:650;color:#64748B;white-space:nowrap}
+.mt-rep-chart-track{display:flex;align-items:flex-end;justify-content:center;height:150px;width:100%}
+.mt-rep-chart-bar{width:24px;max-width:70%;border-radius:6px 6px 0 0;background:#3478F6;min-height:2px}
+.mt-rep-chart-bar.is-over{background:#16A477}
+.mt-rep-chart-bar.is-under{background:#E99A35}
+.mt-rep-chart-none{display:block;width:24px;max-width:70%;height:0;border-top:2px dashed #D6DEE8}
+.mt-rep-chart-label{font-size:11px;font-weight:600;color:#64748B;white-space:nowrap}
+.mt-rep-legend{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;font-size:12px;color:#64748B}
+.mt-rep-legend span{display:inline-flex;align-items:center;gap:5px}
+.mt-rep-legend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.mt-rep-legend i.is-over{background:#16A477}
+.mt-rep-legend i.is-under{background:#E99A35}
+.mt-rep-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border:1px solid #E5EAF1;border-radius:12px}
+.mt-rep-table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.mt-rep-table th{text-align:left;padding:10px 12px;background:#F7F9FC;color:#64748B;font-size:11.5px;font-weight:650;white-space:nowrap}
+.mt-rep-table td{padding:10px 12px;border-top:1px solid #E5EAF1;color:#172B4D;vertical-align:middle;white-space:nowrap}
+.mt-rep-table td.is-period{font-weight:600;white-space:normal;min-width:150px}
+.mt-rep-table td.is-good{color:#16A477;font-weight:650}
+.mt-rep-table td.is-warn{color:#E99A35;font-weight:650}
+.mt-rep-table tr.is-selected td{background:#EEF4FF}
+@media (max-width:700px){
+  .mt-rep-filter-label{max-width:none}
+  .mt-rep-stats{grid-template-columns:1fr}
+  .mt-rep-dist{grid-template-columns:1fr}
+  .mt-rep-compare-grid{grid-template-columns:1fr}
+  .mt-rep-actions .mt-btn{width:100%}
+  .mt-rep-chart{height:190px}
+  .mt-rep-chart-track{height:132px}
+}
 `;
 })();
