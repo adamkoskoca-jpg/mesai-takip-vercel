@@ -267,7 +267,76 @@ Deno.serve(async (req: Request) => {
     };
 
     const question = safeMessages[safeMessages.length - 1].content;
-    const parsed = buildDeterministicReply(question, context, safeMessages);
+
+    // Gemini Interactions API is the primary language model. The deterministic
+    // assistant remains the automatic fallback if the key, API, or response fails.
+    let parsed: any = null;
+    const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
+    if (geminiApiKey) {
+      try {
+        const systemRules = [
+          "Sen Mesai Takip uygulamasının Türkçe yapay zekâ asistanısın.",
+          "Yalnızca aşağıdaki JSON biçiminde yanıt ver: {\"answer\": string, \"action\": object|null}. JSON dışında hiçbir metin yazma.",
+          "Kullanıcının sorusuna doğal, kısa ve doğru Türkçe cevap ver. Kullanıcının kendi kayıtlarını ve verilen bağlamı esas al; veri uydurma.",
+          "Kullanıcı bir kayıt ekleme, değiştirme veya silme istediğinde gerekli bilgiler eksikse tek bir net soru sor ve action=null döndür.",
+          "İşlem için yeterli bilgi varsa action alanına yalnızca desteklenen tür ve payload üret. Türler: leave_create, overtime_add, shift_move_preview, shift_upsert, meal_upsert, income_expense_create, attendance_update, shift_delete, leave_update, leave_delete, income_expense_update, income_expense_delete, work_rule_update.",
+          "Tarihleri YYYY-MM-DD biçiminde üret. Vardiya türleri day/night/off; izin türleri annual/excuse/unpaid/other olmalı.",
+          "Silme veya değiştirme işlemlerini kendin gerçekleştirme. Sadece taslak action döndür; uygulama ayrıca kullanıcı onayı isteyecektir.",
+          "Kullanıcı açıkça istemedikçe hiçbir kaydı silme/değiştirme/ekleme. Sadece bilgi sorularında action=null döndür.",
+          "Belirsiz bir talebi işlem gibi yorumlama. Örneğin 'bugün izinliyim' ifadesi izin kaydı oluşturma isteği değildir; 'bugün için izin yaz' açık bir kayıt isteğidir.",
+          "Aylık uygulama hedefini kanuni fazla mesai sınırı gibi sunma. Hukuki konularda bağlamdaki mevzuat bilgisini kullan ve kesin olmayan konularda kesin hüküm verme.",
+          "İşlem türü veya payload doğrulanamıyorsa action=null döndür."
+        ].join("\\n");
+        const prompt = [
+          systemRules,
+          "KULLANICI VE UYGULAMA BAĞLAMI:",
+          JSON.stringify(context),
+          "SON KONUŞMA:",
+          JSON.stringify(safeMessages),
+          "YALNIZCA JSON DÖNDÜR."
+        ].join("\\n\\n");
+        const geminiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": geminiApiKey
+          },
+          body: JSON.stringify({
+            model: "gemini-4-hydrogen",
+            store: false,
+            input: prompt
+          }),
+          signal: AbortSignal.timeout(25000)
+        });
+        if (!geminiResponse.ok) {
+          const detail = await geminiResponse.text();
+          throw new Error("Gemini API HTTP " + geminiResponse.status + ": " + detail.slice(0, 500));
+        }
+        const geminiData = await geminiResponse.json();
+        const outputText = typeof geminiData.output_text === "string"
+          ? geminiData.output_text
+          : (Array.isArray(geminiData.steps) ? geminiData.steps
+              .filter((step: any) => step?.type === "model_output")
+              .flatMap((step: any) => Array.isArray(step.content) ? step.content : [])
+              .filter((part: any) => part?.type === "text" && typeof part.text === "string")
+              .map((part: any) => part.text)
+              .join("\\n") : "");
+        if (!outputText) throw new Error("Gemini boş yanıt döndürdü.");
+        const jsonText = outputText.trim().replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
+        const firstBrace = jsonText.indexOf("{");
+        const lastBrace = jsonText.lastIndexOf("}");
+        if (firstBrace < 0 || lastBrace <= firstBrace) throw new Error("Gemini yanıtında JSON bulunamadı.");
+        const candidate = JSON.parse(jsonText.slice(firstBrace, lastBrace + 1));
+        if (!candidate || typeof candidate.answer !== "string") throw new Error("Gemini yanıt şeması geçersiz.");
+        parsed = candidate;
+      } catch (geminiError) {
+        console.error("Gemini primary failed; deterministic fallback activated:", geminiError instanceof Error ? geminiError.message : String(geminiError));
+      }
+    } else {
+      console.error("GEMINI_API_KEY is not configured; deterministic fallback activated.");
+    }
+
+    if (!parsed) parsed = buildDeterministicReply(question, context, safeMessages);
     const answer = typeof parsed?.answer === "string" ? parsed.answer.slice(0, 3500) : "İsteğinizi anlayamadım. Lütfen daha açık yazın.";
     const action = cleanAction(parsed?.action);
     if (!action) return json({ answer });
