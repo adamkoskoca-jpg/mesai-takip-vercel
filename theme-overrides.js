@@ -226,4 +226,40 @@ s.textContent += `
 `;
 
 
+
+/* App-wide section-title alignment: center headings, keep controls at the edges. */
+#root [class*="_sectionHeading_14irx_1"]{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;width:100%!important;text-align:center!important;
+}
+#root [class*="_sectionHeading_14irx_1"] h1,
+#root [class*="_sectionHeading_14irx_1"] h2,
+#root [class*="_sectionHeading_14irx_1"] h3{
+  text-align:center!important;margin-left:auto!important;margin-right:auto!important;
+}
+#income-expense-overlay .ie-head,
+#overtime-page-overlay .op-head,
+#leave-page-overlay .lp-head,
+#mesai-center .head{
+  position:relative!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;text-align:center!important;
+}
+#income-expense-overlay .ie-head h1,
+#income-expense-overlay .ie-head h2,
+#overtime-page-overlay .op-head h1,
+#overtime-page-overlay .op-head h2,
+#leave-page-overlay .lp-head h1,
+#leave-page-overlay .lp-head h2,
+#mesai-center .head h1,
+#mesai-center .head h2{
+  flex:1 1 100%!important;width:100%!important;
+  margin-left:auto!important;margin-right:auto!important;text-align:center!important;
+}
+#income-expense-overlay .ie-head button,
+#overtime-page-overlay .op-head button,
+#leave-page-overlay .lp-head button{
+  position:absolute!important;right:12px!important;top:50%!important;
+  transform:translateY(-50%)!important;
+}
+
 })();
