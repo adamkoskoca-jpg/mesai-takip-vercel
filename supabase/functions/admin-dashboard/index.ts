@@ -1,5 +1,52 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+const RATE_LIMIT_MAX = 60;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const MAX_PAGE_SIZE = 100;
+const DEFAULT_PAGE_SIZE = 50;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ALLOWED_ACTIONS = new Set([
+  "overview", "user_action", "create_announcement", "toggle_announcement",
+  "security", "announcements", "timesheets", "update_feedback",
+]);
+const USER_OPERATIONS = new Set(["block", "block_temp", "save_note", "unblock", "reset_password"]);
+// Sayaç örnek (instance) belleğinde tutulur; örnek başına 60 istek/dakika sınırıdır.
+const rateBuckets = new Map<string, { start: number; count: number }>();
+function hitRateLimit(key: string): { allowed: boolean; retryAfter: number } {
+  const now = Date.now();
+  if (rateBuckets.size > 2000) {
+    for (const [k, v] of rateBuckets) {
+      if (now - v.start >= RATE_LIMIT_WINDOW_MS) rateBuckets.delete(k);
+    }
+  }
+  const entry = rateBuckets.get(key);
+  if (!entry || now - entry.start >= RATE_LIMIT_WINDOW_MS) {
+    rateBuckets.set(key, { start: now, count: 1 });
+    return { allowed: true, retryAfter: 0 };
+  }
+  entry.count += 1;
+  if (entry.count > RATE_LIMIT_MAX) {
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.start + RATE_LIMIT_WINDOW_MS - now) / 1000)) };
+  }
+  return { allowed: true, retryAfter: 0 };
+}
+function parsePagination(body: Record<string, any>, defaultPageSize = DEFAULT_PAGE_SIZE): { page: number; pageSize: number; error: string | null } {
+  const rawPage = body.page;
+  const rawSize = body.page_size;
+  if (typeof rawPage === "boolean" || typeof rawSize === "boolean") {
+    return { page: 1, pageSize: defaultPageSize, error: "Sayfa bilgileri geçersiz." };
+  }
+  const page = rawPage === undefined || rawPage === null || rawPage === "" ? 1 : Number(rawPage);
+  const pageSize = rawSize === undefined || rawSize === null || rawSize === "" ? defaultPageSize : Number(rawSize);
+  if (!Number.isInteger(page) || page < 1) return { page: 1, pageSize: defaultPageSize, error: "Sayfa numarası 1 veya daha büyük bir tam sayı olmalı." };
+  if (page > 100000) return { page: 1, pageSize: defaultPageSize, error: "Sayfa numarası çok büyük." };
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    return { page: 1, pageSize: defaultPageSize, error: `Sayfa boyutu 1 ile ${MAX_PAGE_SIZE} arasında bir tam sayı olmalı.` };
+  }
+  return { page, pageSize, error: null };
+}
+const hasPagingParams = (body: Record<string, any>) => body.page !== undefined || body.page_size !== undefined;
+
 const ALLOWED_ORIGINS = new Set([
   "https://mesaitakip.net.tr",
   "https://www.mesaitakip.net.tr",
@@ -17,37 +64,62 @@ Deno.serve(async (req) => {
     "Vary": "Origin",
   };
   if (ALLOWED_ORIGINS.has(requestOrigin)) cors["Access-Control-Allow-Origin"] = requestOrigin;
-  const respond = (body: unknown, status = 200) =>
+  const respond = (body: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
     new Response(JSON.stringify(body), {
       status,
-      headers: { ...cors, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders },
     });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return respond({ error: "Yalnızca POST istekleri kabul edilir." }, 405);
+  const forwarded = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  const clientIp = forwarded || (req.headers.get("x-real-ip") || "").trim() || "bilinmeyen";
+  const ipLimit = hitRateLimit("ip:" + clientIp);
+  if (!ipLimit.allowed) {
+    return respond({ error: "Çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin." }, 429, { "Retry-After": String(ipLimit.retryAfter) });
+  }
   try {
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const url = Deno.env.get("SUPABASE_URL");
+    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !anon || !service) {
+      console.error("admin-dashboard yapılandırması eksik");
+      return respond({ error: "Sunucu yapılandırması eksik. Lütfen yöneticinize bildirin." }, 500);
+    }
+    const authMatch = (req.headers.get("Authorization") || "").match(/^Bearer\s+(\S+)$/i);
+    const token = authMatch ? authMatch[1] : "";
+    if (!token) return respond({ error: "Oturum doğrulanamadı. Lütfen yeniden giriş yap." }, 401);
     const authClient = createClient(url, anon);
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
-    const actor = authData.user;
-    if (authError || !actor) return respond({ error: "Oturum geçersiz. Lütfen yeniden giriş yap." }, 401);
+    const actor = authData?.user || null;
+    if (authError || !actor) return respond({ error: "Oturum geçersiz veya süresi dolmuş. Lütfen yeniden giriş yap." }, 401);
     if (actor.app_metadata?.role !== "admin") return respond({ error: "Yönetici yetkisi gerekli." }, 403);
+    const userLimit = hitRateLimit("user:" + actor.id);
+    if (!userLimit.allowed) {
+      return respond({ error: "Çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin." }, 429, { "Retry-After": String(userLimit.retryAfter) });
+    }
 
     const db = createClient(url, service);
-    const body = await req.json().catch(() => ({}));
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+      return respond({ error: "İstek gövdesi geçersiz. Lütfen geçerli bir JSON gönderin." }, 400);
+    }
+    const body = rawBody as Record<string, any>;
+    if (typeof body.action !== "string" || !ALLOWED_ACTIONS.has(body.action)) {
+      return respond({ error: "Bilinmeyen işlem adı. Lütfen desteklenen bir işlem seçin." }, 400);
+    }
     const audit = async (action: string, targetUserId: string | null, targetEmail: string | null, details: Record<string, unknown> = {}) => {
       const { error } = await db.from("admin_audit_log").insert({
         actor_user_id: actor.id, action, target_user_id: targetUserId,
         target_email: targetEmail, details,
       });
-      if (error) console.error("audit log error", error);
+      if (error) console.error("audit log error:", error.message || String(error));
     };
 
     if (body.action === "user_action") {
       const userId = String(body.user_id || "");
       const operation = String(body.operation || "");
-      if (!userId) return respond({ error: "Kullanıcı seçilmedi." }, 400);
+      if (!operation || !USER_OPERATIONS.has(operation)) return respond({ error: "Geçersiz kullanıcı işlemi." }, 400);
+      if (!UUID_PATTERN.test(userId)) return respond({ error: "Kullanıcı seçilmedi veya kullanıcı kimliği geçersiz." }, 400);
       if (userId === actor.id) return respond({ error: "Kendi yönetici hesabınızı bu panelden engelleyemezsiniz." }, 400);
 
       const { data: targetData, error: targetError } = await db.auth.admin.getUserById(userId);
@@ -99,7 +171,13 @@ Deno.serve(async (req) => {
       const title = String(body.title || "").trim().slice(0, 120);
       const message = String(body.message || "").trim().slice(0, 2000);
       const targetUserId = body.target_user_id ? String(body.target_user_id) : null;
-      const expiresAt = body.expires_at ? new Date(body.expires_at).toISOString() : null;
+      if (targetUserId && !UUID_PATTERN.test(targetUserId)) return respond({ error: "Hedef kullanıcı kimliği geçersiz." }, 400);
+      let expiresAt: string | null = null;
+      if (body.expires_at !== undefined && body.expires_at !== null && body.expires_at !== "") {
+        const parsedExpiry = new Date(body.expires_at);
+        if (Number.isNaN(parsedExpiry.getTime())) return respond({ error: "Bitiş tarihi geçersiz." }, 400);
+        expiresAt = parsedExpiry.toISOString();
+      }
       if (title.length < 3 || message.length < 5) return respond({ error: "Başlık en az 3, duyuru metni en az 5 karakter olmalı." }, 400);
       if (targetUserId) {
         const { data: targetData, error: targetError } = await db.auth.admin.getUserById(targetUserId);
@@ -117,7 +195,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "toggle_announcement") {
       const id = String(body.id || "");
-      if (!id) return respond({ error: "Duyuru seçilmedi." }, 400);
+      if (!UUID_PATTERN.test(id)) return respond({ error: "Duyuru seçilmedi veya duyuru kimliği geçersiz." }, 400);
       const { data: current, error: readError } = await db.from("admin_announcements").select("id,is_active,title,target_user_id").eq("id", id).single();
       if (readError) throw readError;
       const { data, error } = await db.from("admin_announcements").update({ is_active: !current.is_active }).eq("id", id).select().single();
@@ -152,25 +230,51 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "announcements") {
-      const { data, error } = await db.from("admin_announcements").select("*").order("created_at", { ascending: false }).limit(200);
+      const paging = parsePagination(body);
+      if (paging.error) return respond({ error: paging.error }, 400);
+      const rangeFrom = (paging.page - 1) * paging.pageSize;
+      const rangeTo = rangeFrom + paging.pageSize - 1;
+      const { data, error, count } = await db.from("admin_announcements").select("*", { count: "exact" }).order("created_at", { ascending: false }).range(rangeFrom, rangeTo);
       if (error) throw error;
       const { data: authUsers, error: usersError } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
       if (usersError) throw usersError;
       const userMap = new Map((authUsers.users || []).map((u: any) => [u.id, u.email || ""]));
-      return respond({ announcements: (data || []).map((x: any) => ({ ...x, target_email: x.target_user_id ? userMap.get(x.target_user_id) || "" : null })) });
+      const total = count ?? (data || []).length;
+      return respond({
+        announcements: (data || []).map((x: any) => ({ ...x, target_email: x.target_user_id ? userMap.get(x.target_user_id) || "" : null })),
+        page: paging.page, page_size: paging.pageSize, total,
+        total_pages: Math.max(1, Math.ceil(total / paging.pageSize)),
+      });
     }
 
     if (body.action === "timesheets") {
       const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+      if (body.from !== undefined && body.from !== null && body.from !== "" && !datePattern.test(String(body.from))) {
+        return respond({ error: "Başlangıç tarihi YYYY-AA-GG biçiminde olmalı." }, 400);
+      }
+      if (body.to !== undefined && body.to !== null && body.to !== "" && !datePattern.test(String(body.to))) {
+        return respond({ error: "Bitiş tarihi YYYY-AA-GG biçiminde olmalı." }, 400);
+      }
+      if (body.user_id && !UUID_PATTERN.test(String(body.user_id))) return respond({ error: "Kullanıcı filtresi geçersiz." }, 400);
+      let paging: { page: number; pageSize: number } | null = null;
+      if (hasPagingParams(body)) {
+        const parsed = parsePagination(body);
+        if (parsed.error) return respond({ error: parsed.error }, 400);
+        paging = { page: parsed.page, pageSize: parsed.pageSize };
+      }
       const from = datePattern.test(String(body.from || "")) ? String(body.from) : new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
       const to = datePattern.test(String(body.to || "")) ? String(body.to) : new Date().toISOString().slice(0, 10);
       if (from > to) return respond({ error: "Başlangıç tarihi bitiş tarihinden sonra olamaz." }, 400);
+      const columns = "id,user_id,work_date,shift_type,work_duration_hours,extra_shift_hours,meal_allowance,attended,note,extra_shift_type";
       let query = db.from("shift_days")
-        .select("id,user_id,work_date,shift_type,work_duration_hours,extra_shift_hours,meal_allowance,attended,note,extra_shift_type")
+        .select(columns, paging ? { count: "exact" } : {})
         .gte("work_date", from).lte("work_date", to)
-        .order("work_date", { ascending: false }).limit(2000);
+        .order("work_date", { ascending: false });
+      query = paging
+        ? query.range((paging.page - 1) * paging.pageSize, paging.page * paging.pageSize - 1)
+        : query.limit(2000);
       if (body.user_id) query = query.eq("user_id", String(body.user_id));
-      const [{ data: days, error: daysError }, { data: profiles, error: profilesError }, { data: authUsers, error: authUsersError }] = await Promise.all([
+      const [{ data: days, error: daysError, count: daysCount }, { data: profiles, error: profilesError }, { data: authUsers, error: authUsersError }] = await Promise.all([
         query,
         db.from("user_profiles").select("user_id,username,display_name"),
         db.auth.admin.listUsers({ page: 1, perPage: 1000 }),
@@ -185,11 +289,16 @@ Deno.serve(async (req) => {
         const auth: any = authMap.get(x.user_id) || {};
         return { ...x, name: profile.display_name || auth.user_metadata?.full_name || "", username: profile.username || "", email: auth.email || "" };
       });
+      if (paging) {
+        const total = daysCount ?? rows.length;
+        return respond({ rows, from, to, total, truncated: false, page: paging.page, page_size: paging.pageSize, total_pages: Math.max(1, Math.ceil(total / paging.pageSize)) });
+      }
       return respond({ rows, from, to, total: rows.length, truncated: rows.length === 2000 });
     }
 
     if (body.action === "update_feedback") {
       if (!["Yeni", "İnceleniyor", "Çözüldü"].includes(body.status)) return respond({ error: "Durum geçersiz." }, 400);
+      if (!UUID_PATTERN.test(String(body.id || ""))) return respond({ error: "Mesaj seçilmedi veya mesaj kimliği geçersiz." }, 400);
       const { data, error } = await db.from("user_feedback")
         .update({ status: body.status, admin_note: String(body.note || "").slice(0, 1000) || null })
         .eq("id", body.id).select().single();
@@ -198,6 +307,8 @@ Deno.serve(async (req) => {
       return respond({ data });
     }
 
+    const paging = parsePagination(body);
+    if (paging.error) return respond({ error: paging.error }, 400);
     const [
       { data: authUsers, error: usersError },
       { data: profiles, error: profilesError },
@@ -219,7 +330,7 @@ Deno.serve(async (req) => {
 
     const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
     const noteMap = new Map((notes || []).map((n: any) => [n.user_id, n]));
-    const users = (authUsers.users || []).map((u: any) => {
+    const allUsers = (authUsers.users || []).map((u: any) => {
       const p: any = profileMap.get(u.id) || {};
       const banned = !!u.banned_until && new Date(u.banned_until).getTime() > Date.now();
       return {
@@ -231,22 +342,27 @@ Deno.serve(async (req) => {
         admin_note_updated_at: noteMap.get(u.id)?.updated_at || null,
       };
     });
-    const userMap = new Map(users.map((u: any) => [u.id, u]));
+    const userMap = new Map(allUsers.map((u: any) => [u.id, u]));
     const messages = (feedback || []).map((f: any) => ({
       ...f, user: userMap.get(f.user_id) || { email: "Kullanıcı bulunamadı" },
     }));
-    const blockedCount = users.filter((u: any) => u.banned).length;
+    const totalUsers = allUsers.length;
+    const blockedCount = allUsers.filter((u: any) => u.banned).length;
+    const pageStart = (paging.page - 1) * paging.pageSize;
+    const users = allUsers.slice(pageStart, pageStart + paging.pageSize);
     return respond({
       users, messages, logs: logs || [],
       stats: {
-        totalUsers: users.length, blockedUsers: blockedCount,
-        activeUsers: users.length - blockedCount,
+        totalUsers, blockedUsers: blockedCount,
+        activeUsers: totalUsers - blockedCount,
         totalMessages: messages.length,
         newMessages: messages.filter((m: any) => m.status === "Yeni" || !m.status).length,
       },
+      page: paging.page, page_size: paging.pageSize, total: totalUsers,
+      total_pages: Math.max(1, Math.ceil(totalUsers / paging.pageSize)),
     });
   } catch (error) {
-    console.error(error);
-    return respond({ error: "İşlem tamamlanamadı. Sunucu kayıtlarını kontrol edin." }, 500);
+    console.error("admin-dashboard error:", error instanceof Error ? error.message : String(error));
+    return respond({ error: "İşlem tamamlanamadı. Lütfen tekrar deneyin. Sorun sürerse yöneticinize bildirin." }, 500);
   }
 });
