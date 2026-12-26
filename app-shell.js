@@ -233,8 +233,7 @@
     extra.appendChild(toolbar);
 
     const panels = [
-      { key: "home", title: "Hızlı erişim", buttons: [["Vardiya takvimini aç", "vardiya"], ["Finans sayfasını aç", "finans"], ["Raporları aç", "raporlar"]] },
-      { key: "asistan", assistant: true, title: "Mesai Takip Asistanı", text: "Asistan; takvim, mesai, izin ve gelir-gider işlemlerini onayınızla hazırlar. Sohbet geçmişi bu cihazda saklanır." }
+      { key: "home", title: "Hızlı erişim", buttons: [["Vardiya takvimini aç", "vardiya"], ["Finans sayfasını aç", "finans"], ["Raporları aç", "raporlar"]] }
     ];
     panels.forEach((cfg) => {
       const panel = el("section", "mt-card mt-panel");
