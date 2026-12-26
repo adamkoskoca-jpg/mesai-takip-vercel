@@ -165,9 +165,9 @@
     return list;
   }
 
-  function periodTarget(startStr, endStr) {
-    const startDay = settings.payrollStartDay;
-    const target = settings.monthlyTargetHours;
+  function periodTarget(startStr, endStr, cfg) {
+    const startDay = cfg.payrollStartDay;
+    const target = cfg.monthlyTargetHours;
     const start = parseDate(startStr);
     const end = parseDate(endStr);
     if (!start || !end) return 0;
@@ -186,8 +186,8 @@
     return total;
   }
 
-  function holidayDeduction(startStr, endStr) {
-    return holidays.reduce((sum, row) => {
+  function holidayDeduction(startStr, endStr, holidayRows) {
+    return holidayRows.reduce((sum, row) => {
       const date = String(row.holiday_date || "").slice(0, 10);
       if (!date || date < startStr || date > endStr) return sum;
       const d = parseDate(date);
@@ -207,9 +207,9 @@
     return 0;
   }
 
-  function leaveDatesInPeriod(startStr, endStr) {
+  function leaveDatesInPeriod(startStr, endStr, leavesRows) {
     const dates = new Set();
-    leaves.forEach((leave) => {
+    leavesRows.forEach((leave) => {
       const leaveStart = String(leave.start_date || "").slice(0, 10);
       const leaveEnd = String(leave.end_date || "").slice(0, 10);
       if (!leaveStart || !leaveEnd || leaveEnd < startStr || leaveStart > endStr) return;
@@ -224,12 +224,17 @@
     return dates;
   }
 
-  function periodMetrics(period) {
+  function calculatePeriod(period, data) {
+    const cfg = data.settings || {};
+    const recordsData = data.records || [];
+    const leavesData = data.leaves || [];
+    const holidayRows = data.holidays || [];
+    const salary = data.salary || readSalary();
     const startStr = period.startStr;
     const endStr = period.endStr;
-    const inRange = records.filter((r) => r.date >= startStr && r.date <= endStr);
-    const target = periodTarget(startStr, endStr);
-    const holidayDed = holidayDeduction(startStr, endStr);
+    const inRange = recordsData.filter((r) => r.date >= startStr && r.date <= endStr);
+    const target = periodTarget(startStr, endStr, cfg);
+    const holidayDed = holidayDeduction(startStr, endStr, holidayRows);
     const leaveHours = annualLeaveHours(startStr, endStr);
 
     let workHours = 0;
@@ -240,7 +245,7 @@
     let dayCount = 0;
     let nightCount = 0;
     let weekendCount = 0;
-    const leaveDates = leaveDatesInPeriod(startStr, endStr);
+    const leaveDates = leaveDatesInPeriod(startStr, endStr, leavesData);
 
     inRange.forEach((r) => {
       const d = parseDate(r.date);
@@ -270,10 +275,8 @@
     const balance = totalHours + leaveHours - (target - holidayDed);
     const overtime = Math.max(0, balance);
     const remaining = Math.max(0, -balance);
-    const salary = readSalary();
-    const hourly = settings.monthlyTargetHours > 0
-      ? salary.salary / settings.monthlyTargetHours
-      : 0;
+    const monthlyTarget = Number(cfg.monthlyTargetHours) || 0;
+    const hourly = monthlyTarget > 0 ? salary.salary / monthlyTarget : 0;
     const overtimePay = overtime * hourly * salary.mult;
     const estimatedSalary = salary.hasSalary ? salary.salary + overtimePay : null;
     const totalEarnings = salary.hasSalary ? salary.salary + overtimePay + mealTotal : null;
@@ -305,6 +308,16 @@
       totalEarnings,
       hasData
     };
+  }
+
+  function periodMetrics(period) {
+    return calculatePeriod(period, {
+      records,
+      leaves,
+      holidays,
+      settings,
+      salary: readSalary()
+    });
   }
 
   function csvCell(value) {
@@ -1002,6 +1015,13 @@
       }
     }).observe(document.body, { attributes: true, attributeFilter: ["data-mt-view"] });
   } catch (_) {}
+
+  window.__mesaiReportEngine = {
+    calculatePeriod,
+    buildPeriods,
+    periodStartFor,
+    readSalary
+  };
 
   ensureMounted();
 })();

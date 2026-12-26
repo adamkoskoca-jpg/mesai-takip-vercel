@@ -458,5 +458,73 @@ body.mt-sidebar-collapsed .mt-topbar{left:84px}
   .mt-rep-chart{height:190px}
   .mt-rep-chart-track{height:132px}
 }
+
+/* ===== ANA PLAN AŞAMA 5: Ana Sayfa akıllı panel ===== */
+.mt-home[hidden]{display:none!important}
+body.mt-home-dashboard-on[data-mt-view="home"] #root main[class*="_page_"] [data-mt-sec="today"]{display:none!important}
+.mt-home .mt-home-card{text-align:left}
+.mt-home .mt-home-card h2,.mt-home .mt-home-card h3{text-align:center}
+.mt-home-period-label{margin:0 0 4px;font-size:12px;font-weight:600;color:#64748B;text-align:center}
+.mt-home-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:#64748B;text-align:center}
+.mt-home-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt-home-stat{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;text-align:center;min-width:0}
+.mt-home-stat small{display:block;font-size:11px;font-weight:600;color:#64748B}
+.mt-home-stat b{display:block;margin-top:5px;font-size:16px;color:#172B4D;overflow-wrap:anywhere}
+.mt-home-stat b.is-good{color:#16A477}
+.mt-home-stat b.is-warn{color:#E99A35}
+.mt-home-stat.is-muted b{font-size:13px;color:#64748B}
+.mt-home-stat-note{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:#64748B}
+.mt-home-today{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:14px;text-align:left}
+.mt-home-today-badge{display:inline-flex;align-items:center;justify-content:center;min-width:76px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.mt-home-today-badge.is-work{background:#EEF4FF;color:#1D4ED8}
+.mt-home-today-badge.is-holiday{background:#FFF4E5;color:#B45309}
+.mt-home-today-badge.is-off{background:#E7F6EF;color:#0F7A58}
+.mt-home-today-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mt-home-today-info strong{font-size:15px;color:#172B4D}
+.mt-home-today-info span{font-size:13px;color:#64748B}
+.mt-home-next{margin-top:12px;padding:12px 14px;border:1px solid #E5EAF1;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.mt-home-next small{font-size:11px;font-weight:600;color:#64748B}
+.mt-home-next strong{font-size:15px;color:#172B4D}
+.mt-home-countdown{font-size:13px;font-weight:650;color:#3478F6}
+.mt-home-change-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt-home-change-box{background:#F7F9FC;border:1px solid #E5EAF1;border-radius:12px;padding:12px;min-width:0;text-align:center}
+.mt-home-change-box>small{display:block;font-size:11px;font-weight:600;color:#64748B}
+.mt-home-change-value{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;font-size:16px;overflow-wrap:anywhere}
+.mt-home-change-value.is-good{color:#16A477}
+.mt-home-change-value.is-warn{color:#E99A35}
+.mt-home-change-value.is-neutral{color:#64748B}
+.mt-home-change-arrow{font-size:11px;line-height:1}
+.mt-home-change-arrow.is-good{color:#16A477}
+.mt-home-change-arrow.is-warn{color:#E99A35}
+.mt-home-change-arrow.is-neutral{color:#64748B}
+.mt-home-change-note{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:#64748B}
+.mt-home-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;margin-top:14px;padding:6px 2px 0;border-bottom:1px solid #E5EAF1;box-sizing:border-box}
+.mt-home-chart-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.mt-home-chart-val{font-size:11px;font-weight:650;color:#64748B}
+.mt-home-chart-track{display:flex;align-items:flex-end;justify-content:center;height:105px;width:100%}
+.mt-home-chart-bar{display:block;width:24px;max-width:72%;border-radius:6px 6px 0 0;background:#3478F6}
+.mt-home-chart-col.is-today .mt-home-chart-bar{background:#16A477}
+.mt-home-chart-zero{display:block;width:20px;max-width:64%;height:0;border-top:2px dashed #D6DEE8}
+.mt-home-chart-day{font-size:10.5px;font-weight:600;color:#64748B;white-space:nowrap}
+.mt-home-chart-date{font-size:10px;color:#94A3B8;line-height:1.2}
+.mt-home-chart-col.is-today .mt-home-chart-day{color:#3478F6}
+.mt-home-empty{padding:18px 14px;border:1px dashed #D6DEE8;border-radius:12px;background:#F7F9FC;color:#64748B;font-size:13px;text-align:center;margin-top:10px}
+.mt-home-empty p{margin:0}
+.mt-home-empty-note{margin-top:5px!important;font-size:12px;line-height:1.5}
+.mt-home-empty .mt-btn{margin-top:12px}
+.mt-home-error{color:#DC4C4C}
+@media (max-width:900px){
+  .mt-home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .mt-home-stats{grid-template-columns:1fr}
+  .mt-home-change-grid{grid-template-columns:1fr}
+  .mt-home-empty .mt-btn{width:100%}
+  .mt-home-chart{height:150px;gap:4px}
+  .mt-home-chart-track{height:90px}
+  .mt-home-chart-bar{width:18px}
+  .mt-home-chart-val{font-size:10px}
+  .mt-home-chart-day{font-size:10px}
+}
 `;
 })();
