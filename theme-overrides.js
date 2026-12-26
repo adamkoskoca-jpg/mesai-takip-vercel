@@ -573,6 +573,7 @@ button.mt-shift-day:active{transform:scale(.97)}
 .mt-shift-day.is-today{outline:2px solid var(--mt-brand-strong);outline-offset:-3px;font-weight:700}
 .mt-shift-day-num{font-size:13px;font-weight:700;line-height:1.1}
 .mt-shift-day-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:2px 5px;border-radius:999px;background:var(--mt-muted);color:#fff;font-size:9px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-shift-day-time{max-width:100%;font-size:9px;font-weight:600;line-height:1.15;color:inherit;opacity:.85;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-shift-day.is-weekend .mt-shift-day-tag{background:var(--mt-orange);color:#fff}
 .mt-shift-day.is-weekend .mt-shift-day-tag.is-day{background:var(--mt-brand);color:#fff}
 .mt-shift-day.is-weekend .mt-shift-day-tag.is-night{background:var(--mt-brand-strong);color:#fff}

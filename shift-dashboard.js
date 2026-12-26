@@ -170,6 +170,30 @@
     return Math.round((diff / 60) * 100) / 100;
   }
 
+  function timeRangeLabel(rec) {
+    if (!rec || rec.shiftRaw === "off") return "";
+    if (!rec.startTime || !rec.endTime) return "";
+    return rec.startTime + " - " + rec.endTime;
+  }
+
+  function recordSubtitle(rec, includeNote) {
+    const range = timeRangeLabel(rec);
+    let text = shiftLabel(rec.shiftRaw);
+    if (range) text += " · " + range;
+    if (rec.shiftRaw !== "off") text += " · " + hours(rec.workHours);
+    if (includeNote && rec.note) text += " · " + rec.note;
+    return text;
+  }
+
+  function isMissingShiftTimeColumn(error) {
+    if (!error) return false;
+    const code = String(error.code || "");
+    const text = [error.message, error.details, error.hint].filter(Boolean).join(" ").toLowerCase();
+    const columnMentioned = ["start_time", "end_time", "crosses_midnight"].some((name) => text.includes(name));
+    if (!columnMentioned) return false;
+    return code === "42703" || code === "PGRST204" || text.includes("does not exist") || text.includes("schema cache");
+  }
+
   function endFromDuration(start, duration) {
     const a = timeToMinutes(start);
     if (a === null || !Number.isFinite(duration) || duration <= 0 || duration > 24) return "";
@@ -241,10 +265,18 @@
           ? 0
           : settings.defaultWorkHours
         : num(row.work_duration_hours, settings.defaultWorkHours);
+    const startTime = normalizeTime(row.start_time, "");
+    const endTime = normalizeTime(row.end_time, "");
+    const startMin = timeToMinutes(startTime);
+    const endMin = timeToMinutes(endTime);
     return {
       date: String(row.work_date || "").slice(0, 10),
       shiftRaw,
       workHours,
+      startTime,
+      endTime,
+      crossesMidnight:
+        row.crosses_midnight === true || (startMin !== null && endMin !== null && endMin < startMin),
       extraHours: num(row.extra_shift_hours, 0),
       extraShiftRaw:
         row.extra_shift_type === "day" ? "day" : row.extra_shift_type === "night" ? "night" : null,
@@ -483,6 +515,8 @@
       if (info.tag) {
         btn.appendChild(el("span", "mt-shift-day-tag" + info.tagCls, info.tag));
       }
+      const rangeLabel = timeRangeLabel(info.rec);
+      if (rangeLabel) btn.appendChild(el("span", "mt-shift-day-time", rangeLabel));
       btn.addEventListener("click", () => openModal(key, info.rec));
       grid.appendChild(btn);
     }
@@ -523,10 +557,7 @@
       parts.push("Planlı izin");
     }
     if (info.rec) {
-      parts.push(
-        shiftLabel(info.rec.shiftRaw) +
-          (info.rec.shiftRaw === "off" ? "" : " · " + hours(info.rec.workHours))
-      );
+      parts.push(recordSubtitle(info.rec, false));
     } else if (!info.hol && !info.leave) {
       parts.push(info.weekend ? "Hafta sonu" : "Kayıt yok");
     }
@@ -564,11 +595,7 @@
       const main = el("div", "mt-shift-row-main");
       main.appendChild(el("strong", "", longDate(rec.date)));
       main.appendChild(
-        el(
-          "span",
-          "mt-shift-row-sub",
-          shiftLabel(rec.shiftRaw) + (rec.shiftRaw === "off" ? "" : " · " + hours(rec.workHours))
-        )
+        el("span", "mt-shift-row-sub", recordSubtitle(rec, false))
       );
       const side = el("div", "mt-shift-row-side");
       side.appendChild(el("span", "mt-shift-pill " + typeClass(rec.shiftRaw), shiftLabel(rec.shiftRaw)));
@@ -613,15 +640,7 @@
         const row = el("div", "mt-shift-row");
         const main = el("div", "mt-shift-row-main");
         main.appendChild(el("strong", "", longDate(rec.date)));
-        main.appendChild(
-          el(
-            "span",
-            "mt-shift-row-sub",
-            shiftLabel(rec.shiftRaw) +
-              (rec.shiftRaw === "off" ? "" : " · " + hours(rec.workHours)) +
-              (rec.note ? " · " + rec.note : "")
-          )
-        );
+        main.appendChild(el("span", "mt-shift-row-sub", recordSubtitle(rec, true)));
         const side = el("div", "mt-shift-row-side mt-shift-row-actions");
         side.appendChild(el("span", "mt-shift-pill " + typeClass(rec.shiftRaw), shiftLabel(rec.shiftRaw)));
         const edit = button("Düzenle", "mt-btn mt-btn-secondary mt-shift-small-btn");
@@ -809,15 +828,15 @@
       noticeTimer = null;
     }
     if (record) {
-      const times = defaultShiftTimes(record.shiftRaw);
       modal = {
         mode: "edit",
         originalDate: record.date,
         date: record.date,
         type: record.shiftRaw,
-        start: times.start,
-        end: times.end,
+        start: record.shiftRaw === "off" ? "" : record.startTime || "",
+        end: record.shiftRaw === "off" ? "" : record.endTime || "",
         duration: record.shiftRaw === "off" ? 0 : record.workHours,
+        durationManual: false,
         note: record.note || ""
       };
     } else {
@@ -831,6 +850,7 @@
         start: times.start,
         end: times.end,
         duration: settings.defaultWorkHours,
+        durationManual: false,
         note: ""
       };
     }
@@ -906,6 +926,7 @@
           modal.end = times.end;
           modal.duration = settings.defaultWorkHours;
         }
+        modal.durationManual = false;
         syncTypeUi();
         updateModalInfo();
       });
@@ -914,13 +935,13 @@
     });
 
     const timeGrid = el("div", "mt-shift-form-grid mt-shift-time-grid");
-    const startLabel = el("label", "", "Başlangıç saati");
+    const startLabel = el("label", "", "Başlangıç saati (isteğe bağlı)");
     const startInput = el("input", "mt-shift-input");
     startInput.type = "time";
     startInput.id = "mt-shift-m-start";
     startInput.value = modal.start;
     startLabel.appendChild(startInput);
-    const endLabel = el("label", "", "Bitiş saati");
+    const endLabel = el("label", "", "Bitiş saati (isteğe bağlı)");
     const endInput = el("input", "mt-shift-input");
     endInput.type = "time";
     endInput.id = "mt-shift-m-end";
@@ -941,9 +962,7 @@
     const durationHelp = el(
       "p",
       "mt-shift-help",
-      "Ayarlardaki varsayılan vardiya " +
-        formatDuration(settings.defaultWorkHours) +
-        " saattir. Süreyi değiştirebilirsin."
+      "Saat aralığı girersen süre otomatik hesaplanır; süreyi elle de değiştirebilirsin. Saatleri boş bırakırsan yalnızca süre kaydedilir."
     );
 
     const holidayBox = el("div", "mt-shift-modal-info");
@@ -1009,9 +1028,7 @@
       }
       durationHelp.textContent = off
         ? "İzin gününde çalışma süresi 0 saat olarak kaydedilir."
-        : "Ayarlardaki varsayılan vardiya " +
-          formatDuration(settings.defaultWorkHours) +
-          " saattir. Süreyi değiştirebilirsin. Saat aralığı ayarlardan gelir; kayıt süre alanındaki saatle tutulur.";
+        : "Saat aralığı girersen süre otomatik hesaplanır; süreyi elle de değiştirebilirsin. Saatleri boş bırakırsan yalnızca süre kaydedilir.";
     }
 
     function updateModalInfo() {
@@ -1037,7 +1054,7 @@
       }
       const existing = byDate.get(modal.date);
       if (existing) {
-        const info = shiftLabel(existing.shiftRaw) + " · " + hours(existing.workHours);
+        const info = recordSubtitle(existing, false);
         if (modal.mode === "edit" && modal.originalDate === modal.date) {
           const box = el("div", "mt-shift-info is-neutral");
           box.appendChild(el("strong", "", "Bu günde kayıt var"));
@@ -1106,34 +1123,41 @@
       modal.date = dateInput.value;
       updateModalInfo();
     });
-    startInput.addEventListener("change", () => {
-      if (!modal) return;
-      modal.start = startInput.value;
-      const span = spanHours(modal.start, modal.end);
-      if (span !== null) {
-        modal.duration = span;
-        durationInput.value = formatDuration(modal.duration);
+    function applyTimeInputs() {
+      if (!modal || modal.type === "off") return;
+      const startValue = normalizeTime(startInput.value, "");
+      const endValue = normalizeTime(endInput.value, "");
+      modal.start = startValue;
+      modal.end = endValue;
+      if (startValue && endValue) {
+        const span = spanHours(startValue, endValue);
+        if (span !== null) {
+          modal.duration = span;
+          modal.durationManual = false;
+          durationInput.value = formatDuration(modal.duration);
+        }
+        const startMin = timeToMinutes(startValue);
+        const endMin = timeToMinutes(endValue);
+        if (startMin !== null && endMin !== null && endMin < startMin) {
+          modal.type = "night";
+        }
       }
+      syncTypeUi();
       updateModalInfo();
-    });
-    endInput.addEventListener("change", () => {
-      if (!modal) return;
-      modal.end = endInput.value;
-      const span = spanHours(modal.start, modal.end);
-      if (span !== null) {
-        modal.duration = span;
-        durationInput.value = formatDuration(modal.duration);
-      }
-      updateModalInfo();
-    });
+    }
+    startInput.addEventListener("change", applyTimeInputs);
+    endInput.addEventListener("change", applyTimeInputs);
     durationInput.addEventListener("input", () => {
       if (!modal) return;
       const value = num(durationInput.value, 0);
       modal.duration = value;
-      const end = endFromDuration(modal.start, value);
-      if (end) {
-        modal.end = end;
-        endInput.value = end;
+      modal.durationManual = true;
+      if (modal.start) {
+        const end = endFromDuration(modal.start, value);
+        if (end) {
+          modal.end = end;
+          endInput.value = end;
+        }
       }
     });
     noteInput.addEventListener("input", () => {
@@ -1152,11 +1176,35 @@
         errorBox.textContent = "Vardiya tipi seç.";
         return;
       }
+      const isOff = modal.type === "off";
       let duration = 0;
-      if (modal.type !== "off") {
-        if (!modal.start || !modal.end) {
-          errorBox.textContent = "Başlangıç ve bitiş saatini gir.";
+      let startTime = "";
+      let endTime = "";
+      let effectiveType = modal.type;
+      if (!isOff) {
+        startTime = normalizeTime(startInput.value, "");
+        endTime = normalizeTime(endInput.value, "");
+        if (!!startTime !== !!endTime) {
+          errorBox.textContent = "Başlangıç ve bitiş saatini birlikte gir veya ikisini de boş bırak.";
           return;
+        }
+        if (startTime && endTime) {
+          const inputsChanged = startTime !== modal.start || endTime !== modal.end;
+          if (inputsChanged && !modal.durationManual) {
+            const span = spanHours(startTime, endTime);
+            if (span !== null) {
+              modal.duration = span;
+              durationInput.value = formatDuration(span);
+            }
+          }
+          modal.start = startTime;
+          modal.end = endTime;
+          const startMin = timeToMinutes(startTime);
+          const endMin = timeToMinutes(endTime);
+          if (startMin !== null && endMin !== null && endMin < startMin) effectiveType = "night";
+        } else {
+          modal.start = "";
+          modal.end = "";
         }
         const value = num(durationInput.value, NaN);
         if (!Number.isFinite(value) || value <= 0 || value > 24) {
@@ -1181,23 +1229,40 @@
         if (!window.confirm(message)) return;
       }
       const refExisting = targetExisting || (wasEdit && originalDate ? byDate.get(originalDate) || null : null);
-      const payload = {
+      const startMin = startTime ? timeToMinutes(startTime) : null;
+      const endMin = endTime ? timeToMinutes(endTime) : null;
+      const crossesMidnight = !isOff && startMin !== null && endMin !== null && endMin < startMin;
+      const basePayload = {
         user_id: user.id,
         work_date: date,
-        shift_type: modal.type,
-        work_duration_hours: modal.type === "off" ? 0 : duration,
+        shift_type: effectiveType,
+        work_duration_hours: isOff ? 0 : duration,
         extra_shift_hours: refExisting ? refExisting.extraHours : 0,
         extra_shift_type: refExisting ? refExisting.extraShiftRaw : null,
-        attended: modal.type === "off" ? false : refExisting ? refExisting.attended : true,
+        attended: isOff ? false : refExisting ? refExisting.attended : true,
         meal_allowance: refExisting ? refExisting.mealAllowance : 0,
         note: modal.note.trim() ? modal.note.trim() : null
       };
+      const payload = {
+        ...basePayload,
+        start_time: !isOff && startTime ? startTime : null,
+        end_time: !isOff && endTime ? endTime : null,
+        crosses_midnight: crossesMidnight
+      };
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
+      let timeColumnsUnsupported = false;
       try {
-        const { error: upsertError } = await db
+        let { error: upsertError } = await db
           .from("shift_days")
           .upsert(payload, { onConflict: "user_id,work_date" });
+        if (upsertError && isMissingShiftTimeColumn(upsertError)) {
+          timeColumnsUnsupported = true;
+          const retry = await db
+            .from("shift_days")
+            .upsert(basePayload, { onConflict: "user_id,work_date" });
+          upsertError = retry.error;
+        }
         if (upsertError) throw upsertError;
         if (wasEdit && originalDate && originalDate !== date) {
           const { error: deleteError } = await db
@@ -1210,7 +1275,13 @@
         closeModal();
         await refreshData();
         window.dispatchEvent(new Event("mesai:shifts-updated"));
-        setNotice(wasEdit ? "Vardiya güncellendi." : "Vardiya kaydedildi.");
+        setNotice(
+          timeColumnsUnsupported
+            ? "Vardiya kaydedildi; ancak saat aralığı bu ortamda kaydedilemedi. Supabase saat kolonlarını ekleyin."
+            : wasEdit
+              ? "Vardiya güncellendi."
+              : "Vardiya kaydedildi."
+        );
       } catch (err) {
         errorBox.textContent = err && err.message ? err.message : "Vardiya kaydedilemedi.";
         save.disabled = false;
