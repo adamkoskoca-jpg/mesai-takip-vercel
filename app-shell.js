@@ -353,29 +353,7 @@
     toolbar.textContent = "";
     let hasButtons = false;
 
-    if (view === "vardiya") {
-      const group = el("div", "mt-segmented");
-      group.setAttribute("role", "tablist");
-      group.setAttribute("aria-label", "Vardiya görünümleri");
-      ["Takvim", "Mesai Kayıtları"].forEach((label) => {
-        const b = button(label, "mt-seg-btn" + (vardiyaSub === label ? " is-active" : ""), () => {
-          vardiyaSub = label;
-          view = "vardiya";
-          sync();
-          window.scrollTo({ top: 0, behavior: "auto" });
-        });
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", vardiyaSub === label ? "true" : "false");
-        group.appendChild(b);
-      });
-      toolbar.appendChild(group);
-      const leave = button("İzin Yönetimi", "mt-btn mt-btn-secondary", () => {
-        if (!clickTarget("leave-page-open")) setToolbarStatus("İzin yönetimi şu anda açılamıyor.");
-      });
-      leave.id = "mt-open-leave";
-      toolbar.appendChild(leave);
-      hasButtons = true;
-    } else if (view === "finans") {
+    if (view === "finans") {
       const income = button("Gelir – Gider", "mt-btn mt-btn-secondary", () => {
         if (!clickTarget("income-expense-open")) setToolbarStatus("Gelir – Gider ekranı şu anda açılamıyor.");
       });

@@ -993,6 +993,10 @@
     if (user && root && root.isConnected && state === "ready") refreshData();
   });
 
+  window.addEventListener("mesai:shifts-updated", () => {
+    if (user && root && root.isConnected && state === "ready") refreshData();
+  });
+
   window.addEventListener("storage", (event) => {
     if (
       root &&

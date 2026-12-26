@@ -817,6 +817,10 @@
     if (user && root && root.isConnected && state === "ready") renderAll();
   });
 
+  window.addEventListener("mesai:shifts-updated", () => {
+    if (user && root && root.isConnected && state === "ready") refreshData();
+  });
+
   window.addEventListener("storage", (event) => {
     if (
       user &&
