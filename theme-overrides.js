@@ -760,5 +760,50 @@ body.mt-shell-on.mt-notify-dashboard-on[data-mt-view="ayarlar"] #root main[class
   .mt-notify-field{max-width:none}
   .mt-notify-toggle-row{padding:11px 12px}
 }
+
+/* ===== ANA PLAN AŞAMA 8: Yedekleme, dışa aktarma ve geri yükleme ===== */
+.mt-backup[hidden]{display:none!important}
+.mt-backup-body{display:flex;flex-direction:column}
+.mt-backup .mt-backup-card{text-align:left}
+.mt-backup .mt-backup-card h2,.mt-backup .mt-backup-card h3{text-align:center}
+.mt-backup .mt-backup-card h3{margin:0 0 6px;font:600 18px/1.3 "Newsreader",serif;color:#172B4D}
+.mt-backup .mt-backup-card h4{margin:0 0 6px;font-size:13px;color:#172B4D}
+.mt-backup-text{margin:0 auto;max-width:660px;font-size:13px;line-height:1.55;color:#64748B;text-align:center}
+.mt-backup-last{margin:10px auto 0;max-width:660px;font-size:12.5px;font-weight:600;line-height:1.45;color:#0F7A58;text-align:center}
+.mt-backup-last.is-warn{color:#8A4B08}
+.mt-backup-main-btn{display:block;margin:12px auto 0;min-height:44px;min-width:200px}
+.mt-backup-status{margin:10px auto 0;min-height:18px;max-width:660px;font-size:12.5px;font-weight:600;line-height:1.45;color:#475569;text-align:center}
+.mt-backup-status:empty{display:none}
+.mt-backup-status.is-ok{color:#0F7A58}
+.mt-backup-status.is-warn{color:#8A4B08}
+.mt-backup-status.is-error{color:#B62F2F}
+.mt-backup-file{display:flex;flex-direction:column;gap:6px;max-width:420px;width:100%;margin:12px auto 0;font-size:12px;font-weight:650;color:#475569;text-align:left}
+.mt-backup-file-input{width:100%;min-height:44px;padding:9px 12px;border:1px solid #D6DEE8;border-radius:10px;background:#fff;color:#172B4D;font:inherit;font-size:13px;box-sizing:border-box}
+.mt-backup-file-input:focus{outline:0;border-color:var(--mt-brand);box-shadow:0 0 0 3px rgba(52,120,246,.2)}
+.mt-backup-preview{margin:12px auto 0;max-width:560px;width:100%;padding:12px 14px;border:1px solid #D6DEE8;border-radius:12px;background:#F7F9FC;box-sizing:border-box}
+.mt-backup-preview[hidden]{display:none}
+.mt-backup-preview-meta{margin:0 0 8px;font-size:11.5px;color:#64748B}
+.mt-backup-preview-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #E5EAF1;font-size:13px;line-height:1.4}
+.mt-backup-preview-row span{color:#475569}
+.mt-backup-preview-row b{color:#172B4D;text-align:right;overflow-wrap:anywhere}
+.mt-backup-conflict{margin:12px auto 0;max-width:560px;width:100%;padding:10px 14px 12px;border:1px solid #F4D3A5;border-radius:12px;background:#FFF4E5;box-sizing:border-box}
+.mt-backup-conflict[hidden]{display:none}
+.mt-backup-conflict legend{padding:0 4px;font-size:12.5px;font-weight:700;color:#8A4B08}
+.mt-backup-conflict-detail{margin:0 0 8px;font-size:12px;line-height:1.45;color:#6B3E08}
+.mt-backup-radio{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:12.5px;line-height:1.4;color:#172B4D;cursor:pointer}
+.mt-backup-radio input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:var(--mt-brand)}
+.mt-backup-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mt-backup-actions .mt-btn{min-height:44px;flex:0 1 auto}
+.mt-backup-actions .mt-btn[hidden]{display:none}
+.mt-backup-export-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mt-backup-export-actions .mt-btn{min-height:44px;flex:0 1 auto}
+.mt-backup .mt-btn:disabled{opacity:.6;cursor:wait}
+.mt-backup-info-card .mt-backup-text+.mt-backup-text{margin-top:8px}
+@media (max-width:560px){
+  .mt-backup-main-btn{width:100%;min-width:0}
+  .mt-backup-actions .mt-btn{flex:1 1 100%}
+  .mt-backup-export-actions .mt-btn{flex:1 1 100%}
+  .mt-backup-preview-row{font-size:12px}
+}
 `;
 })();

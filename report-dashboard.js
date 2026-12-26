@@ -321,10 +321,12 @@
   }
 
   function csvCell(value) {
+    if (window.MesaiCsv) return window.MesaiCsv.cell(value);
     return '"' + String(value === null || value === undefined ? "" : value).replace(/"/g, '""') + '"';
   }
 
   function csvLine(cells) {
+    if (window.MesaiCsv) return window.MesaiCsv.line(cells);
     return cells.map(csvCell).join(";");
   }
 
