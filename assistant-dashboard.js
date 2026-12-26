@@ -15,6 +15,22 @@
     "Yarın vardiyam var mı?",
     "İzin günüm ne kadar?"
   ];
+  // Bu dört hazır soru Edge Function'a gönderilmez; her zaman yerel hesapla yanıtlanır.
+  const LOCAL_COMMANDS = new Map(
+    SUGGESTIONS.map((text) => [normalizeQuestion(text), text])
+  );
+
+  function normalizeQuestion(value) {
+    return String(value || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase("tr-TR")
+      .replace(/[?!.]+$/g, "");
+  }
+
+  function localCommandFor(question) {
+    return LOCAL_COMMANDS.get(normalizeQuestion(question)) || "";
+  }
   const LEAVE_TYPES = {
     annual: "Yıllık izin",
     excuse: "Mazeret izni",
@@ -468,7 +484,9 @@
       return "Bu dönemde (" + effect.period.label + ") fazla mesain yok; hedefe " + hours(m.remaining) + " kaldı. " + base;
     }
 
-    if (has("kazand", "kazanç", "maaş", "ne kadar kazandım")) {
+    // Maaş/kazanç niyeti izin niyetinden önce gelir. "ne kadar" tek başına maaş sayılmaz;
+    // böylece "İzin günüm ne kadar?" izin dalına gider.
+    if (has("kazan", "maaş", "maas", "ücret", "ucret", "hakediş", "hak ediş", "ne kadar para")) {
       const effect = currentPeriodEffect();
       if (!effect) return "Hesaplama motoru şu anda yüklenemedi; lütfen tekrar dene.";
       const m = effect.metrics;
@@ -678,6 +696,26 @@
     chatEl.appendChild(typing);
     scrollChat();
 
+    const localQuestion = localCommandFor(question);
+    if (localQuestion) {
+      let answer = "";
+      try {
+        answer = await localFallback(localQuestion);
+      } catch (_) {
+        answer = "";
+      }
+      typing.remove();
+      pushMessage({
+        role: "assistant",
+        content:
+          answer ||
+          "Bu soruyu şu anda yerel hesaplama motoruyla yanıtlayamadım. Lütfen biraz sonra tekrar dene."
+      });
+      setBusy(false);
+      if (inputEl) inputEl.focus();
+      return;
+    }
+
     const payloadMessages = messages
       .filter((m) => m.role === "user" || m.role === "assistant")
       .map((m) => ({ role: m.role, content: m.content }))
@@ -819,7 +857,7 @@
     const note = el(
       "p",
       "mt-asistan-note",
-      "Sohbet son mesajlarınla birlikte bu tarayıcıda saklanır. Asistan sunucusuna ulaşılamazsa kısa sorular yedek hesaplama motoruyla yanıtlanır."
+      "Sohbet son mesajlarınla birlikte bu tarayıcıda saklanır. Dört hazır soru asistan sunucusuna gönderilmeden bu cihazda hesaplanır. Diğer sorularda sunucuya ulaşılamazsa kısa sorular yedek hesaplama motoruyla yanıtlanır."
     );
     chatCard.append(chatEl, suggestionsEl, form, note);
     root.append(head, chatCard);
