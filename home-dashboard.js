@@ -814,10 +814,14 @@
   });
 
   window.addEventListener("annual-leave-loaded", () => {
-    if (user && root && root.isConnected && state === "ready") renderAll();
+    if (user && root && root.isConnected && state === "ready") refreshData();
   });
 
   window.addEventListener("mesai:shifts-updated", () => {
+    if (user && root && root.isConnected && state === "ready") refreshData();
+  });
+
+  window.addEventListener("mesai:leaves-updated", () => {
     if (user && root && root.isConnected && state === "ready") refreshData();
   });
 

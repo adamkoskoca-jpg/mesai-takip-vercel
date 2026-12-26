@@ -999,6 +999,10 @@
     if (user && root && root.isConnected && state === "ready") refreshData();
   });
 
+  window.addEventListener("mesai:leaves-updated", () => {
+    if (user && root && root.isConnected && state === "ready") refreshData();
+  });
+
   window.addEventListener("storage", (event) => {
     if (
       root &&

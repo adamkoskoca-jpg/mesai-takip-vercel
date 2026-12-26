@@ -95,11 +95,6 @@
     return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
   }
 
-  function trDate(value) {
-    const d = new Date(value + "T12:00:00");
-    return Number.isNaN(d.getTime()) ? String(value || "") : d.toLocaleDateString("tr-TR");
-  }
-
   function money(value) {
     return Number(value || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
   }

@@ -899,6 +899,15 @@
     window.setTimeout(() => setUser(session?.user || null), 0);
   });
 
+  function refreshLocalData() {
+    if (!user) return;
+    dataRequestedFor = null;
+    loadLocalData();
+  }
+
+  window.addEventListener("mesai:shifts-updated", refreshLocalData);
+  window.addEventListener("mesai:leaves-updated", refreshLocalData);
+
   try {
     new MutationObserver(scheduleMount).observe(document.body, {
       childList: true,
