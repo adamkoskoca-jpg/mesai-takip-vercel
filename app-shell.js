@@ -5,7 +5,7 @@
 
   const VIEWS = ["home", "vardiya", "izinler", "finans", "raporlar", "asistan", "ayarlar"];
   const TITLES = {
-    home: "Genel Bakış",
+    home: "Genel bakış",
     vardiya: "Vardiyalarım",
     izinler: "İzinlerim",
     finans: "Kazancım",
@@ -14,10 +14,10 @@
     ayarlar: "Ayarlar"
   };
   const ICONS = {
-    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z"/></svg>',
-    vardiya: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+    vardiya: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>',
     izinler: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V12"/><path d="M12 12C6 12 3 8 3 3c6 0 9 4 9 9Z"/><path d="M12 15c0-5 3-8 9-8 0 5-3 8-9 8Z"/></svg>',
-    finans: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M16 12h4"/><circle cx="16" cy="12" r="1"/></svg>',
+    finans: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
     raporlar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
     asistan: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>',
     ayarlar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.1l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.3 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.1l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>',
@@ -134,10 +134,17 @@
 
     const sidebar = el("aside", "mt-sidebar");
     sidebar.setAttribute("aria-label", "Ana menü");
-    const brand = el("div", "mt-brand");
-    const brandMark = el("span", "mt-brand-mark", "MT");
-    brand.appendChild(brandMark);
-    brand.appendChild(el("span", "mt-brand-name", "Mesai Takip"));
+    const brand = button("Ana sayfa", "mt-brand", () => setView("home"));
+    brand.setAttribute("aria-label", "Mesai Takip ana sayfa");
+    const brandLabel = brand.querySelector(".mt-btn-label");
+    if (brandLabel) brandLabel.remove();
+    const brandMark = el("span", "mt-brand-mark");
+    brandMark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6h4"/><circle cx="12" cy="12" r="10"/></svg>';
+    const brandName = el("span", "mt-brand-name");
+    brandName.appendChild(document.createTextNode("mesai"));
+    brandName.appendChild(el("span", "mt-brand-light", "takip"));
+    brandName.appendChild(el("small", "", "GÜNÜNÜN KONTROLÜ SENDE"));
+    brand.append(brandMark, brandName);
     sidebar.appendChild(brand);
 
     sidebar.appendChild(el("div", "mt-workspace-label", "KİŞİSEL ÇALIŞMA ALANIN"));
@@ -259,6 +266,12 @@
     }, "ayarlar");
     settingsItem.setAttribute("role", "menuitem");
     profileMenu.appendChild(settingsItem);
+    const assistantItem = button("AI Asistan", "mt-profile-item", () => {
+      toggleProfileMenu(false);
+      setView("asistan");
+    }, "asistan");
+    assistantItem.setAttribute("role", "menuitem");
+    profileMenu.appendChild(assistantItem);
     const reportsItem = button("Raporlar ve yedek", "mt-profile-item", () => {
       toggleProfileMenu(false);
       setView("raporlar");
