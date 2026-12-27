@@ -143,6 +143,13 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
     const body = await req.json().catch(() => ({}));
+    if (body.action !== "cancel") {
+      const { data: consent, error: consentError } = await admin.from("privacy_consent_events")
+        .select("granted").eq("user_id", userId).eq("purpose", "gemini_ai")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (consentError) throw consentError;
+      if (consent?.granted !== true) return json({ error: "Yapay zekâ asistanı için açık rızanız bulunmuyor veya izninizi geri aldınız. Asistanı kullanmak için Ayarlar bölümünden isteğe bağlı Gemini izni verebilirsiniz." }, 403);
+    }
     if (body.action === "cancel" || body.action === "confirm") {
       const pendingId = typeof body.pendingId === "string" ? body.pendingId : "";
       if (!pendingId) return json({ error: "İşlem kimliği eksik." }, 400);
