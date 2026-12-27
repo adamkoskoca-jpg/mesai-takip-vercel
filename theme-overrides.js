@@ -1,3 +1,6 @@
+/* theme-overrides.js dosyasının EN SONUNA ekleyin.
+   Renk değerleri B12 sitesinin CSS'inden alındı. */
+
 (()=>{"use strict";
 if(document.getElementById("mesai-unified-theme"))return;
 const s=document.createElement("style");s.id="mesai-unified-theme";
@@ -1162,4 +1165,27 @@ body.mt-theme-dark .mt-date-chip,body.mt-theme-dark .mt-profile-btn{background:#
 }
 `;
 document.head.append(st);
+})();
+
+
+;(()=> {
+  "use strict";
+  if (document.getElementById("mesai-b12-colors")) return;
+  var s = document.createElement("style");
+  s.id = "mesai-b12-colors";
+  s.textContent = `:root{
+  --background:oklch(98.5% .008 246);
+  --foreground:oklch(25% .035 251);
+  --card-foreground:oklch(25% .035 251);
+  --popup-foreground:oklch(25% .035 251);
+  --surface-foreground:oklch(25% .035 251);
+  --secondary-foreground:oklch(35% .07 252);
+  --accent-foreground:oklch(35% .09 252);
+  --muted-foreground:oklch(56% .035 252);
+  --primary:oklch(53% .19 254);
+  --border:oklch(91% .02 248);
+  --mt-text:oklch(25% .035 251);
+  --mt-brand-strong:oklch(35% .09 252);
+}`;
+  document.head.appendChild(s);
 })();
