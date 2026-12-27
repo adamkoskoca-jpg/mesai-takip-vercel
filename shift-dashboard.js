@@ -760,7 +760,7 @@
       } catch (err) {
         error.textContent = err && err.message ? err.message : "İzin kaydedilemedi.";
         save.disabled = false;
-        save.textContent = "İzni kaydet";
+        save.textContent = editingLeave ? "Değişiklikleri kaydet" : "İzni kaydet";
       }
     });
     card.appendChild(itemTitle("Yeni izin ekle"));
@@ -1376,6 +1376,7 @@
         .eq("id", item.id)
         .eq("user_id", user.id);
       if (error) throw error;
+      if (editingLeave?.id === item.id) editingLeave = null;
       await refreshData();
       window.dispatchEvent(new Event("mesai:leaves-updated"));
       setNotice("İzin kaydı silindi.");
@@ -1528,6 +1529,7 @@
   function setUser(nextUser) {
     if (!nextUser) {
       user = null;
+      editingLeave = null;
       requestedFor = null;
       records = [];
       leaves = [];
@@ -1551,6 +1553,7 @@
     const changed = !user || user.id !== nextUser.id;
     user = nextUser;
     if (changed) {
+      editingLeave = null;
       records = [];
       leaves = [];
       holidays = [];
