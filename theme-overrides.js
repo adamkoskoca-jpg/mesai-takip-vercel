@@ -1234,3 +1234,159 @@ document.head.append(st);
  `;
   document.head.appendChild(s);
 })();
+
+
+
+/* B12 dashboard composition: same two-column hierarchy, real Mesai Takip values. */
+(()=>{"use strict";
+if(document.getElementById("mesai-b12-dashboard-complete"))return;
+const st=document.createElement("style");st.id="mesai-b12-dashboard-complete";
+st.textContent=`
+body.mt-shell-on .mt-brand{
+ width:100%!important;min-height:42px!important;border:0!important;background:transparent!important;
+ color:#202b3c!important;text-align:left!important;cursor:pointer!important;appearance:none!important;
+}
+body.mt-shell-on .mt-brand-mark:before{content:none!important;display:none!important}
+body.mt-shell-on .mt-brand-mark svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body.mt-shell-on .mt-brand-light{font-weight:450!important}
+body.mt-shell-on .mt-brand-name small{display:block!important;margin-top:5px!important;color:#64748b!important;font-size:8px!important;font-weight:650!important;letter-spacing:1.12px!important}
+.mt-shell-extra{padding-top:29px!important}
+.mt-home-welcome{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:20px!important;margin:0 0 24px!important;padding:0!important}
+.mt-home-welcome-copy{min-width:0!important}
+.mt-home-welcome .eyebrow{display:flex!important;align-items:center!important;gap:7px!important;color:#2563eb!important;font-size:9px!important;font-weight:700!important;letter-spacing:1px!important;text-transform:uppercase!important}
+.mt-home-welcome h1{margin:9px 0 5px!important;color:#202b3c!important;font-size:clamp(24px,2.2vw,30px)!important;font-weight:680!important;letter-spacing:-1.2px!important;line-height:1.2!important}
+.mt-home-welcome .wave{color:#2563eb!important;font-size:23px!important}
+.mt-home-welcome .page-subtitle{margin:0!important;color:#64748b!important;font-size:11px!important;line-height:1.7!important}
+.mt-home-welcome>.button{min-height:37px!important;padding:0 13px!important;border:1px solid #e2e8f0!important;border-radius:9px!important;background:#fff!important;color:#334155!important;font-size:10px!important;font-weight:650!important;white-space:nowrap!important}
+.mt-home-dashboard-grid{display:grid!important;grid-template-columns:minmax(0,1.76fr) minmax(250px,.9fr)!important;align-items:start!important;gap:19px!important}
+.mt-home-main-column{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;min-width:0!important}
+.mt-home-side-column{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;min-width:0!important}
+.mt-home-clock-card{border:1px solid color-mix(in oklch,#2563eb 20%,#e2e8f0)!important;border-radius:12px!important;background:linear-gradient(135deg,color-mix(in oklch,#2563eb 8%,#f8fafc),#fff 78%)!important;padding:21px 23px 17px!important;box-shadow:none!important;text-align:left!important}
+.mt-home-clock-card .clock-card-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
+.mt-home-clock-card .live-pill{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:5px 8px!important;border-radius:999px!important;background:#eff6ff!important;color:#2563eb!important;font-size:8px!important;font-weight:700!important;letter-spacing:.7px!important}
+.mt-home-clock-card .live-pill i{width:6px!important;height:6px!important;border-radius:50%!important;background:#2563eb!important}
+.mt-home-clock-card h2{margin:10px 0 5px!important;color:#202b3c!important;font-size:19px!important;font-weight:700!important;letter-spacing:-.35px!important;text-align:left!important}
+.mt-home-clock-card .clock-card-heading p{margin:0!important;color:#64748b!important;font-size:11px!important;line-height:1.6!important}
+.mt-home-clock-card .clock-symbol{width:42px!important;height:42px!important;display:grid!important;place-items:center!important;border:1px solid #dbeafe!important;border-radius:12px!important;background:#fff!important;color:#2563eb!important;font-size:27px!important}
+.mt-home-clock-card .clock-readout{display:flex!important;align-items:baseline!important;gap:12px!important;margin:20px 0 12px!important}
+.mt-home-clock-card .clock-readout>span{color:#202b3c!important;font-size:39px!important;font-weight:750!important;letter-spacing:-1.8px!important;line-height:1!important;font-variant-numeric:tabular-nums!important}
+.mt-home-clock-card .clock-readout small{color:#64748b!important;font-size:10px!important}
+.mt-home-clock-card .clock-track{height:6px!important;overflow:hidden!important;border-radius:999px!important;background:#e8eef6!important}
+.mt-home-clock-card .clock-track>span{display:block!important;height:100%!important;border-radius:999px!important;background:#2563eb!important}
+.mt-home-clock-card .clock-meta{display:flex!important;justify-content:space-between!important;gap:12px!important;margin:13px 0 15px!important}
+.mt-home-clock-card .clock-meta span{display:flex!important;align-items:center!important;gap:5px!important;color:#64748b!important;font-size:9px!important}
+.mt-home-clock-card .clock-meta b{color:#334155!important;font-size:9px!important;font-weight:650!important}
+.mt-home-clock-card .meta-dot{width:6px!important;height:6px!important;border-radius:50%!important}
+.mt-home-clock-card .dot-blue{background:#2563eb!important}.mt-home-clock-card .dot-muted{background:#94a3b8!important}.mt-home-clock-card .dot-green{background:#16a34a!important}
+.mt-home-clock-card .clock-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:37px!important;padding:0 13px!important;border:1px solid #2563eb!important;border-radius:9px!important;background:#2563eb!important;color:#fff!important;font-size:10px!important;font-weight:650!important}
+.mt-home-clock-card .preview-note{margin:11px 0 0!important;color:#64748b!important;font-size:9px!important}
+.mt-home-week-section,.mt-home-recent-section{min-width:0!important}
+.mt-home-week-section .section-heading,.mt-home-recent-section .section-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:3px 0 13px!important}
+.mt-home-week-section .section-heading h2,.mt-home-recent-section .section-heading h2{margin:0!important;color:#202b3c!important;font-size:16px!important;font-weight:700!important;letter-spacing:-.3px!important}
+.mt-home-week-section .section-heading p,.mt-home-recent-section .section-heading p{margin:5px 0 0!important;color:#64748b!important;font-size:10px!important}
+.mt-home-week-section .text-link,.mt-home-recent-section .text-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:30px!important;padding:0 4px!important;border:0!important;background:transparent!important;color:#2563eb!important;font-size:10px!important;font-weight:700!important;white-space:nowrap!important}
+.mt-home-week-section .week-card{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;overflow:hidden!important;border:1px solid #e2e8f0!important;border-radius:12px!important;background:#fff!important}
+.mt-home-week-section .week-day{display:flex!important;min-width:0!important;min-height:101px!important;flex-direction:column!important;align-items:center!important;gap:0!important;padding:12px 5px 9px!important;border-right:1px solid #e2e8f0!important;text-align:center!important}
+.mt-home-week-section .week-day:last-child{border-right:0!important}
+.mt-home-week-section .week-day.day-today{background:#f5f8ff!important}
+.mt-home-week-section .day-name{color:#64748b!important;font-size:9px!important}
+.mt-home-week-section .day-number{display:grid!important;place-items:center!important;width:23px!important;height:23px!important;margin:5px 0 8px!important;border-radius:50%!important;color:#202b3c!important;font-size:13px!important;font-weight:650!important}
+.mt-home-week-section .day-today .day-number{margin:0 0 4px!important;background:#2563eb!important;color:#fff!important}
+.mt-home-week-section .shift-label{display:block!important;max-width:100%!important;overflow:hidden!important;padding:4px 5px!important;border-radius:6px!important;font-size:8px!important;font-weight:650!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.mt-home-week-section .shift-blue{background:#eff6ff!important;color:#2563eb!important}
+.mt-home-week-section .shift-violet{background:#f5f3ff!important;color:#7c3aed!important}
+.mt-home-week-section .shift-navy{background:#eaf0fb!important;color:#334e8a!important}
+.mt-home-week-section .shift-muted{background:#f1f5f9!important;color:#64748b!important}
+.mt-home-week-section .shift-hours{margin-top:5px!important;color:#64748b!important;font-size:7px!important;letter-spacing:-.2px!important;white-space:nowrap!important}
+.mt-home-recent-section .records-card{overflow:hidden!important;border:1px solid #e2e8f0!important;border-radius:12px!important;background:#fff!important}
+.mt-home-recent-section .record-row{display:grid!important;grid-template-columns:1.3fr 1fr .8fr .88fr!important;align-items:center!important;gap:9px!important;min-height:54px!important;padding:8px 13px!important;border-top:1px solid #e2e8f0!important;font-size:9px!important}
+.mt-home-recent-section .record-row:first-child{border-top:0!important}
+.mt-home-recent-section .record-head{min-height:33px!important;background:#f8fafc!important;color:#64748b!important;font-size:8px!important;font-weight:650!important;letter-spacing:.5px!important}
+.mt-home-recent-section .record-row>span:first-child{display:grid!important;gap:4px!important;min-width:0!important}
+.mt-home-recent-section .record-row b{color:#202b3c!important;font-size:9px!important;font-weight:630!important}
+.mt-home-recent-section .record-row small{color:#64748b!important;font-size:8px!important}
+.mt-home-recent-section .record-row>span:nth-child(2){display:flex!important;align-items:center!important;gap:6px!important;color:#334155!important}
+.mt-home-recent-section .record-marker{width:7px!important;height:7px!important;flex:0 0 7px!important;border-radius:50%!important}
+.mt-home-recent-section .marker-blue{background:#2563eb!important}.mt-home-recent-section .marker-cyan{background:#0891b2!important}
+.mt-home-recent-section .record-duration{color:#202b3c!important;font-variant-numeric:tabular-nums!important;font-weight:620!important}
+.mt-home-recent-section .status-done,.mt-home-recent-section .status-live{display:inline-flex!important;padding:4px 7px!important;border-radius:999px!important;background:#eff6ff!important;color:#2563eb!important;font-size:8px!important;font-style:normal!important;font-weight:650!important;white-space:nowrap!important}
+.mt-home-recent-section .status-live{background:#f5f3ff!important;color:#7c3aed!important}
+.mt-home-month-card,.mt-home-earnings-card,.mt-home-leave-reminder{border:1px solid #e2e8f0!important;border-radius:12px!important;background:#fff!important;padding:16px!important;box-shadow:none!important;text-align:left!important}
+.mt-home-month-card .month-header,.mt-home-earnings-card .earnings-top{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important}
+.mt-home-month-card .mini-title,.mt-home-earnings-card .mini-title,.mt-home-leave-reminder .mini-title{display:block!important;color:#64748b!important;font-size:8px!important;font-weight:680!important;letter-spacing:.65px!important}
+.mt-home-month-card .month-header h3{margin:6px 0 0!important;color:#202b3c!important;font-size:14px!important;font-weight:700!important}
+.mt-home-month-card .month-stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;margin-top:12px!important;padding:15px 0 13px!important;border-top:1px solid #e2e8f0!important}
+.mt-home-month-card .month-stats>div{display:grid!important;gap:5px!important}
+.mt-home-month-card .month-stats span,.mt-home-month-card .progress-label,.mt-home-month-card .goal-foot{color:#64748b!important;font-size:9px!important}
+.mt-home-month-card .month-stats b{color:#202b3c!important;font-size:20px!important;font-weight:700!important;letter-spacing:-.6px!important}
+.mt-home-month-card .month-stats b small{font-size:10px!important;font-weight:550!important}
+.mt-home-month-card .month-stats .blue-text{color:#2563eb!important}
+.mt-home-month-card .progress-label{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 7px!important}
+.mt-home-month-card .progress-label b{color:#2563eb!important}
+.mt-home-month-card .progress-bar{height:6px!important;overflow:hidden!important;border-radius:999px!important;background:#e8eef6!important}
+.mt-home-month-card .progress-bar span{display:block!important;height:100%!important;border-radius:999px!important;background:#2563eb!important}
+.mt-home-month-card .goal-foot{display:flex!important;justify-content:space-between!important;margin-top:7px!important}
+.mt-home-month-card .month-tip{display:flex!important;align-items:flex-start!important;gap:9px!important;margin-top:14px!important;padding:10px!important;border-radius:9px!important;background:#f8fafc!important}
+.mt-home-month-card .tip-icon{color:#2563eb!important;font-size:14px!important}
+.mt-home-month-card .month-tip b{display:block!important;color:#334155!important;font-size:9px!important}
+.mt-home-month-card .month-tip small{display:block!important;margin-top:3px!important;color:#64748b!important;font-size:8px!important;line-height:1.45!important}
+.mt-home-earnings-card .earnings-icon{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;border-radius:8px!important;background:#eff6ff!important;color:#2563eb!important;font-size:15px!important;font-weight:700!important}
+.mt-home-earnings-card .earnings-amount{margin:10px 0 3px!important;color:#202b3c!important;font-size:25px!important;font-weight:750!important;letter-spacing:-1px!important;overflow-wrap:anywhere!important}
+.mt-home-earnings-card .earnings-change{display:flex!important;align-items:center!important;gap:5px!important;color:#64748b!important;font-size:8px!important}
+.mt-home-earnings-card .earnings-change span{color:#2563eb!important;font-weight:700!important}
+.mt-home-earnings-card .earnings-divider{height:1px!important;margin:13px 0 10px!important;background:#e2e8f0!important}
+.mt-home-earnings-card .earning-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:8px 0!important;color:#64748b!important;font-size:9px!important}
+.mt-home-earnings-card .earning-line b{color:#202b3c!important;font-size:9px!important;font-weight:650!important;text-align:right!important}
+.mt-home-earnings-card .earning-line i{margin-left:4px!important;color:#94a3b8!important;font-size:8px!important;font-style:normal!important}
+.mt-home-earnings-card .earnings-link{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;margin-top:10px!important;padding:9px 0 0!important;border:0!important;border-top:1px solid #e2e8f0!important;background:transparent!important;color:#2563eb!important;font-size:9px!important;font-weight:700!important;text-align:left!important}
+.mt-home-side-column .allowance-card{display:flex!important;align-items:center!important;gap:10px!important;padding:12px!important;border:1px solid #e2e8f0!important;border-radius:12px!important;background:#fff!important}
+.mt-home-side-column .allowance-icon{display:grid!important;place-items:center!important;width:31px!important;height:31px!important;flex:0 0 31px!important;border-radius:9px!important;background:#eff6ff!important;color:#2563eb!important;font-size:15px!important;font-weight:700!important}
+.mt-home-side-column .allowance-card>div{flex:1!important;min-width:0!important}
+.mt-home-side-column .allowance-card b{color:#202b3c!important;font-size:9px!important}
+.mt-home-side-column .allowance-card p{margin:4px 0 0!important;color:#64748b!important;font-size:8px!important}
+.mt-home-side-column .allowance-card p strong{color:#202b3c!important}
+.mt-home-side-column .mt-home-allowance-open{width:28px!important;height:28px!important;border:0!important;background:transparent!important;color:#64748b!important;font-size:0!important}
+.mt-home-side-column .mt-home-allowance-open:after{content:"›";font-size:20px!important}
+.mt-home-leave-reminder .leave-head{display:flex!important;align-items:center!important;gap:8px!important}
+.mt-home-leave-reminder .leave-icon{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;border-radius:8px!important;background:#eff6ff!important;color:#2563eb!important;font-size:15px!important}
+.mt-home-leave-reminder .leave-days{margin-top:11px!important;color:#202b3c!important;font-size:27px!important;font-weight:700!important;letter-spacing:-1px!important}
+.mt-home-leave-reminder .leave-days small{font-size:12px!important;font-weight:600!important}
+.mt-home-leave-reminder p{margin:5px 0 10px!important;color:#64748b!important;font-size:9px!important;line-height:1.5!important}
+.mt-home-leave-reminder .text-link{display:inline-flex!important;padding:0!important;border:0!important;background:transparent!important;color:#2563eb!important;font-size:9px!important;font-weight:700!important}
+@media(max-width:1050px){
+ .mt-home-dashboard-grid{grid-template-columns:minmax(0,1.5fr) minmax(230px,.85fr)!important;gap:13px!important}
+}
+@media(max-width:780px){
+ .mt-home-dashboard-grid{grid-template-columns:1fr!important}
+ .mt-home-side-column{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}
+ .mt-home-leave-reminder{grid-column:span 2!important}
+ .mt-home-welcome{margin-bottom:18px!important}
+}
+@media(max-width:560px){
+ .mt-home-welcome{align-items:flex-start!important;margin-bottom:18px!important}
+ .mt-home-welcome>.button{min-height:33px!important;padding:0 8px!important;font-size:9px!important}
+ .mt-home-welcome h1{font-size:24px!important}
+ .mt-home-welcome .page-subtitle{max-width:290px!important;font-size:10px!important}
+ .mt-home-clock-card{padding:17px 15px 14px!important}
+ .mt-home-clock-card .clock-readout{flex-wrap:wrap!important;gap:6px 10px!important}
+ .mt-home-clock-card .clock-readout>span{font-size:34px!important}
+ .mt-home-clock-card .clock-readout small{font-size:8px!important}
+ .mt-home-clock-card .clock-meta{gap:8px!important}
+ .mt-home-clock-card .clock-meta span,.mt-home-clock-card .clock-meta b{font-size:8px!important}
+ .mt-home-week-section .week-day{min-height:91px!important;padding:9px 2px 6px!important}
+ .mt-home-week-section .day-name{font-size:8px!important}
+ .mt-home-week-section .day-number{font-size:11px!important}
+ .mt-home-week-section .shift-label{padding:4px 3px!important;font-size:7px!important}
+ .mt-home-week-section .shift-hours{font-size:6px!important}
+ .mt-home-recent-section .record-row{grid-template-columns:1.18fr .8fr .75fr!important;gap:6px!important;padding:8px!important}
+ .mt-home-recent-section .record-row>span:last-child,.mt-home-recent-section .record-head span:last-child{display:none!important}
+ .mt-home-side-column{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .mt-home-side-column .allowance-card,.mt-home-leave-reminder{grid-column:span 2!important}
+ .mt-home-month-card,.mt-home-earnings-card,.mt-home-leave-reminder{padding:12px!important}
+ .mt-home-month-card .month-stats{gap:5px!important}
+ .mt-home-month-card .month-stats b{font-size:18px!important}
+ .mt-home-earnings-card .earnings-amount{font-size:23px!important}
+}
+`;
+document.head.append(st);
+})();
