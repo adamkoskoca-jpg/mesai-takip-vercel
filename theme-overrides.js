@@ -872,3 +872,42 @@ body.mt-shell-on #root main[class*="_page_"]>nav[class*="_tabs_"]{display:grid!i
 }
 @media(max-width:390px){.mt-nav-btn{padding:0 7px!important;font-size:10px!important}}
 `;document.head.append(st);})();
+
+/* ===== Classic theme mobile navigation correction ===== */
+(()=>{"use strict";
+if(document.getElementById("mesai-classic-mobile-fix"))return;
+const fix=document.createElement("style");
+fix.id="mesai-classic-mobile-fix";
+fix.textContent=`
+@media(max-width:760px){
+ body.mt-shell-on{padding:120px 0 24px!important}
+ body.mt-shell-on .mt-sidebar{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;
+  width:100%!important;height:56px!important;min-height:56px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  padding:6px 8px!important;overflow:hidden!important;box-sizing:border-box!important;
+ }
+ body.mt-shell-on .mt-side-nav{
+  display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:3px!important;min-width:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+ }
+ body.mt-shell-on .mt-side-nav::-webkit-scrollbar{display:none!important}
+ body.mt-shell-on .mt-nav-btn{
+  display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+  min-height:38px!important;padding:0 9px!important;font-size:11px!important;
+ }
+ body.mt-shell-on .mt-collapse-btn{display:none!important}
+ body.mt-shell-on .mt-topbar{
+  position:fixed!important;top:56px!important;left:0!important;right:0!important;
+  height:56px!important;padding:0 12px!important;z-index:550!important;
+ }
+ body.mt-shell-on.mt-sidebar-collapsed{padding-left:0!important}
+ body.mt-shell-on #root main[class*="_page_"]{padding:14px 12px 26px!important}
+}
+@media(max-width:390px){
+ body.mt-shell-on .mt-nav-btn{padding:0 7px!important;font-size:10px!important}
+}
+`;
+document.head.append(fix);
+})();
