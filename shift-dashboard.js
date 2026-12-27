@@ -755,6 +755,14 @@
         error.textContent = "Başlangıç ve bitiş tarihlerini kontrol et.";
         return;
       }
+      const leaveSummary = [
+        editingLeave ? "İzin kaydı güncellenecek:" : "Yeni izin kaydı oluşturulacak:",
+        "Başlangıç: " + trDate(start),
+        "Bitiş: " + trDate(end),
+        "Tür: " + leaveTypeLabel(typeSelect.value),
+        noteInput.value.trim() ? "Not: " + noteInput.value.trim() : ""
+      ].filter(Boolean).join("\\n");
+      if (!window.confirm(leaveSummary + "\\n\\nBu izin kaydını kaydetmek istiyor musun?")) return;
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       try {
