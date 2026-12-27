@@ -1390,3 +1390,41 @@ body.mt-shell-on .mt-brand-name small{display:block!important;margin-top:5px!imp
 `;
 document.head.append(st);
 })();
+
+/* Planned shifts are visually distinct from actual attendance records. */
+(()=>{"use strict";
+if(document.getElementById("mesai-planned-calendar-style"))return;
+const style=document.createElement("style");style.id="mesai-planned-calendar-style";
+style.textContent=`
+.mt-shift-day.is-planned-day{background:#E0EFFC!important;border-color:#A9C9EA!important;color:#31536F!important}
+.mt-shift-day.is-planned-night{background:#EEF0FA!important;border-color:#C5CCEB!important;color:#3E4F83!important}
+.mt-shift-day.is-planned-off{background:#F1F4F8!important;border-color:#D7E3EE!important;color:#667689!important}
+.mt-shift-day-tag.is-planned{background:#0069D5!important;color:#fff!important}
+.mt-shift-day-tag.is-planned-off{background:#8190A0!important;color:#fff!important}
+.mt-shift-legend i.is-planned-day{background:#0069D5!important}
+.mt-shift-legend i.is-planned-night{background:#596AA0!important}
+`;
+document.head.appendChild(style);
+})();
+
+/* Planned shifts in calendar */
+(()=>{const style=document.createElement("style");style.id="mesai-planned-shift-calendar";style.textContent=`
+#root .mt-shift-day.is-planned-day{background:#eff6ff!important;border:1px dashed #60a5fa!important;color:#1d4ed8!important}
+#root .mt-shift-day.is-planned-night{background:#eef2ff!important;border:1px dashed #818cf8!important;color:#4338ca!important}
+#root .mt-shift-day.is-planned-off{background:#f8fafc!important;border:1px dashed #cbd5e1!important;color:#64748b!important}
+#root .mt-shift-day.is-planned-day .mt-shift-day-tag,
+#root .mt-shift-day.is-planned-night .mt-shift-day-tag{font-weight:700}
+@media(max-width:480px){
+ #root .mt-shift-day.is-planned-day,#root .mt-shift-day.is-planned-night,#root .mt-shift-day.is-planned-off{min-width:0}
+}`;if(!document.getElementById(style.id))document.head.appendChild(style)})();
+
+/* Shared quick-create entry point */
+(()=>{const style=document.createElement("style");style.id="mesai-shared-new-record-style";style.textContent=`
+#mt-new-record-open{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:9px 13px!important;border:0!important;border-radius:10px!important;background:#0f766e!important;color:#fff!important;font-weight:750!important;box-shadow:0 2px 8px #0f766e22}
+#mt-new-record-open:hover{background:#115e59!important}
+#mt-new-record-overlay .mt-new-record-panel h2{font-size:19px;font-weight:800;margin:0}
+#mt-new-record-overlay .mt-new-record-panel>p{font-size:13px;line-height:1.5;color:#64748b}
+#mt-new-record-overlay .mt-new-record-close{width:36px;height:36px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:22px}
+#mt-new-record-overlay .mt-new-record-action:hover{background:#eff6ff!important;border-color:#93c5fd!important}
+@media(max-width:560px){#mt-new-record-open{padding:8px 9px!important;font-size:12px!important}#mt-new-record-overlay{align-items:flex-end!important;padding:10px!important}#mt-new-record-overlay .mt-new-record-panel{border-radius:18px 18px 12px 12px!important;padding:16px!important}}
+`;if(!document.getElementById(style.id))document.head.appendChild(style)})();

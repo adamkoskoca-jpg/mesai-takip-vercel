@@ -34,8 +34,9 @@
   const LEAVE_TYPES = {
     annual: "Yıllık izin",
     excuse: "Mazeret izni",
+    sick: "Raporlu",
     unpaid: "Ücretsiz izin",
-    other: "Diğer izin"
+    other: "Normal izin / Diğer izin"
   };
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 

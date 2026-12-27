@@ -151,7 +151,9 @@
     const nav = el("nav", "mt-side-nav");
     const groups = [
       { title: "ÇALIŞMA ALANI", items: ["home", "vardiya", "izinler"] },
-      { title: "HESAPLAMALAR", items: ["finans"] }
+      { title: "HESAPLAMALAR", items: ["finans"] },
+      { title: "RAPORLAR VE YARDIM", items: ["raporlar", "asistan"] },
+      { title: "HESAP AYARLARI", items: ["ayarlar"] }
     ];
     groups.forEach((group) => {
       const section = el("div", "mt-nav-group");
@@ -220,6 +222,9 @@
     dateChip.appendChild(el("span", "mt-date-icon", "▦"));
     dateChip.appendChild(el("span", "mt-date-label", new Date().toLocaleDateString("tr-TR", {day:"numeric",month:"long",weekday:"long"})));
     topActions.appendChild(dateChip);
+    const newRecord = button("+ Yeni Kayıt", "mt-new-record-top-btn", openNewRecordMenu);
+    newRecord.id = "mt-new-record-open";
+    topActions.appendChild(newRecord);
     
     const notification = button("Bildirimler", "mt-top-icon-btn", () => {
       document.body.classList.remove("mt-mobile-menu-open");
@@ -495,6 +500,68 @@
     close.focus();
   }
 
+  function openNewRecordMenu() {
+    document.getElementById("mt-new-record-overlay")?.remove();
+    const overlay = el("div", "mt-new-record-overlay");
+    overlay.id = "mt-new-record-overlay";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:100060;background:#0f172a66;display:flex;align-items:center;justify-content:center;padding:16px";
+    const panel = el("section", "mt-new-record-panel");
+    panel.style.cssText = "width:min(100%,440px);max-height:85vh;overflow:auto;background:#fff;color:#172033;border:1px solid #dbe3ee;border-radius:18px;padding:18px;box-shadow:0 18px 60px #0f172a33";
+    const head = el("div", "mt-new-record-head");
+    head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px";
+    head.appendChild(el("h2", "", "Yeni Kayıt"));
+    const close = button("×", "mt-new-record-close", () => overlay.remove());
+    close.setAttribute("aria-label", "Kapat");
+    head.appendChild(close);
+    panel.appendChild(head);
+    panel.appendChild(el("p", "", "Eklemek istediğin kayıt türünü seç. Kayıt ekranı ilgili bölümde açılır."));
+    const actions = [
+      ["Mesai girişi", "shift", "mt-shift-m-start"],
+      ["İzin", "leave"],
+      ["Rapor", "report"],
+      ["Yemek parası", "meal", "mt-shift-m-meal"],
+      ["Ek vardiya", "extra", "mt-shift-m-extra-hours"],
+      ["Vardiya değişikliği", "change", "mt-shift-m-type-group"],
+      ["Gerçek çalışma kaydı", "actual", "mt-shift-m-start"],
+      ["Vardiya kaydırma", "move", "mt-shift-m-date"],
+      ["Gelir / Gider", "finance"],
+      ["Mesai hesaplama", "overtime"],
+      ["Vardiya ayarları", "settings"]
+    ];
+    actions.forEach(([label, key, focus]) => {
+      const action = button(label, "mt-new-record-action", () => {
+        overlay.remove();
+        if (["shift", "meal", "extra", "change", "actual", "move"].includes(key)) {
+          setView("vardiya");
+          window.setTimeout(() => window.dispatchEvent(new CustomEvent("mesai:open-shift-modal", { detail: { date: new Date().toLocaleDateString("en-CA"), focus: focus || "mt-shift-m-date" } })), 180);
+        } else if (key === "leave" || key === "report") {
+          setView("izinler");
+          window.setTimeout(() => {
+            const target = document.querySelector("#mt-shift-dashboard .mt-shift-leave-form");
+            const type = document.getElementById("mt-shift-leave-type");
+            if (type) { type.value = key === "report" ? "sick" : "annual"; type.dispatchEvent(new Event("change", { bubbles: true })); }
+            if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.querySelector("input[type=date]")?.focus(); }
+          }, 180);
+        } else if (key === "finance") {
+          setView("finans");
+          window.setTimeout(() => clickTarget("income-expense-open"), 180);
+        } else if (key === "overtime") {
+          setView("finans");
+          window.setTimeout(() => clickTarget("overtime-page-open"), 180);
+        } else if (key === "settings") {
+          setView("ayarlar");
+          window.setTimeout(() => clickTarget("mt-shift-open"), 180);
+        }
+      });
+      action.style.cssText = "display:flex;width:100%;justify-content:flex-start;margin:8px 0;padding:12px 14px;border:1px solid #dbe3ee;border-radius:11px;background:#f8fbff;color:#173b5e;font-weight:700;text-align:left";
+      panel.appendChild(action);
+    });
+    overlay.appendChild(panel);
+    overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+    close.focus();
+  }
+
   function buildToolbar() {
     if (!toolbar) return;
     const key = view + "|" + vardiyaSub;
@@ -532,6 +599,13 @@
       });
       shift.id = "mt-open-shift-settings";
       toolbar.appendChild(shift);
+      const notifications = button("Bildirim Yönetimi", "mt-btn mt-btn-secondary", () => {
+        const target = document.querySelector('#root main [data-mt-sec="hatirlatma"]');
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        else setToolbarStatus("Bildirim yönetimi bu ekranda yükleniyor.");
+      });
+      notifications.id = "mt-open-notifications";
+      toolbar.appendChild(notifications);
       const help = button("Yardım ve Sık Sorulan Sorular", "mt-btn mt-btn-secondary", showHelpDialog);
       help.id = "mt-open-help-settings";
       toolbar.appendChild(help);

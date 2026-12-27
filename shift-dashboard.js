@@ -12,8 +12,9 @@
   const LEAVE_TYPES = {
     annual: "Yıllık izin",
     excuse: "Mazeret izni",
+    sick: "Raporlu",
     unpaid: "Ücretsiz izin",
-    other: "Diğer izin"
+    other: "Normal izin / Diğer izin"
   };
 
   let user = null;
@@ -45,9 +46,10 @@
       defaultWorkHours: 11,
       scheduleModel: "2day_2night_2off",
       schedulePattern: [
-        { type: "day", days: 2 },
+        { type: "day", days: 1 },
         { type: "night", days: 2 },
-        { type: "off", days: 2 }
+        { type: "off", days: 2 },
+        { type: "day", days: 1 }
       ],
       scheduleStartDate: "2026-11-10",
       scheduleWorkdays: [1, 2, 3, 4, 5],
@@ -414,12 +416,18 @@
     const leave = leaveAt(dateStr);
     const weekday = dateObj.getDay();
     const weekend = weekday === 0 || weekday === 6;
+    const planned = !rec && !hol && !leave && window.MesaiScheduleEngine
+      ? window.MesaiScheduleEngine.resolveShiftForDate(settings, dateStr)
+      : null;
     let cls = "mt-shift-day";
     if (hol) cls += " is-holiday";
     else if ((rec && rec.shiftRaw === "off") || leave) cls += " is-leave";
-    else if (weekend) cls += " is-weekend";
     else if (rec && rec.shiftRaw === "day") cls += " is-day";
     else if (rec && rec.shiftRaw === "night") cls += " is-night";
+    else if (planned && planned.type === "day") cls += " is-planned-day";
+    else if (planned && planned.type === "night") cls += " is-planned-night";
+    else if (planned && planned.type === "off") cls += " is-planned-off";
+    else if (weekend) cls += " is-weekend";
     else cls += " is-neutral";
     if (dateStr === todayStr()) cls += " is-today";
 
@@ -432,8 +440,11 @@
       tag = "İzin";
     } else if (hol) {
       tag = "Tatil";
+    } else if (planned) {
+      tag = planned.type === "day" ? "Plan G" : planned.type === "night" ? "Plan N" : "İzin";
+      tagCls = planned.type === "off" ? " is-planned-off" : " is-planned";
     }
-    return { rec, hol, leave, weekend, cls, tag, tagCls };
+    return { rec, hol, leave, weekend, planned, cls, tag, tagCls };
   }
 
   function renderCalendarTab() {
@@ -516,7 +527,7 @@
       if (info.tag) {
         btn.appendChild(el("span", "mt-shift-day-tag" + info.tagCls, info.tag));
       }
-      const rangeLabel = timeRangeLabel(info.rec);
+      const rangeLabel = timeRangeLabel(info.rec) || (info.planned && info.planned.type !== "off" ? info.planned.startTime + " - " + info.planned.endTime + (info.planned.crossesMidnight ? " (+1 gün)" : "") : "");
       if (rangeLabel) btn.appendChild(el("span", "mt-shift-day-time", rangeLabel));
       btn.addEventListener("click", () => openModal(key, info.rec));
       grid.appendChild(btn);
@@ -527,6 +538,8 @@
     [
       ["is-day", "Gündüz"],
       ["is-night", "Gece"],
+      ["is-planned-day", "Planlanan gündüz"],
+      ["is-planned-night", "Planlanan gece"],
       ["is-weekend", "Hafta sonu"],
       ["is-leave", "İzin"],
       ["is-holiday", "Tatil"]
@@ -559,6 +572,10 @@
     }
     if (info.rec) {
       parts.push(recordSubtitle(info.rec, false));
+    } else if (info.planned && info.planned.type !== "off") {
+      parts.push("Planlanan " + shiftLabel(info.planned.type) + " vardiyası · " + info.planned.startTime + " – " + info.planned.endTime);
+    } else if (info.planned && info.planned.type === "off") {
+      parts.push("Planlanan izin günü");
     } else if (!info.hol && !info.leave) {
       parts.push(info.weekend ? "Hafta sonu" : "Kayıt yok");
     }
@@ -703,6 +720,7 @@
     endLabel.appendChild(endInput);
     const typeLabel = el("label", "", "İzin türü");
     const typeSelect = el("select", "mt-shift-input");
+    typeSelect.id = "mt-shift-leave-type";
     Object.entries(LEAVE_TYPES).forEach(([value, label]) => {
       const option = el("option", "", label);
       option.value = value;
@@ -739,6 +757,14 @@
         error.textContent = "Başlangıç ve bitiş tarihlerini kontrol et.";
         return;
       }
+      const leaveSummary = [
+        editingLeave ? "İzin kaydı güncellenecek:" : "Yeni izin kaydı oluşturulacak:",
+        "Başlangıç: " + trDate(start),
+        "Bitiş: " + trDate(end),
+        "Tür: " + leaveTypeLabel(typeSelect.value),
+        noteInput.value.trim() ? "Not: " + noteInput.value.trim() : ""
+      ].filter(Boolean).join("\n");
+      if (!window.confirm(leaveSummary + "\n\nBu izin kaydını kaydetmek istiyor musun?")) return;
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       try {
@@ -850,10 +876,15 @@
         end: record.shiftRaw === "off" ? "" : record.endTime || "",
         duration: record.shiftRaw === "off" ? 0 : record.workHours,
         durationManual: false,
+        extraHours: record.extraHours || 0,
+        extraShiftRaw: record.extraShiftRaw || "day",
+        mealAllowance: record.mealAllowance || 0,
         note: record.note || ""
       };
     } else {
       const date = dateStr || todayStr();
+      const existing = byDate.get(date);
+      if (existing) { openModal(date, existing); return; }
       const times = defaultShiftTimes("day");
       modal = {
         mode: "new",
@@ -864,6 +895,9 @@
         end: times.end,
         duration: settings.defaultWorkHours,
         durationManual: false,
+        extraHours: 0,
+        extraShiftRaw: "day",
+        mealAllowance: 0,
         note: ""
       };
     }
@@ -871,6 +905,21 @@
     const dateInput = modalRoot.querySelector("#mt-shift-m-date");
     if (dateInput) dateInput.focus();
   }
+
+  function openRequestedShiftModal(detail, attempt) {
+    if (!modalRoot) {
+      if ((attempt || 0) < 12) window.setTimeout(() => openRequestedShiftModal(detail, (attempt || 0) + 1), 100);
+      return;
+    }
+    openModal(detail && detail.date ? detail.date : todayStr(), null);
+    if (detail && detail.focus) {
+      window.setTimeout(() => modalRoot?.querySelector("#" + detail.focus)?.focus(), 40);
+    }
+  }
+
+  window.addEventListener("mesai:open-shift-modal", (event) => {
+    openRequestedShiftModal(event.detail || {}, 0);
+  });
 
   function closeModal() {
     modal = null;
@@ -918,6 +967,8 @@
 
     const typeLabel = el("div", "mt-shift-field-label", "Vardiya tipi");
     const typeGroup = el("div", "mt-shift-type-group");
+    typeGroup.id = "mt-shift-m-type-group";
+    typeGroup.tabIndex = -1;
     typeGroup.setAttribute("role", "group");
     typeGroup.setAttribute("aria-label", "Vardiya tipi");
     const typeButtons = {};
@@ -992,6 +1043,32 @@
     noteInput.value = modal.note;
     noteLabel.appendChild(noteInput);
 
+    const extraGrid = el("div", "mt-shift-form-grid mt-shift-time-grid");
+    const extraHoursLabel = el("label", "", "Ek vardiya saati (isteğe bağlı)");
+    const extraHoursInput = el("input", "mt-shift-input");
+    extraHoursInput.type = "number";
+    extraHoursInput.min = "0";
+    extraHoursInput.max = "24";
+    extraHoursInput.step = "0.5";
+    extraHoursInput.value = formatDuration(modal.extraHours || 0);
+    extraHoursInput.id = "mt-shift-m-extra-hours";
+    extraHoursLabel.appendChild(extraHoursInput);
+    const extraTypeLabel = el("label", "", "Ek vardiya türü");
+    const extraTypeInput = el("select", "mt-shift-input");
+    [["day","Gündüz"],["night","Gece"]].forEach(([value,label])=>{const option=el("option","",label);option.value=value;extraTypeInput.appendChild(option)});
+    extraTypeInput.value = modal.extraShiftRaw || "day";
+    extraTypeLabel.appendChild(extraTypeInput);
+    extraGrid.append(extraHoursLabel,extraTypeLabel);
+
+    const mealLabel = el("label", "", "Yemek hakedişi (TL, isteğe bağlı)");
+    const mealInput = el("input", "mt-shift-input");
+    mealInput.type = "number";
+    mealInput.min = "0";
+    mealInput.step = "0.01";
+    mealInput.id = "mt-shift-m-meal";
+    mealInput.value = String(modal.mealAllowance || 0);
+    mealLabel.appendChild(mealInput);
+
     const actions = el("div", "mt-shift-form-actions");
     const save = button(modal.mode === "edit" ? "Değişiklikleri kaydet" : "Vardiyayı kaydet", "mt-btn mt-btn-primary");
     save.type = "submit";
@@ -1015,6 +1092,8 @@
       holidayBox,
       conflictBox,
       noteLabel,
+      extraGrid,
+      mealLabel,
       errorBox,
       actions
     );
@@ -1176,6 +1255,9 @@
     noteInput.addEventListener("input", () => {
       if (modal) modal.note = noteInput.value;
     });
+    extraHoursInput.addEventListener("input", () => { if (modal) modal.extraHours = num(extraHoursInput.value, 0); });
+    extraTypeInput.addEventListener("change", () => { if (modal) modal.extraShiftRaw = extraTypeInput.value; });
+    mealInput.addEventListener("input", () => { if (modal) modal.mealAllowance = num(mealInput.value, 0); });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!modal || !user) return;
@@ -1250,10 +1332,10 @@
         work_date: date,
         shift_type: effectiveType,
         work_duration_hours: isOff ? 0 : duration,
-        extra_shift_hours: refExisting ? refExisting.extraHours : 0,
-        extra_shift_type: refExisting ? refExisting.extraShiftRaw : null,
+        extra_shift_hours: Math.max(0, Math.min(24, Number(modal.extraHours) || 0)),
+        extra_shift_type: Number(modal.extraHours) > 0 ? (modal.extraShiftRaw === "night" ? "night" : "day") : null,
         attended: isOff ? false : refExisting ? refExisting.attended : true,
-        meal_allowance: refExisting ? refExisting.mealAllowance : 0,
+        meal_allowance: Math.max(0, Number(modal.mealAllowance) || 0),
         note: modal.note.trim() ? modal.note.trim() : null
       };
       const payload = {
@@ -1262,6 +1344,17 @@
         end_time: !isOff && endTime ? endTime : null,
         crosses_midnight: crossesMidnight
       };
+      const actionSummary = [
+        wasEdit ? "Vardiya kaydını güncellemek üzeresin:" : "Yeni vardiya kaydı oluşturulacak:",
+        "Tarih: " + trDate(date),
+        "Tür: " + (isOff ? "İzin" : effectiveType === "night" ? "Gece" : "Gündüz"),
+        !isOff ? "Saat: " + (startTime && endTime ? startTime + "–" + endTime : duration + " saat") : "Çalışma: 0 saat",
+        !isOff ? "Süre: " + hours(duration) : "",
+        Number(modal.extraHours) > 0 ? "Ek vardiya: " + hours(Number(modal.extraHours)) : "",
+        Number(modal.mealAllowance) > 0 ? "Yemek hakedişi: " + Number(modal.mealAllowance).toLocaleString("tr-TR") + " TL" : "",
+        modal.note.trim() ? "Not: " + modal.note.trim() : ""
+      ].filter(Boolean).join("\n");
+      if (!window.confirm(actionSummary + "\n\nBu kaydı kaydetmek istiyor musun?")) return;
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       let timeColumnsUnsupported = false;

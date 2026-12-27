@@ -251,13 +251,15 @@
 
     inRange.forEach((r) => {
       const d = parseDate(r.date);
+      const mealCategories = r.lunchAllowance + r.eveningAllowance + r.nightAllowance;
+      const recordedMeal = mealCategories > 0 ? mealCategories : r.mealAllowance;
+      mealTotal += recordedMeal;
+      if (r.shiftRaw === "day" && d && d.getDay() >= 1 && d.getDay() <= 5) {
+        mealLunch += r.lunchAllowance > 0 ? r.lunchAllowance : Math.min(MEAL_LUNCH_CAP, recordedMeal);
+      }
       if (r.attended) {
         workHours += r.workHours;
         extraHours += r.extraHours;
-        mealTotal += r.mealAllowance;
-        if (r.shiftRaw === "day" && d && d.getDay() >= 1 && d.getDay() <= 5) {
-          mealLunch += Math.min(MEAL_LUNCH_CAP, r.mealAllowance);
-        }
         if (r.shiftRaw !== "off" || r.workHours > 0 || r.extraHours > 0) workedDays++;
       }
       if (r.shiftRaw === "off") {

@@ -23,9 +23,10 @@
     defaultWorkHours: 11,
     scheduleModel: "2day_2night_2off",
     schedulePattern: [
-      { type: "day", days: 2 },
+      { type: "day", days: 1 },
       { type: "night", days: 2 },
-      { type: "off", days: 2 }
+      { type: "off", days: 2 },
+      { type: "day", days: 1 }
     ],
     scheduleStartDate: "2026-11-10",
     scheduleWorkdays: [1, 2, 3, 4, 5],
@@ -184,6 +185,10 @@
   }
 
   function scheduledShift(dateStr) {
+    if (window.MesaiScheduleEngine && typeof window.MesaiScheduleEngine.resolveShiftForDate === "function") {
+      const planned = window.MesaiScheduleEngine.resolveShiftForDate(settings, dateStr);
+      if (planned) return planned.type === "night" ? "Gece" : planned.type === "day" ? "Gündüz" : "İzin";
+    }
     const anchor = parseDate(settings.scheduleStartDate);
     const d = parseDate(dateStr);
     if (!anchor || !d) return "İzin";
