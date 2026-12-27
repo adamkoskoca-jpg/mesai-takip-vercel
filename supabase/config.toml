@@ -1,7 +1,7 @@
 project_id = "dtimfuvwzfuidyggnuxu"
 
 [functions.register-user]
-verify_jwt = false
+verify_jwt = true
 
 [functions.ai-assistant]
 verify_jwt = true
