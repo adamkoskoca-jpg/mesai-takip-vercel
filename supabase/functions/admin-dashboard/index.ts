@@ -315,29 +315,44 @@ Deno.serve(async (req) => {
       { data: feedback, error: feedbackError },
       { data: logs, error: logsError },
       { data: notes, error: notesError },
+      { data: privacyAcks, error: privacyAcksError },
     ] = await Promise.all([
       db.auth.admin.listUsers({ page: 1, perPage: 1000 }),
       db.from("user_profiles").select("user_id,username,display_name,created_at"),
       db.from("user_feedback").select("*").order("created_at", { ascending: false }).limit(500),
       db.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(100),
       db.from("admin_user_notes").select("user_id,note,updated_at,updated_by"),
+      db.from("privacy_notice_acknowledgements").select("user_id,notice_version,source,created_at").order("created_at", { ascending: false }),
     ]);
     if (usersError) throw usersError;
     if (profilesError) throw profilesError;
     if (feedbackError) throw feedbackError;
     if (logsError) throw logsError;
     if (notesError) throw notesError;
+    if (privacyAcksError) throw privacyAcksError;
 
     const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
     const noteMap = new Map((notes || []).map((n: any) => [n.user_id, n]));
+    const privacyAckMap = new Map<string, any>();
+    for (const ack of privacyAcks || []) {
+      if (!privacyAckMap.has(ack.user_id)) privacyAckMap.set(ack.user_id, ack);
+    }
     const allUsers = (authUsers.users || []).map((u: any) => {
       const p: any = profileMap.get(u.id) || {};
+      const ack: any = privacyAckMap.get(u.id) || null;
+      const legacyAckAt = u.user_metadata?.privacy_notice_acknowledged_at || null;
+      const legacyAckVersion = u.user_metadata?.privacy_notice_version || null;
       const banned = !!u.banned_until && new Date(u.banned_until).getTime() > Date.now();
       return {
         id: u.id, email: u.email || "", name: p.display_name || u.user_metadata?.full_name || "",
         username: p.username || "", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at,
         banned, banned_until: u.banned_until || null, role: u.app_metadata?.role || "user",
         email_confirmed_at: u.email_confirmed_at || null,
+        privacy_notice_acknowledged: !!ack || !!legacyAckAt,
+        privacy_notice_audit_record: !!ack,
+        privacy_notice_acknowledged_at: ack?.created_at || legacyAckAt,
+        privacy_notice_version: ack?.notice_version || legacyAckVersion,
+        privacy_notice_source: ack?.source || (legacyAckAt ? "legacy_metadata" : null),
         admin_note: noteMap.get(u.id)?.note || "",
         admin_note_updated_at: noteMap.get(u.id)?.updated_at || null,
       };
@@ -355,6 +370,8 @@ Deno.serve(async (req) => {
       stats: {
         totalUsers, blockedUsers: blockedCount,
         activeUsers: totalUsers - blockedCount,
+        privacyAcknowledgedUsers: allUsers.filter((u: any) => u.privacy_notice_audit_record).length,
+        privacyPendingUsers: allUsers.filter((u: any) => !u.privacy_notice_audit_record).length,
         totalMessages: messages.length,
         newMessages: messages.filter((m: any) => m.status === "Yeni" || !m.status).length,
       },
