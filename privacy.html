@@ -24,8 +24,8 @@
 <li><strong>Hesap ve kimliklendirme:</strong> e-posta adresi ve hizmet hesabınıza ait kullanıcı kimliği.</li>
 <li><strong>Mesai ve çalışma kayıtları:</strong> vardiya tarihleri/türleri, işe devam bilgisi, çalışma ve fazla çalışma süreleri, izin kayıtları.</li>
 <li><strong>Hakediş ve finans kayıtları:</strong> yemek hakedişi, ücret/fazla mesai hesapları ile kullanıcı tarafından girilen gelir-gider bilgileri.</li>
-<li><strong>Destek ve yapay zekâ asistanı:</strong> asistana yazdığınız mesajlar ve yanıt üretmek için kullanılan ilgili konuşma bağlamı.</li>
-<li><strong>Teknik ve güvenlik verileri:</strong> hizmet sağlayıcıların oluşturduğu oturum, cihaz/tarayıcı ve erişim kayıtları; bu veriler sağlayıcının yapılandırmasına göre değişebilir.</li>
+<li><strong>Destek ve yapay zekâ asistanı:</strong> asistana yazdığınız mesajlar ve sorunuzla ilgili yanıt üretmek için gerekli görülen uygulama bağlamı. Sorunuzla ilgisiz vardiya, izin veya gelir-gider kayıtları Gemini'ye gönderilmez; konuşma geçmişi de sınırlandırılır.</li>
+<li><strong>Teknik ve güvenlik verileri:</strong> hizmet sağlayıcıların oluşturduğu IP adresi, oturum ve erişim zamanı, cihaz/tarayıcı bilgileri ve güvenlik/işlem kayıtları; kayıtların kapsamı sağlayıcı yapılandırmasına göre değişebilir.</li>
 <li><strong>Bildirim verileri:</strong> tarayıcı/cihaz bildirim aboneliğini etkinleştirmeniz halinde bildirim için gerekli abonelik veya cihaz belirteçleri.</li>
 </ul>
 <p>Mevcut uygulama kodunda GPS/konum alma veya QR ile konum doğrulama özelliği tespit edilmemiştir. Bu nedenle bu metin kapsamında konum verisi toplandığı ileri sürülmemektedir. Telefon numarası gibi ayrıca istenmeyen bilgiler de bu metinde toplanıyor kabul edilmemiştir.</p>
@@ -42,7 +42,7 @@
 <li><strong>Yetkili kamu kurumları:</strong> yalnızca mevzuatın gerektirdiği hukuki durumlarda ve talep kapsamında.</li>
 </ul>
 <h2>6. Yurt dışına aktarım hakkında</h2>
-<p>Supabase, Cloudflare veya Google gibi sağlayıcıların altyapı ve destek süreçleri nedeniyle veriler yurt dışında işlenebilir veya yurt dışına aktarılabilir. Özellikle Gemini asistanına gönderilen mesajlar Google altyapısında işlenebilir. Aktarımın gerçekleştiği ülke, ilgili veri akışı ve KVKK’nın 9. maddesine uygun aktarım mekanizması; kullanılan hizmet planları, sözleşmeler ve altyapı konumları üzerinden veri sorumlusu tarafından ayrıca doğrulanmalıdır. Uygun hukuki mekanizma sağlanmadan yurt dışına aktarım yapılmamalıdır.</p>
+<p>Supabase, Cloudflare veya Google gibi sağlayıcıların altyapı ve destek süreçleri nedeniyle veriler yurt dışında işlenebilir veya yurt dışına aktarılabilir. Özellikle Gemini asistanına gönderdiğiniz mesajlar ve yalnızca sorunuzla ilgili seçilen uygulama bağlamı Google altyapısında işlenebilir. Aktarımın gerçekleştiği ülke, ilgili veri akışı ve KVKK’nın 9. maddesine uygun aktarım mekanizması; kullanılan hizmet planları, sözleşmeler ve altyapı konumları üzerinden veri sorumlusu tarafından ayrıca doğrulanmalıdır. Uygun hukuki mekanizma sağlanmadan yurt dışına aktarım yapılmamalıdır.</p>
 <h2>7. Saklama süresi</h2>
 <p>Kişisel veriler, işleme amaçları için gerekli süre boyunca ve ilgili mevzuatta öngörülen zamanaşımı/saklama yükümlülükleriyle sınırlı olarak saklanır. Amaç ortadan kalktığında ve yasal saklama zorunluluğu bulunmadığında silinir, yok edilir veya anonim hale getirilir. Kesin saklama süreleri veri kategorisi ve yasal yükümlülükler temelinde belirlenir.</p>
 <h2>8. İlgili kişi hakları</h2>
