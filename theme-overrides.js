@@ -1408,6 +1408,7 @@ document.head.appendChild(style);
 })();
 
 /* Planned shifts in calendar */
+(()=>{const style=document.createElement("style");style.id="mesai-planned-shift-calendar";style.textContent=`
 #root .mt-shift-day.is-planned-day{background:#eff6ff!important;border:1px dashed #60a5fa!important;color:#1d4ed8!important}
 #root .mt-shift-day.is-planned-night{background:#eef2ff!important;border:1px dashed #818cf8!important;color:#4338ca!important}
 #root .mt-shift-day.is-planned-off{background:#f8fafc!important;border:1px dashed #cbd5e1!important;color:#64748b!important}
@@ -1415,4 +1416,4 @@ document.head.appendChild(style);
 #root .mt-shift-day.is-planned-night .mt-shift-day-tag{font-weight:700}
 @media(max-width:480px){
  #root .mt-shift-day.is-planned-day,#root .mt-shift-day.is-planned-night,#root .mt-shift-day.is-planned-off{min-width:0}
-}
+}`;if(!document.getElementById(style.id))document.head.appendChild(style)})();
