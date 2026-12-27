@@ -807,4 +807,68 @@ body.mt-shell-on.mt-notify-dashboard-on[data-mt-view="ayarlar"] #root main[class
   .mt-backup-preview-row{font-size:12px}
 }
 `;
+
+/* ===== Classic navy/white visual restoration; retain all live dashboard styles. ===== */
+s.textContent += `
+:root{
+ --mt-brand:#183b5b;--mt-brand-strong:#12314e;--mt-brand-soft:#e8eff6;
+ --mt-bg:#f4f6f8;--mt-card:#fff;--mt-border:#d8e0e8;--mt-text:#1d2937;--mt-muted:#667587;
+ --mt-primary:#245783;--mt-primary-hover:#19466e;--mt-radius:14px;
+ --background:#f4f6f8;--foreground:#1d2937;
+ --surface:#f7f9fb;--surface-foreground:#1d2937;
+ --card:#fff;--card-foreground:#1d2937;--popup:#fff;--popup-foreground:#1d2937;
+ --sidebar:#fff;--sidebar-foreground:#1d2937;
+ --primary:#245783;--primary-foreground:#fff;
+ --secondary:#e8eff6;--secondary-foreground:#183b5b;
+ --accent:#e8eff6;--accent-foreground:#183b5b;
+ --muted:#eef2f5;--muted-foreground:#667587;
+ --info:#245783;--info-foreground:#fff;--info-hover:#19466e;--info-active:#12314e;
+ --border:#d8e0e8;--shadow:0 3px 14px rgba(16,43,69,.05);
+ --shadow-md:0 8px 24px rgba(16,43,69,.08);--shadow-lg:0 18px 44px rgba(16,43,69,.12);
+ --shadow-focus:0 0 0 3px rgba(36,87,131,.16);
+ --radius-sm:8px;--radius:10px;--radius-md:12px;--radius-lg:14px;
+}
+body,html{background:var(--mt-bg)!important;color:var(--mt-text)!important}
+#root button:focus-visible,#income-expense-overlay button:focus-visible,
+#overtime-page-overlay button:focus-visible,#leave-page-overlay button:focus-visible,
+#inline-leave-manager button:focus-visible,#mesai-center button:focus-visible,
+#mt-shift-panel button:focus-visible{outline-color:#8fb5d5!important}
+#root button[class*="primary"],#root button[class*="Primary"]{border-color:var(--mt-primary)}
+.mt-sidebar{background:#fff!important;border-right:1px solid #d8e0e8!important}
+.mt-brand-mark{background:#183b5b!important}
+.mt-brand-name,.mt-topbar-title{color:#1d2937!important}
+.mt-nav-btn{color:#667587!important}
+.mt-nav-btn:hover{background:#f4f6f8!important;color:#183b5b!important}
+.mt-nav-btn.is-active{background:#e8eff6!important;color:#183b5b!important}
+.mt-collapse-btn{background:#fff!important;color:#183b5b!important;border-color:#d8e0e8!important}
+.mt-topbar{background:rgba(255,255,255,.96)!important;border-bottom-color:#d8e0e8!important}
+.mt-profile-btn{background:#fff!important;color:#1d2937!important;border-color:#d8e0e8!important}
+.mt-avatar{background:#e8eff6!important;color:#183b5b!important}
+.mt-profile-item:hover{background:#e8eff6!important;color:#183b5b!important}
+.mt-card{border-radius:14px!important;border-color:#d8e0e8!important;box-shadow:0 3px 14px rgba(16,43,69,.05)!important}
+.mt-card h2,.mt-backup .mt-backup-card h3{color:#1d2937!important}
+.mt-btn-primary,.mt-notify-actions .mt-btn-primary,.mt-backup-actions .mt-btn-primary{
+ background:#245783!important;border-color:#245783!important;color:#fff!important
+}
+.mt-btn-primary:hover,.mt-notify-actions .mt-btn-primary:hover,.mt-backup-actions .mt-btn-primary:hover{
+ background:#19466e!important;border-color:#19466e!important
+}
+.mt-btn-secondary,.mt-seg-btn.is-active{background:#e8eff6!important;border-color:#d8e0e8!important;color:#183b5b!important}
+.mt-btn:hover{border-color:#245783!important;color:#183b5b!important}
+.mt-segmented{background:#eef2f5!important}
+.mt-seg-btn.is-active{box-shadow:0 1px 4px rgba(16,43,69,.08)!important}
+.mt-notify-input:focus,.mt-backup-file-input:focus,.mt-notify-checkbox{accent-color:#245783!important}
+#mesai-ai-launcher,#mesai-ai-head,.mesai-pwa-install,.mesai-pwa-close,.mesai-weekly-enable{
+ background:#245783!important;border-color:#245783!important
+}
+#mesai-ai-launcher:hover{background:#19466e!important}
+#root [class*="activeTab"]{color:#183b5b!important}
+#root .calendar-today{outline-color:#245f96!important;background:#eaf3fc!important;color:#173f63!important}
+@media(max-width:560px){
+ .mt-bottom-nav{background:#fff!important;border-top:1px solid #d8e0e8!important}
+ .mt-bottom-btn{color:#667587!important}
+ .mt-bottom-btn.is-active{color:#183b5b!important}
+}
+`;
+
 })();
