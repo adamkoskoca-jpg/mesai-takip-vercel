@@ -3,10 +3,11 @@
   if (window.__mesaiShellLoaded) return;
   window.__mesaiShellLoaded = true;
 
-  const VIEWS = ["home", "vardiya", "finans", "raporlar", "asistan", "ayarlar"];
+  const VIEWS = ["home", "vardiya", "izinler", "finans", "raporlar", "asistan", "ayarlar"];
   const TITLES = {
     home: "Genel Bakış",
     vardiya: "Vardiyalarım",
+    izinler: "İzinlerim",
     finans: "Kazancım",
     raporlar: "Raporlar",
     asistan: "AI Asistan",
@@ -33,7 +34,7 @@
     "HATIRLATMA": "hatirlatma",
     "GERİ BİLDİRİM": "geriBildirim"
   };
-  const BOTTOM_VIEWS = ["home", "vardiya", "finans", "raporlar", "asistan"];
+  const BOTTOM_VIEWS = ["home", "vardiya", "izinler", "finans", "raporlar"];
 
   let shell = null;
   let extra = null;
@@ -134,14 +135,46 @@
     brand.appendChild(el("span", "mt-brand-name", "Mesai Takip"));
     sidebar.appendChild(brand);
 
+    sidebar.appendChild(el("div", "mt-workspace-label", "KİŞİSEL ÇALIŞMA ALANIN"));
     const nav = el("nav", "mt-side-nav");
-    VIEWS.forEach((key) => {
-      const b = button(TITLES[key], "mt-nav-btn" + (key === "ayarlar" ? " mt-nav-settings" : ""), () => setView(key), key);
-      b.dataset.view = key;
-      b.setAttribute("aria-label", TITLES[key]);
-      nav.appendChild(b);
+    const groups = [
+      { title: "ÇALIŞMA ALANI", items: ["home", "vardiya", "izinler"] },
+      { title: "HESAPLAMALAR", items: ["finans", "raporlar"] },
+      { title: "YÖNETİM", items: ["asistan", "ayarlar"] }
+    ];
+    groups.forEach((group) => {
+      const section = el("div", "mt-nav-group");
+      section.appendChild(el("div", "mt-nav-group-label", group.title));
+      group.items.forEach((key) => {
+        const b = button(TITLES[key], "mt-nav-btn", () => setView(key), key);
+        b.dataset.view = key;
+        b.setAttribute("aria-label", TITLES[key]);
+        section.appendChild(b);
+      });
+      nav.appendChild(section);
     });
     sidebar.appendChild(nav);
+    const sidebarBottom = el("div", "mt-sidebar-bottom");
+    const promo = el("section", "mt-upgrade-card");
+    promo.appendChild(el("div", "mt-upgrade-icon", "✦"));
+    promo.appendChild(el("strong", "", "Tüm çalışma düzenin tek yerde"));
+    promo.appendChild(el("p", "", "Vardiya, izin, kazanç ve raporlarını kolayca yönet."));
+    const promoAction = button("Özellikleri gör", "mt-upgrade-action", showHelpDialog, "raporlar");
+    promo.appendChild(promoAction);
+    sidebarBottom.appendChild(promo);
+    const help = button("Yardım merkezi", "mt-help-nav", showHelpDialog, "help");
+    help.id = "mt-open-help";
+    sidebarBottom.appendChild(help);
+    const sideUser = el("div", "mt-sidebar-user");
+    sideUser.appendChild(el("span", "mt-avatar mt-sidebar-avatar", "MT"));
+    const userCopy = el("div", "mt-sidebar-user-copy");
+    userCopy.appendChild(el("strong", "", "Mesai Takip"));
+    userCopy.appendChild(el("span", "", "Kişisel hesap"));
+    sideUser.appendChild(userCopy);
+    const sideMenu = button("Hesap seçenekleri", "mt-sidebar-user-menu", () => toggleProfileMenu(), "ayarlar");
+    sideUser.appendChild(sideMenu);
+    sidebarBottom.appendChild(sideUser);
+    sidebar.appendChild(sidebarBottom);
 
     const collapse = button("Menüyü daralt", "mt-collapse-btn", () => {
       const collapsed = document.body.classList.toggle("mt-sidebar-collapsed");
@@ -155,10 +188,44 @@
     shell.appendChild(sidebar);
 
     const topbar = el("header", "mt-topbar");
+    const topLeft = el("div", "mt-topbar-left");
+    const mobileMenu = button("Menüyü aç", "mt-mobile-menu", () => {
+      const opened = document.body.classList.toggle("mt-mobile-menu-open");
+      mobileMenu.setAttribute("aria-expanded", opened ? "true" : "false");
+      mobileMenu.setAttribute("aria-label", opened ? "Menüyü kapat" : "Menüyü aç");
+    }, "menu");
+    mobileMenu.id = "mt-mobile-menu";
+    mobileMenu.setAttribute("aria-expanded", "false");
+    topLeft.appendChild(mobileMenu);
+    topLeft.appendChild(el("span", "mt-breadcrumb-home", "Mesai Takip"));
+    topLeft.appendChild(el("span", "mt-breadcrumb-separator", "›"));
     const title = el("h1", "mt-topbar-title", TITLES.home);
     title.id = "mt-topbar-title";
-    topbar.appendChild(title);
-
+    topLeft.appendChild(title);
+    topbar.appendChild(topLeft);
+    const topActions = el("div", "mt-topbar-actions");
+    const dateChip = el("span", "mt-date-chip");
+    dateChip.id = "mt-date-chip";
+    dateChip.appendChild(el("span", "mt-date-icon", "▦"));
+    dateChip.appendChild(el("span", "mt-date-label", new Date().toLocaleDateString("tr-TR", {day:"numeric",month:"long",weekday:"long"})));
+    topActions.appendChild(dateChip);
+    const themeToggle = button("Görünümü değiştir", "mt-top-icon-btn", () => {
+      const dark = document.body.classList.toggle("mt-theme-dark");
+      themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+      themeToggle.querySelector(".mt-btn-label").textContent = dark ? "Açık görünüm" : "Koyu görünüm";
+    }, "theme");
+    themeToggle.id = "mt-theme-toggle";
+    topActions.appendChild(themeToggle);
+    const notification = button("Bildirimler", "mt-top-icon-btn", () => {
+      document.body.classList.remove("mt-mobile-menu-open");
+      setView("ayarlar");
+      window.setTimeout(() => {
+        const target = document.querySelector('#root main [data-mt-sec="hatirlatma"]');
+        if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
+      }, 100);
+    }, "bell");
+    notification.id = "mt-top-notifications";
+    topActions.appendChild(notification);
     const profileWrap = el("div", "mt-profile-wrap");
     const profileBtn = el("button", "mt-profile-btn");
     profileBtn.id = "mt-profile-btn";
@@ -210,8 +277,14 @@
     profileMenu.appendChild(logoutItem);
 
     profileWrap.appendChild(profileMenu);
-    topbar.appendChild(profileWrap);
+    topActions.appendChild(profileWrap);
+    topbar.appendChild(topActions);
     shell.appendChild(topbar);
+
+    const backdrop = el("div", "mt-sidebar-backdrop");
+    backdrop.id = "mt-sidebar-backdrop";
+    backdrop.addEventListener("click", () => document.body.classList.remove("mt-mobile-menu-open"));
+    shell.appendChild(backdrop);
 
     const bottom = el("nav", "mt-bottom-nav");
     bottom.setAttribute("aria-label", "Mobil ana menü");
@@ -336,9 +409,18 @@
     return true;
   }
 
+  function clickShiftTab(key) {
+    const target = document.querySelector('#mt-shift-dashboard [data-shift-tab="' + key + '"]');
+    if (!target) return false;
+    if (target.getAttribute("aria-selected") !== "true") target.click();
+    return true;
+  }
+
   function ensureTabForView() {
     if (view === "vardiya") {
-      clickReactTab(vardiyaSub === "Mesai Kayıtları" ? "Mesailer" : vardiyaSub === "İzinlerim" ? "İzinler" : "Takvim");
+      clickShiftTab(vardiyaSub === "Mesai Kayıtları" ? "kayitlar" : "takvim");
+    } else if (view === "izinler") {
+      clickShiftTab("izinler");
     } else if (view === "finans" || view === "raporlar" || view === "ayarlar") {
       clickReactTab("Özet");
     }
@@ -405,7 +487,7 @@
     let hasButtons = false;
 
     if (view === "vardiya") {
-      [["Takvim", "Takvim"], ["Mesai Kayıtları", "Mesailer"], ["İzinlerim", "İzinler"]].forEach(([label, tab]) => {
+      [["Takvim", "Takvim"], ["Mesai Kayıtları", "Mesailer"]].forEach(([label, tab]) => {
         const b = button(label, "mt-btn mt-btn-secondary" + (vardiyaSub === label ? " mt-btn-active" : ""), () => {
           vardiyaSub = label;
           sync();
@@ -434,7 +516,7 @@
       shift.id = "mt-open-shift-settings";
       toolbar.appendChild(shift);
       const help = button("Yardım ve Sık Sorulan Sorular", "mt-btn mt-btn-secondary", showHelpDialog);
-      help.id = "mt-open-help";
+      help.id = "mt-open-help-settings";
       toolbar.appendChild(help);
       hasButtons = true;
     }
@@ -465,13 +547,15 @@
 
     const title = document.getElementById("mt-topbar-title");
     if (title) title.textContent = TITLES[view];
+    const dateLabel = document.querySelector("#mt-date-chip .mt-date-label");
+    if (dateLabel) dateLabel.textContent = new Date().toLocaleDateString("tr-TR", {day:"numeric",month:"long",weekday:"long"});
 
     const email = getEmail();
     const emailEl = document.getElementById("mt-profile-email");
     if (emailEl) emailEl.textContent = email || "Hesabım";
     const menuEmail = document.getElementById("mt-menu-email");
     if (menuEmail) menuEmail.textContent = email || "Oturum açık";
-    const avatar = shell ? shell.querySelector(".mt-avatar") : null;
+    const avatar = shell ? shell.querySelector(".mt-profile-btn .mt-avatar") : null;
     if (avatar) avatar.textContent = email ? email.slice(0, 1).toUpperCase() : "MT";
 
     if (shell) {
@@ -500,6 +584,7 @@
     if (!VIEWS.includes(next)) return;
     view = next;
     toggleProfileMenu(false);
+    document.body.classList.remove("mt-mobile-menu-open");
     sync();
     window.scrollTo({ top: 0, behavior: "auto" });
   }
