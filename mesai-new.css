@@ -49,3 +49,10 @@
 /* Yemek hakedişi: kayıtlı dönem butonu kartın dışına taşmasın. */
 .meal-period-btn{white-space:normal;max-width:100%;min-width:0;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 @media(max-width:600px){.meal-period-btn{flex:1 1 100%;width:100%;height:auto!important;min-height:40px;padding:9px 12px}}
+
+/* Kayıt geçmişi: mobilde okunabilir ve taşmayan ayrıntı alanı */
+.history-list{display:grid;gap:10px;margin-top:14px}
+.history-item{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:12px;min-width:0}
+.history-item summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.history-item summary::-webkit-details-marker{display:none}
+.history-data{margin:12px 0 0;padding:12px;border-radius:9px;background:var(--bg);color:var(--ink);font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:280px}
