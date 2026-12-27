@@ -30,6 +30,18 @@ assert.equal(typeFor(rotating, "2026-11-12"), "night");
 assert.equal(typeFor(rotating, "2026-11-13"), "night");
 assert.equal(typeFor(rotating, "2026-11-14"), "off");
 
+const referenceCycle = settings("2day_2night_2off", [
+  { type: "day", days: 1 },
+  { type: "night", days: 2 },
+  { type: "off", days: 2 },
+  { type: "day", days: 1 }
+]);
+assert.equal(typeFor(referenceCycle, "2026-11-10"), "day");
+assert.equal(typeFor(referenceCycle, "2026-11-11"), "night");
+assert.equal(typeFor(referenceCycle, "2026-11-12"), "night");
+assert.equal(typeFor(referenceCycle, "2026-11-13"), "off");
+assert.equal(typeFor(referenceCycle, "2026-11-15"), "day");
+
 const fiveTwo = settings("5_2", [{ type: "day", days: 5 }, { type: "off", days: 2 }], {
   scheduleStartDate: "2026-11-02"
 });
