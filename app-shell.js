@@ -151,7 +151,9 @@
     const nav = el("nav", "mt-side-nav");
     const groups = [
       { title: "ÇALIŞMA ALANI", items: ["home", "vardiya", "izinler"] },
-      { title: "HESAPLAMALAR", items: ["finans"] }
+      { title: "HESAPLAMALAR", items: ["finans"] },
+      { title: "RAPORLAR VE YARDIM", items: ["raporlar", "asistan"] },
+      { title: "HESAP AYARLARI", items: ["ayarlar"] }
     ];
     groups.forEach((group) => {
       const section = el("div", "mt-nav-group");
@@ -597,6 +599,13 @@
       });
       shift.id = "mt-open-shift-settings";
       toolbar.appendChild(shift);
+      const notifications = button("Bildirim Yönetimi", "mt-btn mt-btn-secondary", () => {
+        const target = document.querySelector('#root main [data-mt-sec="hatirlatma"]');
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        else setToolbarStatus("Bildirim yönetimi bu ekranda yükleniyor.");
+      });
+      notifications.id = "mt-open-notifications";
+      toolbar.appendChild(notifications);
       const help = button("Yardım ve Sık Sorulan Sorular", "mt-btn mt-btn-secondary", showHelpDialog);
       help.id = "mt-open-help-settings";
       toolbar.appendChild(help);
