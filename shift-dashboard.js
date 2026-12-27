@@ -1551,7 +1551,12 @@
     if (!root || !root.isConnected || root.parentElement !== extra) {
       buildRoot(extra);
     }
-    root.hidden = !["vardiya", "izinler"].includes(document.body.dataset.mtView);
+    const currentView = document.body.dataset.mtView;
+    if (currentView === "home" && tab !== "takvim") {
+      tab = "takvim";
+      renderAll();
+    }
+    root.hidden = !["home", "vardiya", "izinler"].includes(currentView);
     return true;
   }
 
@@ -1695,9 +1700,10 @@
     });
     new MutationObserver(() => {
       if (!root) return;
-      const isVardiya = document.body.dataset.mtView === "vardiya";
-      root.hidden = !isVardiya;
-      if (user && isVardiya) {
+      const currentView = document.body.dataset.mtView;
+      const isShiftVisible = ["home", "vardiya", "izinler"].includes(currentView);
+      root.hidden = !isShiftVisible;
+      if (user && isShiftVisible) {
         ensureMounted();
         refreshData();
       }
