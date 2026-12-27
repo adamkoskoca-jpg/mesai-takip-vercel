@@ -22,6 +22,7 @@
   let settings = { payrollStartDay: 10, monthlyTargetHours: 180, defaultWorkHours: 11 };
   let periods = [];
   let selectedKey = "";
+  let calendarMonthKey = iso(new Date()).slice(0, 7);
   let root = null;
   let requestedFor = null;
   let loadToken = 0;
@@ -370,7 +371,10 @@
       "Vardiya",
       "Çalışma saati",
       "Ek vardiya saati",
-      "Yemek (TL)",
+      "Öğle yemek (TL)",
+      "Akşam yemek (TL)",
+      "Gece yemek (TL)",
+      "Toplam yemek (TL)",
       "İşe gidildi",
       "Not"
     ]));
@@ -383,6 +387,9 @@
           shiftLabel(r.shiftRaw),
           decimal(r.workHours),
           decimal(r.extraHours),
+          decimal(r.lunchAllowance),
+          decimal(r.eveningAllowance),
+          decimal(r.nightAllowance),
           decimal(r.mealAllowance),
           r.attended ? "Evet" : "Hayır",
           r.note || ""
@@ -791,6 +798,59 @@
     container.appendChild(card);
   }
 
+  function renderCalendarMonthCard(container) {
+    const card = el("section", "mt-card mt-report-card");
+    card.appendChild(el("p", "mt-card-eyebrow", "TAKVİM AYI RAPORU"));
+    card.appendChild(el("h2", "", "Aylık rapor · Takvim ayı"));
+    card.appendChild(el("p", "mt-card-text", "Bu rapor ayın 1'i ile son günü arasındaki kayıtları gösterir. Maaş dönemi raporundan ayrıdır."));
+    const filter = el("div", "mt-rep-filter");
+    const label = el("label", "mt-rep-filter-label", "Takvim ayı");
+    const monthInput = el("input", "mt-rep-select");
+    monthInput.type = "month";
+    monthInput.value = calendarMonthKey;
+    monthInput.setAttribute("aria-label", "Takvim ayı seç");
+    monthInput.addEventListener("change", () => {
+      if (/^\\d{4}-\\d{2}$/.test(monthInput.value)) {
+        calendarMonthKey = monthInput.value;
+        renderAll();
+      }
+    });
+    label.appendChild(monthInput);
+    filter.appendChild(label);
+    card.appendChild(filter);
+    const [year, month] = calendarMonthKey.split("-").map(Number);
+    const start = new Date(year, month - 1, 1, 12);
+    const end = new Date(year, month, 0, 12);
+    const period = { key: "calendar-" + calendarMonthKey, start, end, startStr: iso(start), endStr: iso(end), label: start.toLocaleDateString("tr-TR", { month: "long", year: "numeric" }) };
+    const metrics = calculatePeriod(period, { records, leaves, holidays, settings: { ...settings, payrollStartDay: 1 }, salary: readSalary() });
+    const stats = el("div", "mt-rep-stats");
+    stats.appendChild(statBox("Çalışılan saat", hours(metrics.workHours), "", ""));
+    stats.appendChild(statBox("Ek vardiya", hours(metrics.extraHours), "", ""));
+    stats.appendChild(statBox("Ücretli izin katkısı", hours(metrics.leaveHours), "", "Hedefe eklenen 7,5 saatlik izinler"));
+    stats.appendChild(statBox("Hedefe sayılan toplam", hours(metrics.totalHours + metrics.leaveHours), "", ""));
+    stats.appendChild(statBox("Aylık hedef", hours(metrics.target - metrics.holidayDed), "", "Resmî tatil indirimi sonrası"));
+    stats.appendChild(statBox("Fazla / eksik", metrics.balance >= 0 ? "Fazla " + hours(metrics.overtime) : "Eksik " + hours(metrics.remaining), metrics.balance >= 0 ? "is-good" : "is-warn", ""));
+    stats.appendChild(statBox("Yemek toplamı", money(metrics.mealTotal), "", "Öğle " + money(metrics.inRange.reduce((n,x)=>n+x.lunchAllowance,0)) + " · Akşam " + money(metrics.inRange.reduce((n,x)=>n+x.eveningAllowance,0)) + " · Gece " + money(metrics.inRange.reduce((n,x)=>n+x.nightAllowance,0))));
+    card.appendChild(stats);
+    const chart = el("div", "mt-rep-note");
+    const denominator = Math.max(1, metrics.target - metrics.holidayDed);
+    const pct = Math.max(0, Math.min(100, ((metrics.totalHours + metrics.leaveHours) / denominator) * 100));
+    chart.textContent = "Aylık hedef ilerlemesi: %" + pct.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " · " + hours(metrics.totalHours + metrics.leaveHours) + " / " + hours(denominator);
+    const track = el("div", "mt-rep-chart-track");
+    track.style.height = "12px";
+    track.style.marginTop = "8px";
+    const bar = el("span", "mt-rep-chart-bar " + (metrics.balance >= 0 ? "is-over" : "is-under"));
+    bar.style.width = pct + "%";
+    bar.style.height = "100%";
+    track.appendChild(bar);
+    chart.appendChild(track);
+    card.appendChild(chart);
+    const exportButton = button("Bu takvim ayını CSV indir", "mt-btn mt-btn-secondary");
+    exportButton.addEventListener("click", () => downloadCsv(metrics, null));
+    card.appendChild(exportButton);
+    container.appendChild(card);
+  }
+
   function renderAll() {
     if (!root) return;
     const body = root.querySelector("#mt-rep-body");
@@ -830,6 +890,7 @@
     renderMonthlyCard(body, current, previous);
     if (current.hasData) renderComparisonCard(body, current, previous);
     renderYearSummary(body);
+    renderCalendarMonthCard(body);
   }
 
   function ensureMounted() {
@@ -873,7 +934,7 @@
           .maybeSingle(),
         db
           .from("shift_days")
-          .select("work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,attended,meal_allowance,note")
+          .select("work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,attended,meal_allowance,lunch_allowance,evening_allowance,night_allowance,note")
           .eq("user_id", user.id)
           .gte("work_date", minDate)
           .lte("work_date", maxDate)
@@ -921,6 +982,9 @@
             row.meal_allowance === null || row.meal_allowance === undefined
               ? 0
               : num(row.meal_allowance, 0),
+          lunchAllowance: num(row.lunch_allowance, 0),
+          eveningAllowance: num(row.evening_allowance, 0),
+          nightAllowance: num(row.night_allowance, 0),
           attended: !!row.attended,
           note: row.note ? String(row.note) : ""
         }))
