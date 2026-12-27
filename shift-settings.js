@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 (() => {
 const supabase=createClient("https://dtimfuvwzfuidyggnuxu.supabase.co","sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide");
 const models={
-"2day_2night_2off":["2 Gündüz – 2 Gece – 2 İzin",[{type:"day",days:2},{type:"night",days:2},{type:"off",days:2}]],
+"2day_2night_2off":["2 Gündüz – 2 Gece – 2 İzin",[{type:"day",days:1},{type:"night",days:2},{type:"off",days:2},{type:"day",days:1}]],
 "2day_2night_1off":["2 Gündüz – 2 Gece – 1 İzin",[{type:"day",days:2},{type:"night",days:2},{type:"off",days:1}]],
 "2day_2off":["2 Gündüz – 2 İzin",[{type:"day",days:2},{type:"off",days:2}]],
 "5_2":["5/2",[{type:"day",days:5},{type:"off",days:2}]],
