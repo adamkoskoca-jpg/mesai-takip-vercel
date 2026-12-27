@@ -52,10 +52,12 @@
   let profileOpen = false;
 
   function appMain() {
+    // React can briefly replace the page header while a dashboard tab or
+    // section is switching. Keep the shell mounted as long as the page root
+    // still exists; tearing it down during that transition caused navigation
+    // flicker and made sections appear to open/close unexpectedly.
     const main = document.querySelector('#root main[class*="_page_"]');
-    if (!main) return null;
-    if (!main.querySelector('header[class*="_header_"]')) return null;
-    return main;
+    return main || null;
   }
 
   function isAuthPage() {
