@@ -1062,3 +1062,24 @@ html,body{background:#f7f7f5!important;color:#202a35!important}
 `;
 document.head.append(st);
 })();
+/* ===== Verified CSS-module responsive targets from the live bundle ===== */
+(()=>{"use strict";
+if(document.getElementById("mesai-classic-verified-grid-fix"))return;
+const st=document.createElement("style");
+st.id="mesai-classic-verified-grid-fix";
+st.textContent=`
+@media(max-width:760px){
+ #root [class*="_statsGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #root [class*="_previewGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #root [class*="_fields_"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #root [class*="_page_"]{min-width:0!important;overflow-x:hidden}
+ #root [class*="_card_"],#root [class*="_summary_"],#root [class*="_calendarSection_"],
+ #root [class*="_editCard_"],#root [class*="_todayCard_"]{min-width:0!important}
+}
+@media(max-width:420px){
+ #root [class*="_statsGrid_"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #root [class*="_previewGrid_"],#root [class*="_fields_"]{grid-template-columns:minmax(0,1fr)!important}
+}
+`;
+document.head.append(st);
+})();
