@@ -184,6 +184,10 @@
   }
 
   function scheduledShift(dateStr) {
+    if (window.MesaiScheduleEngine && typeof window.MesaiScheduleEngine.resolveShiftForDate === "function") {
+      const planned = window.MesaiScheduleEngine.resolveShiftForDate(settings, dateStr);
+      if (planned) return planned.type === "night" ? "Gece" : planned.type === "day" ? "Gündüz" : "İzin";
+    }
     const anchor = parseDate(settings.scheduleStartDate);
     const d = parseDate(dateStr);
     if (!anchor || !d) return "İzin";
