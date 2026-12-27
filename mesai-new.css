@@ -40,3 +40,8 @@
 .shift-plan-bottom{border-top:1px solid #ffffff25;padding-top:14px;color:#d6e2ee;font-size:12px;font-weight:700}
 .attended-chip{border-radius:11px;padding:9px 13px;background:#f1f6fb;color:#16324e;font-size:12px;font-weight:800}
 @media(max-width:480px){.shift-plan-card{padding:17px;border-radius:17px}.shift-plan-main h2{font-size:30px}.shift-plan-icon{width:56px;height:56px;font-size:29px}.shift-plan-bottom{align-items:center}.attended-chip{padding:8px 10px}}
+
+/* Shared quick-entry action: keep it clear on desktop and narrow screens. */
+.page-head .actions{align-items:center;flex-wrap:wrap}
+.page-head [data-quick-shift]{white-space:nowrap;min-height:40px}
+@media(max-width:480px){.page-head{flex-wrap:wrap;align-items:flex-start}.page-head .actions{width:100%;justify-content:flex-end}.page-head [data-quick-shift]{min-height:42px}}
