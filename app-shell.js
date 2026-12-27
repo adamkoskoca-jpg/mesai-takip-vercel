@@ -541,6 +541,84 @@
     toolbar.hidden = !hasButtons;
   }
 
+  function syncPageIntro() {
+    if (!extra) return;
+    let intro = document.getElementById("mt-b12-page-intro");
+    if (view === "home") {
+      if (intro) intro.remove();
+      return;
+    }
+    const configs = {
+      vardiya: {
+        eyebrow: "ÇALIŞMA DÜZENİN",
+        title: "Vardiya takvimi",
+        subtitle: "Dönüşümlü vardiyalarını, mesai kayıtlarını ve çalışma saatlerini takip et.",
+        action: "Vardiya ayarları",
+        run: () => clickTarget("mt-shift-open")
+      },
+      izinler: {
+        eyebrow: "DİNLENME ZAMANI",
+        title: "İzinlerim",
+        subtitle: "Planlı izinlerini, izin geçmişini ve izin kayıtlarını yönet.",
+        action: "İzin yönetimi",
+        run: () => clickShiftTab("izinler")
+      },
+      finans: {
+        eyebrow: "MESAİDEN KAZANCA",
+        title: "Kazancım",
+        subtitle: "Maaşını, fazla mesaini, yemek desteğini ve finansal özetini birlikte gör.",
+        action: "Gelir – Gider",
+        run: () => clickTarget("income-expense-open")
+      },
+      raporlar: {
+        eyebrow: "ÇALIŞMA ÖZETİN",
+        title: "Raporlar ve yedek",
+        subtitle: "Maaş dönemlerini, çalışma saatlerini ve yemek hakedişlerini incele; verilerini dışa aktar.",
+        action: "Yedek bölümüne git",
+        run: () => {
+          const target = document.querySelector('#mt-shell-extra [data-mt-sec="raporYedek"]');
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      },
+      asistan: {
+        eyebrow: "AKILLI YARDIM",
+        title: "AI Asistan",
+        subtitle: "Vardiya, mesai, izin ve kazanç kayıtların hakkında soru sor.",
+        action: "Asistanı aç",
+        run: () => clickTarget("mesai-ai-launcher")
+      },
+      ayarlar: {
+        eyebrow: "HESAP VE BİLDİRİMLER",
+        title: "Ayarlar",
+        subtitle: "Vardiya döngünü, hatırlatmalarını ve hesap tercihlerini düzenle.",
+        action: "Vardiya ayarları",
+        run: () => clickTarget("mt-shift-open")
+      }
+    };
+    const config = configs[view];
+    if (!config) {
+      if (intro) intro.remove();
+      return;
+    }
+    if (intro && intro.dataset.view === view) return;
+    if (!intro) {
+      intro = el("div", "welcome-row page-intro mt-b12-page-intro");
+      intro.id = "mt-b12-page-intro";
+    }
+    intro.dataset.view = view;
+    intro.textContent = "";
+    const copy = el("div");
+    copy.appendChild(el("div", "eyebrow", config.eyebrow));
+    copy.appendChild(el("h1", "", config.title));
+    copy.appendChild(el("p", "page-subtitle", config.subtitle));
+    intro.appendChild(copy);
+    if (config.action && typeof config.run === "function") {
+      const action = button(config.action, "button button-secondary", config.run);
+      intro.appendChild(action);
+    }
+    extra.insertBefore(intro, toolbar || extra.firstChild);
+  }
+
   function sync() {
     scheduled = false;
     if (isAuthPage()) {
@@ -561,6 +639,7 @@
     ensureTabForView();
     tagSections();
     buildToolbar();
+    syncPageIntro();
 
     const title = document.getElementById("mt-topbar-title");
     if (title) title.textContent = TITLES[view];
