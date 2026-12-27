@@ -45,3 +45,7 @@
 .page-head .actions{align-items:center;flex-wrap:wrap}
 .page-head [data-quick-shift]{white-space:nowrap;min-height:40px}
 @media(max-width:480px){.page-head{flex-wrap:wrap;align-items:flex-start}.page-head .actions{width:100%;justify-content:flex-end}.page-head [data-quick-shift]{min-height:42px}}
+
+/* Yemek hakedişi: kayıtlı dönem butonu kartın dışına taşmasın. */
+.meal-period-btn{white-space:normal;max-width:100%;min-width:0;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+@media(max-width:600px){.meal-period-btn{flex:1 1 100%;width:100%;height:auto!important;min-height:40px;padding:9px 12px}}
