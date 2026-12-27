@@ -84,12 +84,11 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
  #income-expense-overlay .ie-card,#inline-leave-manager,#gross-overtime{padding:14px!important}
  #mesai-center main{padding:12px 10px 88px!important}
 }
-`;
-
 #root .mesai-centered-title{position:relative;display:flex;align-items:center;justify-content:center;min-height:28px;width:100%}
 #root .mesai-centered-title>div:first-child{flex:1;min-width:0;text-align:center}
 #root .mesai-centered-title>svg,#root .mesai-centered-title>span[class*="selectedPill"]{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 #root .mesai-centered-title h2{width:100%;text-align:center;margin-left:auto;margin-right:auto}.mesai-centered-heading{text-align:center!important}#mt-shift-panel .mesai-centered-heading{text-align:center!important}
+`;
 
 document.head.append(s);
 const centerLabels=new Set(["HATIRLATMA","YENİ KAYIT","RAPOR VE YEDEK"]);
