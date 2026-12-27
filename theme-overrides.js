@@ -1417,3 +1417,14 @@ document.head.appendChild(style);
 @media(max-width:480px){
  #root .mt-shift-day.is-planned-day,#root .mt-shift-day.is-planned-night,#root .mt-shift-day.is-planned-off{min-width:0}
 }`;if(!document.getElementById(style.id))document.head.appendChild(style)})();
+
+/* Shared quick-create entry point */
+(()=>{const style=document.createElement("style");style.id="mesai-shared-new-record-style";style.textContent=`
+#mt-new-record-open{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:9px 13px!important;border:0!important;border-radius:10px!important;background:#0f766e!important;color:#fff!important;font-weight:750!important;box-shadow:0 2px 8px #0f766e22}
+#mt-new-record-open:hover{background:#115e59!important}
+#mt-new-record-overlay .mt-new-record-panel h2{font-size:19px;font-weight:800;margin:0}
+#mt-new-record-overlay .mt-new-record-panel>p{font-size:13px;line-height:1.5;color:#64748b}
+#mt-new-record-overlay .mt-new-record-close{width:36px;height:36px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:22px}
+#mt-new-record-overlay .mt-new-record-action:hover{background:#eff6ff!important;border-color:#93c5fd!important}
+@media(max-width:560px){#mt-new-record-open{padding:8px 9px!important;font-size:12px!important}#mt-new-record-overlay{align-items:flex-end!important;padding:10px!important}#mt-new-record-overlay .mt-new-record-panel{border-radius:18px 18px 12px 12px!important;padding:16px!important}}
+`;if(!document.getElementById(style.id))document.head.appendChild(style)})();
