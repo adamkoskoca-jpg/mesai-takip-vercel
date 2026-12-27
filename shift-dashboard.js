@@ -1458,7 +1458,7 @@
     if (!root || !root.isConnected || root.parentElement !== extra) {
       buildRoot(extra);
     }
-    root.hidden = document.body.dataset.mtView !== "vardiya";
+    root.hidden = !["vardiya", "izinler"].includes(document.body.dataset.mtView);
     return true;
   }
 
