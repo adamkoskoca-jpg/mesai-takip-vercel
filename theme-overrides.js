@@ -89,11 +89,11 @@ body{background:var(--background,var(--mt-bg));color:var(--foreground,var(--mt-t
 #root .mesai-centered-title{position:relative;display:flex;align-items:center;justify-content:center;min-height:28px;width:100%}
 #root .mesai-centered-title>div:first-child{flex:1;min-width:0;text-align:center}
 #root .mesai-centered-title>svg,#root .mesai-centered-title>span[class*="selectedPill"]{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-#root .mesai-centered-title h2{width:100%;text-align:center;margin-left:auto;margin-right:auto}
+#root .mesai-centered-title h2{width:100%;text-align:center;margin-left:auto;margin-right:auto}.mesai-centered-heading{text-align:center!important}#mt-shift-panel .mesai-centered-heading{text-align:center!important}
 
 document.head.append(s);
 const centerLabels=new Set(["HATIRLATMA","YENİ KAYIT","RAPOR VE YEDEK"]);
-function alignSectionTitles(){document.querySelectorAll('#root [class*="sectionHeading"]').forEach(el=>{const eyebrow=el.querySelector('[class*="eyebrow"]')?.textContent?.trim();if(centerLabels.has(eyebrow))el.classList.add("mesai-centered-title")});document.querySelectorAll('#root h2,#root h3').forEach(el=>{if((el.textContent||"").trim().toLocaleLowerCase("tr-TR")==="vardiya döngüsü"){(el.closest('[class*="sectionHeading"]')||el.parentElement)?.classList.add("mesai-centered-title")}})}
+function alignSectionTitles(){document.querySelectorAll('#root [class*="sectionHeading"]').forEach(el=>{const eyebrow=el.querySelector('[class*="eyebrow"]')?.textContent?.trim();if(centerLabels.has(eyebrow))el.classList.add("mesai-centered-title")});document.querySelectorAll('#root h2,#root h3').forEach(el=>{if((el.textContent||"").trim().toLocaleLowerCase("tr-TR")==="vardiya döngüsü"){el.classList.add("mesai-centered-heading")}})}
 alignSectionTitles();
 let alignTimer=null;const alignObserver=new MutationObserver(()=>{if(alignTimer)return;alignTimer=setTimeout(()=>{alignTimer=null;alignSectionTitles()},100)});if(document.body)alignObserver.observe(document.body,{childList:true,subtree:true});
 })();
