@@ -23,9 +23,10 @@
     defaultWorkHours: 11,
     scheduleModel: "2day_2night_2off",
     schedulePattern: [
-      { type: "day", days: 2 },
+      { type: "day", days: 1 },
       { type: "night", days: 2 },
-      { type: "off", days: 2 }
+      { type: "off", days: 2 },
+      { type: "day", days: 1 }
     ],
     scheduleStartDate: "2026-11-10",
     scheduleWorkdays: [1, 2, 3, 4, 5],
