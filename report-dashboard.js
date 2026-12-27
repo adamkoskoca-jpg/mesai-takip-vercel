@@ -471,7 +471,7 @@
 
   function renderMonthlyCard(container, current, previous) {
     const card = el("section", "mt-card mt-report-card");
-    card.appendChild(el("p", "mt-card-eyebrow", "AYLIK DÖKÜM"));
+    card.appendChild(el("p", "mt-card-eyebrow", "MAAŞ DÖNEMİ DÖKÜMÜ"));
     card.appendChild(el("h2", "", current.period.label));
 
     if (!current.hasData) {
@@ -888,10 +888,10 @@
     const previous = selectedIdx > 0 ? periodMetrics(periods[selectedIdx - 1]) : null;
 
     renderFilterCard(body);
+    renderCalendarMonthCard(body);
     renderMonthlyCard(body, current, previous);
     if (current.hasData) renderComparisonCard(body, current, previous);
     renderYearSummary(body);
-    renderCalendarMonthCard(body);
   }
 
   function ensureMounted() {
