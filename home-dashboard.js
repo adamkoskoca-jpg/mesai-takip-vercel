@@ -724,12 +724,17 @@
     const now = new Date();
     const byDate = new Map(records.map((r) => [r.date, r]));
 
-    renderPeriodCard(body, current);
-    renderTodayCard(body, now, byDate);
-    renderWeekSchedule(body, now, byDate);
-    renderRecentRecords(body, now);
-    if (current.hasData) renderChangeCard(body, current, previous);
-    renderWeekChart(body, now, byDate);
+    const grid = el("div", "mt-home-dashboard-grid");
+    const mainColumn = el("div", "mt-home-main-column");
+    const sideColumn = el("aside", "mt-home-side-column");
+    renderTodayCard(mainColumn, now, byDate);
+    renderWeekSchedule(mainColumn, now, byDate);
+    renderRecentRecords(mainColumn, now);
+    renderPeriodCard(sideColumn, current);
+    if (current.hasData) renderChangeCard(sideColumn, current, previous);
+    renderWeekChart(sideColumn, now, byDate);
+    grid.append(mainColumn, sideColumn);
+    body.appendChild(grid);
   }
 
   function ensureMounted() {
