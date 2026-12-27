@@ -25,7 +25,7 @@ function cleanAction(raw: any) {
   if (type === "leave_create") {
     if (!isoDate(p.start_date) || !isoDate(p.end_date) || p.end_date < p.start_date) return null;
     if (!["annual", "excuse", "unpaid", "other", "sick"].includes(p.leave_type)) return null;
-    return { type, payload: { start_date: p.start_date, end_date: p.end_date, leave_type: p.leave_type, note: typeof p.note === "string" ? p.note.slice(0, 500) : null } };
+    return { type, payload: { start_date: p.start_date, end_date: p.end_date, leave_type: p.leave_type, note: p.leave_type === "sick" ? null : (typeof p.note === "string" ? p.note.slice(0, 500) : null) } };
   }
   if (type === "overtime_add") {
     if (!isoDate(p.work_date) || !validNumber(p.hours, 0.01, 24) || !["day","night","off"].includes(p.shift_type) || !validNumber(p.work_duration_hours, 0, 24)) return null;
