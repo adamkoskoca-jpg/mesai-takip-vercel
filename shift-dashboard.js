@@ -910,6 +910,9 @@
       return;
     }
     openModal(detail && detail.date ? detail.date : todayStr(), null);
+    if (detail && detail.focus) {
+      window.setTimeout(() => modalRoot?.querySelector("#" + detail.focus)?.focus(), 40);
+    }
   }
 
   window.addEventListener("mesai:open-shift-modal", (event) => {
@@ -962,6 +965,7 @@
 
     const typeLabel = el("div", "mt-shift-field-label", "Vardiya tipi");
     const typeGroup = el("div", "mt-shift-type-group");
+    typeGroup.id = "mt-shift-m-type-group";
     typeGroup.setAttribute("role", "group");
     typeGroup.setAttribute("aria-label", "Vardiya tipi");
     const typeButtons = {};
@@ -1044,6 +1048,7 @@
     extraHoursInput.max = "24";
     extraHoursInput.step = "0.5";
     extraHoursInput.value = formatDuration(modal.extraHours || 0);
+    extraHoursInput.id = "mt-shift-m-extra-hours";
     extraHoursLabel.appendChild(extraHoursInput);
     const extraTypeLabel = el("label", "", "Ek vardiya türü");
     const extraTypeInput = el("select", "mt-shift-input");
@@ -1057,6 +1062,7 @@
     mealInput.type = "number";
     mealInput.min = "0";
     mealInput.step = "0.01";
+    mealInput.id = "mt-shift-m-meal";
     mealInput.value = String(modal.mealAllowance || 0);
     mealLabel.appendChild(mealInput);
 
