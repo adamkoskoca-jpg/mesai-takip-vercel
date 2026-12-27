@@ -354,6 +354,13 @@
       current.estimatedSalary === null ? "" : decimal(current.estimatedSalary)
     ]));
     lines.push(csvLine(["Yemek ücreti", decimal(current.mealTotal)]));
+    const mealLunchTotal = current.inRange.reduce((n, r) => n + r.lunchAllowance, 0);
+    const mealEveningTotal = current.inRange.reduce((n, r) => n + r.eveningAllowance, 0);
+    const mealNightTotal = current.inRange.reduce((n, r) => n + r.nightAllowance, 0);
+    lines.push(csvLine(["Öğle yemek", decimal(mealLunchTotal)]));
+    lines.push(csvLine(["Akşam yemek", decimal(mealEveningTotal)]));
+    lines.push(csvLine(["Gece yemek", decimal(mealNightTotal)]));
+    lines.push(csvLine(["Sınıflandırılmamış yemek", decimal(Math.max(0, current.mealTotal - mealLunchTotal - mealEveningTotal - mealNightTotal))]));
     lines.push(csvLine([
       "Tahmini kazanç",
       current.totalEarnings === null ? "" : decimal(current.totalEarnings)
@@ -831,7 +838,7 @@
     stats.appendChild(statBox("Hedefe sayılan toplam", hours(metrics.totalHours + metrics.leaveHours), "", ""));
     stats.appendChild(statBox("Aylık hedef", hours(metrics.target - metrics.holidayDed), "", "Resmî tatil indirimi sonrası"));
     stats.appendChild(statBox("Fazla / eksik", metrics.balance >= 0 ? "Fazla " + hours(metrics.overtime) : "Eksik " + hours(metrics.remaining), metrics.balance >= 0 ? "is-good" : "is-warn", ""));
-    stats.appendChild(statBox("Yemek toplamı", money(metrics.mealTotal), "", "Öğle " + money(metrics.inRange.reduce((n,x)=>n+x.lunchAllowance,0)) + " · Akşam " + money(metrics.inRange.reduce((n,x)=>n+x.eveningAllowance,0)) + " · Gece " + money(metrics.inRange.reduce((n,x)=>n+x.nightAllowance,0))));
+    stats.appendChild(statBox("Yemek toplamı", money(metrics.mealTotal), "", "Öğle " + money(metrics.inRange.reduce((n,x)=>n+x.lunchAllowance,0)) + " · Akşam " + money(metrics.inRange.reduce((n,x)=>n+x.eveningAllowance,0)) + " · Gece " + money(metrics.inRange.reduce((n,x)=>n+x.nightAllowance,0)) + " · Sınıflandırılmamış " + money(Math.max(0, metrics.mealTotal - metrics.inRange.reduce((n,x)=>n+x.lunchAllowance+x.eveningAllowance+x.nightAllowance,0)))));
     card.appendChild(stats);
     const chart = el("div", "mt-rep-note");
     const denominator = Math.max(1, metrics.target - metrics.holidayDed);
