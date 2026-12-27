@@ -328,133 +328,195 @@
   }
 
   function renderPeriodCard(container, current) {
-    const card = el("section", "mt-card mt-home-card");
-    card.appendChild(el("p", "mt-card-eyebrow", "BU DÖNEM"));
-    card.appendChild(el("h2", "", "Bu Dönem"));
-    card.appendChild(el("p", "mt-home-period-label", current.period.label));
+    const card = el("section", "month-card mt-home-month-card");
+    const header = el("div", "month-header");
+    const titleBox = el("div");
+    titleBox.appendChild(el("span", "mini-title", "VARDİYA ÖZETİ"));
+    titleBox.appendChild(el("h3", "", current.period.label));
+    header.appendChild(titleBox);
+    card.appendChild(header);
 
-    if (!current.hasData) {
-      card.appendChild(
-        emptyBox(
-          "Henüz kayıt yok.",
-          "İlk vardiya kaydını ekleyerek dönem özetini başlat.",
-          "Vardiya kaydı ekle"
-        )
-      );
-      container.appendChild(card);
-      return;
-    }
-
-    const stats = el("div", "mt-home-stats");
-    stats.appendChild(homeStat("Çalışılan gün", current.workedDays + " gün", "", ""));
-
-    stats.appendChild(
-      homeStat(
-        "Toplam saat",
-        hours(current.totalHours),
-        "",
-        "Çalışılan " + hours(current.workHours) + " + ek " + hours(current.extraHours)
-      )
-    );
-    stats.appendChild(
-      homeStat(
-        "Ücretli izin katkısı",
-        hours(current.leaveHours),
-        "",
-        "Hedefe eklenen izin saati"
-      )
-    );
-
-    let targetValue = "Hedef tamam";
-    let targetClass = "is-good";
-    let targetNote = "Hedef " + hours(current.target);
-    if (current.overtime > 0) {
-      targetValue = "+" + hours(current.overtime) + " fazla";
-      targetClass = "is-good";
-      targetNote = "Hedefin üstünde · Hedef " + hours(current.target);
-    } else if (current.remaining > 0) {
-      targetValue = hours(current.remaining) + " kaldı";
-      targetClass = "is-warn";
-      targetNote = "Hedefe kalan · Hedef " + hours(current.target);
-    }
-    if (current.holidayDed > 0) {
-      targetNote += " · tatil kesintisi " + hours(current.holidayDed);
-    }
-    stats.appendChild(homeStat("Hedefe kalan / fazla", targetValue, targetClass, targetNote));
-
-    stats.appendChild(
-      homeStat(
-        "Tahmini maaş",
-        current.estimatedSalary === null ? "Maaş bilgisi yok" : money(current.estimatedSalary),
-        "",
-        current.salary.hasSalary ? "Maaş + fazla mesai" : "Aylık maaş bilgisi tanımlı değil",
-        current.estimatedSalary === null ? "is-muted" : ""
-      )
-    );
-
-    stats.appendChild(
-      homeStat(
-        "Tahmini yemek ücreti",
-        money(current.mealTotal),
-        "",
-        "Öğle " + money(current.mealLunch) + " · diğer " + money(current.mealOther)
-      )
-    );
-
+    const stats = el("div", "month-stats");
+    const worked = el("div");
+    worked.appendChild(el("span", "", "Çalışılan"));
+    const workedValue = el("b", "", Number(current.totalHours || 0).toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+    workedValue.appendChild(el("small", "", " sa."));
+    worked.appendChild(workedValue);
+    const overtime = el("div");
+    overtime.appendChild(el("span", "", "Fazla mesai"));
+    const overtimeValue = el("b", "blue-text", Number(current.overtime || 0).toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+    overtimeValue.appendChild(el("small", "", " sa."));
+    overtime.appendChild(overtimeValue);
+    stats.append(worked, overtime);
     card.appendChild(stats);
-    card.appendChild(
-      el(
-        "p",
-        "mt-home-note",
-        "Toplam saat çalışılan + ek vardiyadır. Ücretli izin katkısı hedef hesabına ayrıca eklenir; ücretsiz izin sayılmaz. Hedef, ayarlardaki aylık hedeftir (varsayılan 180 saat)."
-      )
-    );
+
+    const goalBase = Math.max(0, Number(current.target || 0) - Number(current.holidayDed || 0));
+    const credited = Number(current.totalHours || 0) + Number(current.leaveHours || 0);
+    const percent = goalBase > 0 ? Math.max(0, Math.min(100, Math.round(credited / goalBase * 100))) : 0;
+    const progressLabel = el("div", "progress-label");
+    progressLabel.appendChild(el("span", "", "Aylık hedef"));
+    progressLabel.appendChild(el("b", "", "%" + percent));
+    card.appendChild(progressLabel);
+    const progress = el("div", "progress-bar");
+    const fill = el("span");
+    fill.style.width = percent + "%";
+    progress.appendChild(fill);
+    card.appendChild(progress);
+    const foot = el("div", "goal-foot");
+    foot.appendChild(el("span", "", hours(credited)));
+    foot.appendChild(el("span", "", hours(goalBase) + " hedef"));
+    card.appendChild(foot);
+
+    const tip = el("div", "month-tip");
+    tip.appendChild(el("span", "tip-icon", "✦"));
+    const tipCopy = el("span");
+    tipCopy.appendChild(el("b", "", percent >= 100 ? "Hedef tamamlandı!" : "Güzel gidiyorsun!"));
+    const remainingText = current.remaining > 0
+      ? "Hedefe ulaşmana " + hours(current.remaining) + " kaldı."
+      : current.overtime > 0
+        ? hours(current.overtime) + " fazla mesai birikti."
+        : "Bu dönem için henüz çalışma hedefi tanımlı değil.";
+    tipCopy.appendChild(el("small", "", remainingText));
+    tip.appendChild(tipCopy);
+    card.appendChild(tip);
+    container.appendChild(card);
+  }
+
+  function renderEarningsCard(container, current, previous) {
+    const card = el("section", "earnings-card mt-home-earnings-card");
+    const top = el("div", "earnings-top");
+    top.appendChild(el("span", "mini-title", "TAHMİNİ BU DÖNEM KAZANCIN"));
+    top.appendChild(el("span", "earnings-icon", "₺"));
+    card.appendChild(top);
+    card.appendChild(el("div", "earnings-amount", current.totalEarnings === null ? "Maaş bilgisi yok" : money(current.totalEarnings)));
+
+    if (current.totalEarnings !== null && previous && previous.totalEarnings !== null) {
+      const diff = current.totalEarnings - previous.totalEarnings;
+      const change = el("div", "earnings-change");
+      const sign = diff > 0 ? "+" : "";
+      change.appendChild(el("span", "", sign + Number(diff).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL"));
+      change.appendChild(document.createTextNode(" önceki döneme göre"));
+      card.appendChild(change);
+    } else {
+      card.appendChild(el("div", "earnings-change", current.salary.hasSalary ? "Dönem tahmini" : "Maaş bilgisi eklenmeli"));
+    }
+
+    card.appendChild(el("div", "earnings-divider"));
+    const salaryLine = el("div", "earning-line");
+    salaryLine.appendChild(el("span", "", "Tanımlı maaş"));
+    salaryLine.appendChild(el("b", "", current.salary.hasSalary ? money(current.salary.salary) : "—"));
+    card.appendChild(salaryLine);
+    const overtimeLine = el("div", "earning-line");
+    const overtimeLabel = el("span", "", "Fazla mesai");
+    overtimeLabel.appendChild(el("i", "", hours(current.overtime)));
+    overtimeLine.append(overtimeLabel, el("b", "", current.salary.hasSalary ? money(current.overtimePay) : "—"));
+    card.appendChild(overtimeLine);
+    const mealLine = el("div", "earning-line");
+    mealLine.append(el("span", "", "Yemek desteği"), el("b", "", money(current.mealTotal)));
+    card.appendChild(mealLine);
+    const detail = button("Hesaplama detayları", "earnings-link");
+    detail.addEventListener("click", () => goToView("finans"));
+    card.appendChild(detail);
+    container.appendChild(card);
+  }
+
+  function renderAllowanceCard(container, current) {
+    const card = el("section", "allowance-card");
+    card.appendChild(el("span", "allowance-icon", "₺"));
+    const copy = el("div");
+    copy.appendChild(el("b", "", "Yemek desteğin"));
+    const mealDays = current.inRange.filter((row) => row.attended && Number(row.mealAllowance || 0) > 0).length;
+    const sentence = el("p");
+    sentence.appendChild(document.createTextNode("Bu dönemde "));
+    sentence.appendChild(el("strong", "", money(current.mealTotal)));
+    sentence.appendChild(document.createTextNode(" birikti · " + mealDays + " gün"));
+    copy.appendChild(sentence);
+    card.appendChild(copy);
+    const open = button("Detayları aç", "mt-home-allowance-open");
+    open.setAttribute("aria-label", "Yemek desteği detaylarını aç");
+    open.addEventListener("click", () => goToView("raporlar"));
+    card.appendChild(open);
+    container.appendChild(card);
+  }
+
+  function renderLeaveReminder(container, now) {
+    const today = iso(now);
+    const upcoming = leaves
+      .filter((leave) => String(leave.end_date || "").slice(0, 10) >= today)
+      .slice()
+      .sort((a, b) => String(a.start_date || "").localeCompare(String(b.start_date || "")))[0] || null;
+    const card = el("section", "leave-reminder mt-home-leave-reminder");
+    const head = el("div", "leave-head");
+    head.appendChild(el("span", "leave-icon", "◷"));
+    head.appendChild(el("span", "mini-title", "YAKLAŞAN İZİN"));
+    card.appendChild(head);
+    if (upcoming) {
+      const start = String(upcoming.start_date || "").slice(0, 10);
+      const end = String(upcoming.end_date || "").slice(0, 10);
+      const startDate = parseDate(start);
+      const endDate = parseDate(end);
+      const days = startDate && endDate ? Math.max(1, Math.round((endDate - startDate) / MS_DAY) + 1) : 1;
+      card.appendChild(el("div", "leave-days", days + " gün"));
+      card.appendChild(el("p", "", trDate(start) + (end && end !== start ? " – " + trDate(end) : "") + " · " + String(upcoming.leave_type || "Planlı izin")));
+    } else {
+      card.appendChild(el("div", "leave-days", "—"));
+      card.appendChild(el("p", "", "Henüz yaklaşan planlı izin bulunmuyor."));
+    }
+    const open = button("İzinlerini görüntüle", "text-link");
+    open.addEventListener("click", () => goToView("izinler"));
+    card.appendChild(open);
     container.appendChild(card);
   }
 
   function renderTodayCard(container, now, byDate) {
-    const card = el("section", "mt-card mt-home-card");
-    card.appendChild(el("p", "mt-card-eyebrow", "BUGÜN"));
-    card.appendChild(el("h2", "", "Bugün"));
-    card.appendChild(el("p", "mt-home-period-label", longDate(now)));
-
     const todayStr = iso(now);
     const info = resolveDay(todayStr, byDate);
+    const record = byDate.get(todayStr);
     const hasShift = info.kind === "day" || info.kind === "night";
-    const range = shiftRange(info);
+    const attended = !!(record && record.attended);
+    const plannedHours = hasShift ? Number(settings.defaultWorkHours || 11) : 0;
+    const actualHours = attended ? Number(record.workHours || 0) + Number(record.extraHours || 0) : 0;
+    const progressPercent = plannedHours > 0 ? Math.max(0, Math.min(100, Math.round(actualHours / plannedHours * 100))) : 0;
+    const card = el("section", "mt-home-clock-card clock-card");
+    const head = el("div", "clock-card-heading");
+    const copy = el("div");
+    const pill = el("span", "live-pill");
+    pill.appendChild(el("i"));
+    pill.appendChild(document.createTextNode(" BUGÜNKÜ MESAİ"));
+    copy.appendChild(pill);
+    copy.appendChild(el("h2", "", "Bugün vardiyan"));
+    copy.appendChild(el("p", "", info.label + " · " + shiftRange(info)));
+    head.append(copy, el("span", "clock-symbol", "◷"));
+    card.appendChild(head);
 
-    const main = el("div", "mt-home-today");
-    const badgeClass = hasShift
-      ? "is-work"
-      : info.kind === "holiday"
-        ? "is-holiday"
-        : "is-off";
-    main.appendChild(el("span", "mt-home-today-badge " + badgeClass, info.label));
-    const infoBox = el("div", "mt-home-today-info");
-    infoBox.appendChild(el("strong", "", hasShift ? "Bugün vardiya var" : "Bugün vardiya yok"));
-    infoBox.appendChild(
-      el(
-        "span",
-        "",
-        range + (info.saved ? " · Kayıtlı vardiya" : " · Vardiya planı")
-      )
-    );
-    main.appendChild(infoBox);
-    card.appendChild(main);
+    const readout = el("div", "clock-readout");
+    readout.appendChild(el("span", "", attended ? hours(actualHours) : hasShift ? hours(plannedHours) : "İzin"));
+    readout.appendChild(el("small", "", attended ? "Bugünkü kayıtlı çalışma süren" : hasShift ? "Bugün için planlanan çalışma süren" : "Bugün için planlı vardiya bulunmuyor"));
+    card.appendChild(readout);
+    const track = el("div", "clock-track");
+    const fill = el("span");
+    fill.style.width = (attended ? progressPercent : 0) + "%";
+    track.appendChild(fill);
+    card.appendChild(track);
 
-    const nextBox = el("div", "mt-home-next");
-    nextBox.appendChild(el("small", "", "Yaklaşan vardiya"));
-    const next = findNextShift(now, byDate);
-    if (next) {
-      const tomorrowStr = iso(addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), 1));
-      const dayLabel =
-        next.dateStr === todayStr ? "Bugün" : next.dateStr === tomorrowStr ? "Yarın" : shortDate(next.date);
-      nextBox.appendChild(el("strong", "", next.info.label + " · " + dayLabel + " " + next.time));
-      nextBox.appendChild(el("span", "mt-home-countdown", "Kalan süre: " + formatCountdown(next.diffMs)));
-    } else {
-      nextBox.appendChild(el("strong", "", "Yaklaşan vardiya yok"));
-    }
-    card.appendChild(nextBox);
+    const meta = el("div", "clock-meta");
+    const metaItems = [
+      ["Vardiya", info.label],
+      ["Hedef", hasShift ? hours(plannedHours) : "—"],
+      ["Durum", attended ? "İşe gidildi" : hasShift ? "Planlandı" : "Dinlenme"]
+    ];
+    metaItems.forEach(([label, value], index) => {
+      const item = el("span");
+      item.appendChild(el("i", "meta-dot " + (index === 0 ? "dot-blue" : index === 1 ? "dot-muted" : "dot-green")));
+      item.appendChild(document.createTextNode(" " + label + " "));
+      item.appendChild(el("b", "", value));
+      meta.appendChild(item);
+    });
+    card.appendChild(meta);
+    const open = button("Vardiya kaydını aç", "button clock-action");
+    open.addEventListener("click", () => goToView("vardiya"));
+    card.appendChild(open);
+    card.appendChild(el("p", "preview-note", "Bu özet, hesabındaki gerçek vardiya ve katılım kayıtlarından oluşturulur."));
     container.appendChild(card);
   }
 
@@ -534,84 +596,99 @@
   }
 
   function renderWeekSchedule(container, now, byDate) {
-    const card = el("section", "mt-card mt-home-card mt-home-week-card");
-    card.appendChild(el("p", "mt-card-eyebrow", "HAFTALIK PLAN"));
-    const heading = el("div", "mt-home-week-heading");
-    heading.appendChild(el("h2", "", "Bu haftaki vardiyalar"));
-    const all = button("Tüm takvim", "mt-btn mt-btn-secondary");
-    all.addEventListener("click", () => goToView("vardiya"));
-    heading.appendChild(all);
-    card.appendChild(heading);
-
+    const section = el("section", "mt-home-week-section");
+    const heading = el("div", "section-heading");
+    const headingCopy = el("div");
+    headingCopy.appendChild(el("h2", "", "Bu haftaki vardiyalar"));
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
     const mondayOffset = (today.getDay() + 6) % 7;
     const monday = addDays(today, -mondayOffset);
-    const list = el("div", "mt-home-week-list");
+    const sunday = addDays(monday, 6);
+    headingCopy.appendChild(el("p", "", shortDate(monday) + " – " + shortDate(sunday)));
+    heading.appendChild(headingCopy);
+    const all = button("Tüm takvim", "text-link");
+    all.addEventListener("click", () => goToView("vardiya"));
+    heading.appendChild(all);
+    section.appendChild(heading);
+
+    const weekCard = el("div", "week-card");
     for (let i = 0; i < 7; i++) {
       const date = addDays(monday, i);
       const dateStr = iso(date);
       const info = resolveDay(dateStr, byDate);
       const saved = byDate.get(dateStr);
       const isToday = dateStr === iso(today);
-      const row = el("div", "mt-home-week-row" + (isToday ? " is-today" : ""));
-      const dateBox = el("div", "mt-home-week-date");
-      dateBox.appendChild(el("strong", "", date.toLocaleDateString("tr-TR", { weekday: "short" }).replace(".", "")));
-      dateBox.appendChild(el("span", "", String(date.getDate()).padStart(2, "0") + "." + String(date.getMonth() + 1).padStart(2, "0")));
-      row.appendChild(dateBox);
-      const infoBox = el("div", "mt-home-week-info");
-      infoBox.appendChild(el("strong", "", info.label));
-      infoBox.appendChild(el("span", "", shiftRange(info)));
-      row.appendChild(infoBox);
-      const status = saved && saved.attended ? "İşe gidildi" : info.saved ? "Kayıtlı" : info.leave ? "Planlı izin" : isToday ? "Bugün" : "Plan";
-      row.appendChild(el("span", "mt-home-week-status " + (saved && saved.attended ? "is-done" : info.kind === "off" ? "is-off" : "is-planned"), status));
-      list.appendChild(row);
+      const day = el("div", "week-day" + (isToday ? " day-today" : ""));
+      day.appendChild(el("span", "day-name", date.toLocaleDateString("tr-TR", { weekday: "short" }).replace(".", "")));
+      day.appendChild(el("span", "day-number", String(date.getDate())));
+      const tone = info.kind === "day" ? "blue" : info.kind === "night" ? "navy" : info.kind === "holiday" ? "violet" : "muted";
+      const label = info.kind === "off" ? "İzin" : info.label;
+      day.appendChild(el("span", "shift-label shift-" + tone, label));
+      day.appendChild(el("span", "shift-hours", shiftRange(info)));
+      if (saved && saved.attended) day.title = "İşe gidildi · " + hours(saved.workHours + saved.extraHours);
+      weekCard.appendChild(day);
     }
-    card.appendChild(list);
-    container.appendChild(card);
+    section.appendChild(weekCard);
+    container.appendChild(section);
   }
 
   function renderRecentRecords(container, now) {
-    const card = el("section", "mt-card mt-home-card mt-home-recent-card");
-    card.appendChild(el("p", "mt-card-eyebrow", "SON KAYITLAR"));
-    const heading = el("div", "mt-home-week-heading");
-    heading.appendChild(el("h2", "", "Son çalışma kayıtları"));
-    const all = button("Tüm kayıtlar", "mt-btn mt-btn-secondary");
+    const section = el("section", "mt-home-recent-section");
+    const heading = el("div", "section-heading recent-heading");
+    const headingCopy = el("div");
+    headingCopy.appendChild(el("h2", "", "Son çalışma kayıtları"));
+    headingCopy.appendChild(el("p", "", "Bu dönemde kaydettiğin mesailer"));
+    heading.appendChild(headingCopy);
+    const all = button("Tüm kayıtlar", "text-link");
     all.addEventListener("click", () => {
-      const target = document.querySelector('#mt-shell [data-view="vardiya"]');
-      if (target) target.click();
+      goToView("vardiya");
       window.setTimeout(() => {
-        const tabs = [...document.querySelectorAll('#root nav button')];
-        const recordsTab = tabs.find(node => node.textContent.replace(/\s+/g, " ").trim() === "Mesailer");
+        const recordsTab = document.querySelector('#mt-shift-dashboard [data-shift-tab="kayitlar"]');
         if (recordsTab) recordsTab.click();
-      }, 80);
+      }, 100);
     });
     heading.appendChild(all);
-    card.appendChild(heading);
+    section.appendChild(heading);
 
-    const recent = records.filter(record => record.attended || record.extraHours > 0)
-      .slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    const recent = records
+      .filter((record) => record.attended || record.extraHours > 0)
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 4);
+    const list = el("div", "records-card");
+    const header = el("div", "record-row record-head");
+    ["TARİH", "VARDİYA", "SÜRE", "DURUM"].forEach((label) => header.appendChild(el("span", "", label)));
+    list.appendChild(header);
     if (!recent.length) {
-      card.appendChild(emptyBox("Henüz mesai kaydı yok.", "İlk çalışma kaydını Vardiyalarım bölümünden ekleyebilirsin.", "Vardiyaya git"));
-      container.appendChild(card);
-      return;
+      const empty = el("div", "record-row mt-home-record-empty");
+      empty.appendChild(el("span", "", "Henüz çalışma kaydı yok."));
+      empty.appendChild(el("span", "", "—"));
+      empty.appendChild(el("span", "", "—"));
+      empty.appendChild(el("span", "", "—"));
+      list.appendChild(empty);
+    } else {
+      recent.forEach((record) => {
+        const row = el("div", "record-row");
+        const dateBox = el("span");
+        const date = new Date(record.date + "T12:00:00");
+        dateBox.appendChild(el("b", "", date.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "short" })));
+        dateBox.appendChild(el("small", "", record.note || "Kayıtlı çalışma"));
+        row.appendChild(dateBox);
+        const shiftBox = el("span");
+        const tone = record.shiftRaw === "night" ? "marker-cyan" : "marker-blue";
+        shiftBox.appendChild(el("i", "record-marker " + tone));
+        shiftBox.appendChild(document.createTextNode(" " + (record.shiftRaw === "night" ? "Gece" : record.shiftRaw === "off" ? "İzin" : "Gündüz")));
+        row.appendChild(shiftBox);
+        row.appendChild(el("span", "record-duration", hours(Number(record.workHours || 0) + Number(record.extraHours || 0))));
+        const status = el("span");
+        const badge = el("em", record.attended ? "status-done" : "status-live", record.attended ? "Tamamlandı" : "Ek mesai");
+        status.appendChild(badge);
+        row.appendChild(status);
+        list.appendChild(row);
+      });
     }
-    const list = el("div", "mt-home-recent-list");
-    recent.forEach(record => {
-      const row = el("div", "mt-home-recent-row");
-      const d = new Date(record.date + "T12:00:00");
-      const dateText = d.toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" });
-      const info = resolveDay(record.date, new Map([[record.date, record]]));
-      const main = el("div", "mt-home-recent-info");
-      main.appendChild(el("strong", "", dateText));
-      main.appendChild(el("span", "", info.label + (record.note ? " · " + record.note : "")));
-      row.appendChild(main);
-      const duration = record.workHours + record.extraHours;
-      row.appendChild(el("strong", "mt-home-recent-duration", hours(duration)));
-      row.appendChild(el("span", "mt-home-recent-status", record.attended ? "İşe gidildi" : "Ek mesai"));
-      list.appendChild(row);
-    });
-    card.appendChild(list);
-    container.appendChild(card);
+    section.appendChild(list);
+    container.appendChild(section);
   }
 
   function renderWeekChart(container, now, byDate) {
@@ -724,6 +801,28 @@
     const now = new Date();
     const byDate = new Map(records.map((r) => [r.date, r]));
 
+    const metadataName = user && user.user_metadata
+      ? String(user.user_metadata.full_name || user.user_metadata.name || "").trim()
+      : "";
+    const emailName = user && user.email ? String(user.email).split("@")[0].replace(/[._-]+/g, " ").trim() : "";
+    const displayName = metadataName || emailName || "";
+    const welcome = el("div", "welcome-row mt-home-welcome");
+    const welcomeCopy = el("div", "mt-home-welcome-copy");
+    const eyebrow = el("div", "eyebrow");
+    eyebrow.appendChild(el("span", "", now.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })));
+    eyebrow.appendChild(el("span", "eyebrow-dot"));
+    eyebrow.appendChild(document.createTextNode(" İyi gidiyorsun!"));
+    welcomeCopy.appendChild(eyebrow);
+    const greeting = displayName ? "Merhaba " + displayName : "Merhaba";
+    const heading = el("h1", "", greeting);
+    heading.appendChild(el("span", "wave", " ✳"));
+    welcomeCopy.appendChild(heading);
+    welcomeCopy.appendChild(el("p", "page-subtitle", "Vardiyanı ve çalışma saatlerini tek bakışta takip et."));
+    welcome.appendChild(welcomeCopy);
+    const calendarButton = button("Takvimim", "button button-secondary");
+    calendarButton.addEventListener("click", () => goToView("vardiya"));
+    welcome.appendChild(calendarButton);
+
     const grid = el("div", "mt-home-dashboard-grid");
     const mainColumn = el("div", "mt-home-main-column");
     const sideColumn = el("aside", "mt-home-side-column");
@@ -731,10 +830,11 @@
     renderWeekSchedule(mainColumn, now, byDate);
     renderRecentRecords(mainColumn, now);
     renderPeriodCard(sideColumn, current);
-    if (current.hasData) renderChangeCard(sideColumn, current, previous);
-    renderWeekChart(sideColumn, now, byDate);
+    renderEarningsCard(sideColumn, current, previous);
+    renderAllowanceCard(sideColumn, current);
+    renderLeaveReminder(sideColumn, now);
     grid.append(mainColumn, sideColumn);
-    body.appendChild(grid);
+    body.append(welcome, grid);
   }
 
   function ensureMounted() {
