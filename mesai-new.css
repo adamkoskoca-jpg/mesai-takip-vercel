@@ -25,3 +25,18 @@
 .calendar-entry-form [type=checkbox]{width:auto;margin-right:7px}
 .calendar-entry-form button{width:100%;min-height:44px}
 @media(max-width:480px){.calendar-entry-form{padding:12px}.calendar-entry-form .form-grid{grid-template-columns:1fr}.calendar-entry-form .wide{grid-column:auto}}
+
+/* Ana ekran vardiya plan kartı */
+.shift-plan-card{display:block;width:100%;text-align:left;border:1px solid #203e5e;border-radius:20px;padding:20px 22px;margin:0 0 18px;background:linear-gradient(135deg,#10243c 0%,#173653 100%);color:#fff;box-shadow:0 12px 32px rgba(9,29,51,.18);cursor:pointer}
+.shift-plan-card:focus-visible{outline:3px solid #67a8eb;outline-offset:3px}
+.shift-plan-top,.shift-plan-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shift-plan-top{font-size:11px;font-weight:800;letter-spacing:.8px;color:#c6d5e6}
+.plan-status{display:inline-flex;align-items:center;gap:7px;color:#dce9f5}
+.plan-status i{width:8px;height:8px;border-radius:50%;background:#39c98a;box-shadow:0 0 0 4px #39c98a22}
+.shift-plan-main{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.shift-plan-main h2{font:800 34px Manrope;margin:0 0 5px;color:#fff}
+.shift-plan-main p{margin:0;color:#c5d5e5;font-size:14px}
+.shift-plan-icon{width:66px;height:66px;display:grid;place-items:center;border-radius:19px;background:#ffffff14;color:#fff;font-size:34px}
+.shift-plan-bottom{border-top:1px solid #ffffff25;padding-top:14px;color:#d6e2ee;font-size:12px;font-weight:700}
+.attended-chip{border-radius:11px;padding:9px 13px;background:#f1f6fb;color:#16324e;font-size:12px;font-weight:800}
+@media(max-width:480px){.shift-plan-card{padding:17px;border-radius:17px}.shift-plan-main h2{font-size:30px}.shift-plan-icon{width:56px;height:56px;font-size:29px}.shift-plan-bottom{align-items:center}.attended-chip{padding:8px 10px}}
