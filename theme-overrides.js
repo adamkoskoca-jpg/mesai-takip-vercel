@@ -923,3 +923,25 @@ fix.textContent=`
 `;
 document.head.append(fix);
 })();
+
+/* ===== Screenshot match: use the original compact mobile header and tabs. ===== */
+(()=>{"use strict";
+if(document.getElementById("mesai-classic-original-mobile-layout"))return;
+const fix=document.createElement("style");
+fix.id="mesai-classic-original-mobile-layout";
+fix.textContent=`
+@media(max-width:760px){
+ body.mt-shell-on{padding:0!important}
+ body.mt-shell-on .mt-sidebar,
+ body.mt-shell-on .mt-topbar{display:none!important}
+ body.mt-shell-on #root main[class*="_page_"]{
+  max-width:760px!important;width:100%!important;margin:0 auto!important;
+  padding:14px 12px 28px!important;gap:14px!important;box-sizing:border-box!important
+ }
+ body.mt-shell-on #root main[class*="_page_"]>header[class*="_header_"]{display:flex!important}
+ body.mt-shell-on #root main[class*="_page_"]>nav[class*="_tabs_"]{display:grid!important}
+ body.mt-shell-on .mt-shell-extra{padding:8px 12px 0!important}
+}
+`;
+document.head.append(fix);
+})();
