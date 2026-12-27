@@ -17,7 +17,7 @@
 <script>
 (()=>{'use strict';
 const db=window.supabase.createClient('https://dtimfuvwzfuidyggnuxu.supabase.co','sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide');
-const root=document.getElementById('root'),logout=document.getElementById('logout');let rows=[];
+const root=document.getElementById('root'),logout=document.getElementById('logout');let rows=[],logs=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?esc(new Date(v).toLocaleString('tr-TR')):'—';
 const pill=(ok,label)=>'<span class="status '+(ok?'yes':'no')+'">'+label+'</span>';
