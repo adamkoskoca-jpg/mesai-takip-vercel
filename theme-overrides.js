@@ -911,3 +911,15 @@ fix.textContent=`
 `;
 document.head.append(fix);
 })();
+/* Keep mobile content offset aligned with the single 56px navigation bar. */
+(()=>{"use strict";
+if(document.getElementById("mesai-classic-mobile-offset-fix"))return;
+const fix=document.createElement("style");
+fix.id="mesai-classic-mobile-offset-fix";
+fix.textContent=`
+@media(max-width:760px){
+ body.mt-shell-on{padding:70px 0 24px!important}
+}
+`;
+document.head.append(fix);
+})();
