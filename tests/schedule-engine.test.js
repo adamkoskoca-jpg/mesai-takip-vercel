@@ -89,7 +89,8 @@ assert.equal(typeFor(weekly, "2026-11-08"), "off");
 const twelveTwentyFour = settings("12_24", [{ type: "day", days: 1 }, { type: "off", days: 1 }]);
 assert.equal(resolveShiftForDate(twelveTwentyFour, "2026-11-10").startTime, "08:00");
 assert.equal(resolveShiftForDate(twelveTwentyFour, "2026-11-11").startTime, "20:00");
-assert.equal(typeFor(twelveTwentyFour, "2026-11-12"), "off");
+assert.equal(typeFor(twelveTwentyFour, "2026-11-12"), "day");
+assert.equal(resolveShiftForDate(twelveTwentyFour, "2026-11-12").continuation, true);
 assert.equal(resolveShiftForDate(twelveTwentyFour, "2026-11-13").startTime, "08:00");
 
 const twelveThirtySix = settings("12_36", [{ type: "day", days: 1 }, { type: "off", days: 1 }]);
