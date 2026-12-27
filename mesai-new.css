@@ -91,3 +91,6 @@
 
 
 .auth-legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:14px 0 4px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted,#64748b)}.auth-legal-links a{color:var(--primary,#1557a5);text-decoration:underline;text-underline-offset:2px}
+
+/* Yönetici KVKK takip tablosu */
+.admin-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}.admin-toolbar input{flex:1;min-width:0}.admin-table-wrap{width:100%;overflow-x:auto}.admin-consent-table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}.admin-consent-table th,.admin-consent-table td{padding:12px 10px;border-bottom:1px solid var(--border,#e5e7eb);text-align:left;vertical-align:top}.admin-consent-table th{font-weight:700;background:var(--surface-2,#f8fafc)}.admin-consent-table td small{display:block;color:var(--muted,#64748b);margin-top:4px;overflow-wrap:anywhere}.admin-consent-table .admin-id{max-width:180px}.admin-status{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}.admin-status.yes{background:#dcfce7;color:#166534}.admin-status.no{background:#fee2e2;color:#991b1b}.admin-status.neutral{background:#f1f5f9;color:#475569}.admin-count{margin-top:10px}@media(max-width:700px){.admin-toolbar{align-items:stretch}.admin-toolbar .btn{white-space:nowrap}}
