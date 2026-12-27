@@ -1390,3 +1390,19 @@ body.mt-shell-on .mt-brand-name small{display:block!important;margin-top:5px!imp
 `;
 document.head.append(st);
 })();
+
+/* Planned shifts are visually distinct from actual attendance records. */
+(()=>{"use strict";
+if(document.getElementById("mesai-planned-calendar-style"))return;
+const style=document.createElement("style");style.id="mesai-planned-calendar-style";
+style.textContent=`
+.mt-shift-day.is-planned-day{background:#E0EFFC!important;border-color:#A9C9EA!important;color:#31536F!important}
+.mt-shift-day.is-planned-night{background:#EEF0FA!important;border-color:#C5CCEB!important;color:#3E4F83!important}
+.mt-shift-day.is-planned-off{background:#F1F4F8!important;border-color:#D7E3EE!important;color:#667689!important}
+.mt-shift-day-tag.is-planned{background:#0069D5!important;color:#fff!important}
+.mt-shift-day-tag.is-planned-off{background:#8190A0!important;color:#fff!important}
+.mt-shift-legend i.is-planned-day{background:#0069D5!important}
+.mt-shift-legend i.is-planned-night{background:#596AA0!important}
+`;
+document.head.appendChild(style);
+})();
