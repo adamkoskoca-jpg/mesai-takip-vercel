@@ -5,11 +5,11 @@
 
   const VIEWS = ["home", "vardiya", "finans", "raporlar", "asistan", "ayarlar"];
   const TITLES = {
-    home: "Ana Sayfa",
-    vardiya: "Vardiya",
-    finans: "Finans",
+    home: "Genel Bakış",
+    vardiya: "Vardiyalarım",
+    finans: "Kazancım",
     raporlar: "Raporlar",
-    asistan: "Asistan",
+    asistan: "AI Asistan",
     ayarlar: "Ayarlar"
   };
   const ICONS = {
@@ -338,7 +338,7 @@
 
   function ensureTabForView() {
     if (view === "vardiya") {
-      clickReactTab(vardiyaSub === "Mesai Kayıtları" ? "Mesailer" : "Takvim");
+      clickReactTab(vardiyaSub === "Mesai Kayıtları" ? "Mesailer" : vardiyaSub === "İzinlerim" ? "İzinler" : "Takvim");
     } else if (view === "finans" || view === "raporlar" || view === "ayarlar") {
       clickReactTab("Özet");
     }
@@ -404,7 +404,18 @@
     toolbar.textContent = "";
     let hasButtons = false;
 
-    if (view === "finans") {
+    if (view === "vardiya") {
+      [["Takvim", "Takvim"], ["Mesai Kayıtları", "Mesailer"], ["İzinlerim", "İzinler"]].forEach(([label, tab]) => {
+        const b = button(label, "mt-btn mt-btn-secondary" + (vardiyaSub === label ? " mt-btn-active" : ""), () => {
+          vardiyaSub = label;
+          sync();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        });
+        b.setAttribute("aria-pressed", vardiyaSub === label ? "true" : "false");
+        toolbar.appendChild(b);
+      });
+      hasButtons = true;
+    } else if (view === "finans") {
       const income = button("Gelir – Gider", "mt-btn mt-btn-secondary", () => {
         if (!clickTarget("income-expense-open")) setToolbarStatus("Gelir – Gider ekranı şu anda açılamıyor.");
       });
