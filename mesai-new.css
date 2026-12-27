@@ -77,3 +77,9 @@
 /* Keep the help shortcut clear of the assistant button, including on mobile. */
 .help-fab{z-index:10001;bottom:calc(88px + env(safe-area-inset-bottom))}
 @media(max-width:700px){.help-fab{right:16px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:10001}}
+
+/* KVKK checkbox: override full-width text-input rules so the control stays left aligned. */
+.privacy-ack-field{display:block!important;margin:14px 0!important;width:100%;min-width:0}
+.privacy-ack-label{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:flex-start!important;gap:10px!important;width:100%;min-width:0;text-align:left!important;font-size:13px!important;line-height:1.5;font-weight:500!important;color:var(--ink)!important}
+.privacy-ack-checkbox{display:block!important;appearance:auto!important;-webkit-appearance:checkbox!important;flex:0 0 18px!important;width:18px!important;min-width:18px!important;height:18px!important;padding:0!important;margin:2px 0 0!important;border:initial!important;box-shadow:none!important}
+.privacy-ack-label>span{display:block;flex:1 1 auto;min-width:0;text-align:left!important;overflow-wrap:anywhere}
