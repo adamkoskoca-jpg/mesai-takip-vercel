@@ -1,7 +1,7 @@
 create table if not exists public.record_change_history (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  entity_type text not null check (entity_type in ('shift_days','planned_leaves','income_expense_entries')),
+  entity_type text not null check (entity_type in ('shift_days','planned_leaves','income_expense_entries','user_settings','work_rule_profiles','notification_prefs')),
   entity_id uuid,
   event_type text not null check (event_type in ('INSERT','UPDATE','DELETE')),
   event_date date,
@@ -24,7 +24,7 @@ begin
   if tg_op <> 'DELETE' then new_row := to_jsonb(new); end if;
   owner_id := coalesce(nullif(new_row->>'user_id','')::uuid, nullif(old_row->>'user_id','')::uuid);
   row_id := coalesce(nullif(new_row->>'id','')::uuid, nullif(old_row->>'id','')::uuid);
-  row_date := coalesce(nullif(new_row->>'work_date','')::date, nullif(new_row->>'entry_date','')::date, nullif(new_row->>'start_date','')::date, nullif(old_row->>'work_date','')::date, nullif(old_row->>'entry_date','')::date, nullif(old_row->>'start_date','')::date);
+  row_date := coalesce(nullif(new_row->>'work_date','')::date, nullif(new_row->>'entry_date','')::date, nullif(new_row->>'start_date','')::date, nullif(new_row->>'cycle_anchor_date','')::date, nullif(old_row->>'work_date','')::date, nullif(old_row->>'entry_date','')::date, nullif(old_row->>'start_date','')::date, nullif(old_row->>'cycle_anchor_date','')::date);
   if owner_id is not null then
     insert into public.record_change_history(user_id,entity_type,entity_id,event_type,event_date,before_data,after_data)
     values(owner_id,tg_table_name,row_id,tg_op,row_date,old_row,new_row);
@@ -37,3 +37,9 @@ drop trigger if exists capture_planned_leaves_change on public.planned_leaves;
 create trigger capture_planned_leaves_change after insert or update or delete on public.planned_leaves for each row execute function public.capture_record_change();
 drop trigger if exists capture_income_expense_change on public.income_expense_entries;
 create trigger capture_income_expense_change after insert or update or delete on public.income_expense_entries for each row execute function public.capture_record_change();
+drop trigger if exists capture_user_settings_change on public.user_settings;
+create trigger capture_user_settings_change after insert or update or delete on public.user_settings for each row execute function public.capture_record_change();
+drop trigger if exists capture_work_rule_profiles_change on public.work_rule_profiles;
+create trigger capture_work_rule_profiles_change after insert or update or delete on public.work_rule_profiles for each row execute function public.capture_record_change();
+drop trigger if exists capture_notification_prefs_change on public.notification_prefs;
+create trigger capture_notification_prefs_change after insert or update or delete on public.notification_prefs for each row execute function public.capture_record_change();
