@@ -531,13 +531,13 @@
           hours(m.leaveHours) +
           ". Planlı izin kayıtlarında bu döneme " +
           leaveDays +
-          " gün giriyor. Kural: hafta içi izin günleri 7 sa 30 dk sayılır, pazar günleri sayılmaz."
+          " gün giriyor. Kural: yıllık izin mevcut yıllık izin hesabına göre; mazeret ve diğer ücretli izinler vardiya döngüsündeki çalışma günlerinde 7 sa 30 dk sayılır. Ücretsiz izin hedefe eklenmez."
         );
       }
       return (
         "Bu dönemde (" +
         effect.period.label +
-        ") planlı izin kaydın yok; yıllık izin etkisi 0 sa. Yeni izin eklemek için Vardiya > İzin Yönetimi bölümünü kullanabilirsin."
+        ") planlı izin kaydın yok; ücretli izin katkısı 0 sa. Yeni izin eklemek için Vardiya > İzin Yönetimi bölümünü kullanabilirsin."
       );
     }
 
