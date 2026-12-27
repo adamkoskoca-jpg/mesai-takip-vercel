@@ -872,3 +872,54 @@ body,html{background:var(--mt-bg)!important;color:var(--mt-text)!important}
 `;
 
 })();
+
+/* ===== Legacy page rhythm + compact top navigation ===== */
+/* Restore the original narrow content column and its native page heading/tabs. */
+body.mt-shell-on{padding:72px 0 32px!important}
+body.mt-shell-on.mt-sidebar-collapsed{padding-left:0!important}
+body.mt-shell-on #root main[class*="_page_"]{
+  max-width:760px!important;margin:0 auto!important;padding:22px 16px 42px!important;
+  gap:17px!important;width:100%!important
+}
+body.mt-shell-on #root main[class*="_page_"] > header[class*="_header_"],
+body.mt-shell-on #root main[class*="_page_"] > nav[class*="_tabs_"]{display:flex!important}
+body.mt-shell-on #root main[class*="_page_"] > nav[class*="_tabs_"]{display:grid!important}
+body.mt-shell-on .mt-sidebar{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;
+  width:100%!important;height:64px!important;min-height:64px!important;
+  padding:8px max(14px,env(safe-area-inset-left))!important;
+  border-right:0!important;border-bottom:1px solid #d8e0e8!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:16px!important;
+  overflow:hidden!important;z-index:700!important
+}
+body.mt-shell-on .mt-brand{flex:0 0 auto!important;padding:0!important;min-height:0!important}
+body.mt-shell-on .mt-brand-mark{width:32px!important;height:32px!important;flex-basis:32px!important}
+body.mt-shell-on .mt-brand-name{display:block!important;font-size:15px!important}
+body.mt-shell-on .mt-side-nav{
+  flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  scrollbar-width:none!important
+}
+body.mt-shell-on .mt-side-nav::-webkit-scrollbar{display:none!important}
+body.mt-shell-on .mt-nav-btn{
+  flex:0 0 auto!important;width:auto!important;min-height:38px!important;padding:0 10px!important;
+  font-size:12px!important;border-radius:8px!important
+}
+body.mt-shell-on .mt-nav-btn .mt-btn-label{display:inline!important}
+body.mt-shell-on .mt-nav-btn .mt-icon{width:17px!important;height:17px!important;flex-basis:17px!important}
+body.mt-shell-on .mt-nav-btn .mt-icon svg{width:17px!important;height:17px!important}
+body.mt-shell-on .mt-nav-settings{margin-top:0!important}
+body.mt-shell-on .mt-collapse-btn{display:none!important}
+body.mt-shell-on .mt-topbar{display:none!important}
+body.mt-shell-on .mt-bottom-nav{display:none!important}
+body.mt-shell-on .mt-shell-extra{max-width:760px!important;padding:12px 16px 0!important}
+body.mt-shell-on .mt-view-toolbar{margin-bottom:10px!important}
+@media(max-width:700px){
+  body.mt-shell-on{padding-top:64px!important;padding-bottom:86px!important}
+  body.mt-shell-on #root main[class*="_page_"]{padding:16px 12px 30px!important}
+  body.mt-shell-on .mt-sidebar{height:60px!important;min-height:60px!important;padding:7px 10px!important;gap:8px!important}
+  body.mt-shell-on .mt-brand{gap:7px!important}
+  body.mt-shell-on .mt-brand-name{font-size:13px!important}
+  body.mt-shell-on .mt-nav-btn{min-height:36px!important;padding:0 8px!important;font-size:11px!important;gap:5px!important}
+  body.mt-shell-on .mt-shell-extra{padding:10px 12px 0!important}
+}
