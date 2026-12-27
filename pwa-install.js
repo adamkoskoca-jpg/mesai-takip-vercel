@@ -28,7 +28,7 @@
   }
   function mount(){
     const existing=document.getElementById("mesai-pwa-install");
-    if(isLoginScreen() || standalone()){if(existing)existing.remove();return;}
+    if(!isLoginScreen() || standalone()){if(existing)existing.remove();return;}
     if(existing) return;
     const btn=document.createElement("button"); btn.id="mesai-pwa-install"; btn.className="mesai-pwa-install"; btn.type="button"; btn.textContent="＋ Uygulamayı Yükle";
     btn.addEventListener("click",async()=>{
