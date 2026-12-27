@@ -316,6 +316,8 @@ Deno.serve(async (req) => {
       { data: logs, error: logsError },
       { data: notes, error: notesError },
       { data: privacyAcks, error: privacyAcksError },
+      { data: consentEvents, error: consentEventsError },
+      { data: deletionRequests, error: deletionRequestsError },
     ] = await Promise.all([
       db.auth.admin.listUsers({ page: 1, perPage: 1000 }),
       db.from("user_profiles").select("user_id,username,display_name,created_at"),
@@ -323,6 +325,8 @@ Deno.serve(async (req) => {
       db.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(100),
       db.from("admin_user_notes").select("user_id,note,updated_at,updated_by"),
       db.from("privacy_notice_acknowledgements").select("user_id,notice_version,source,created_at").order("created_at", { ascending: false }),
+      db.from("privacy_consent_events").select("user_id,purpose,granted,created_at").eq("purpose", "gemini_ai").order("created_at", { ascending: false }).limit(5000),
+      db.from("data_deletion_requests").select("id,user_id,request_type,status,created_at,updated_at").order("created_at", { ascending: false }).limit(5000),
     ]);
     if (usersError) throw usersError;
     if (profilesError) throw profilesError;
@@ -330,6 +334,8 @@ Deno.serve(async (req) => {
     if (logsError) throw logsError;
     if (notesError) throw notesError;
     if (privacyAcksError) throw privacyAcksError;
+    if (consentEventsError) throw consentEventsError;
+    if (deletionRequestsError) throw deletionRequestsError;
 
     const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
     const noteMap = new Map((notes || []).map((n: any) => [n.user_id, n]));
@@ -337,9 +343,15 @@ Deno.serve(async (req) => {
     for (const ack of privacyAcks || []) {
       if (!privacyAckMap.has(ack.user_id)) privacyAckMap.set(ack.user_id, ack);
     }
+    const consentMap = new Map<string, any>();
+    for (const event of consentEvents || []) if (!consentMap.has(event.user_id)) consentMap.set(event.user_id, event);
+    const deletionMap = new Map<string, any>();
+    for (const request of deletionRequests || []) if (!deletionMap.has(request.user_id)) deletionMap.set(request.user_id, request);
     const allUsers = (authUsers.users || []).map((u: any) => {
       const p: any = profileMap.get(u.id) || {};
       const ack: any = privacyAckMap.get(u.id) || null;
+      const consent: any = consentMap.get(u.id) || null;
+      const deletion: any = deletionMap.get(u.id) || null;
       const legacyAckAt = u.user_metadata?.privacy_notice_acknowledged_at || null;
       const legacyAckVersion = u.user_metadata?.privacy_notice_version || null;
       const banned = !!u.banned_until && new Date(u.banned_until).getTime() > Date.now();
@@ -353,6 +365,10 @@ Deno.serve(async (req) => {
         privacy_notice_acknowledged_at: ack?.created_at || legacyAckAt,
         privacy_notice_version: ack?.notice_version || legacyAckVersion,
         privacy_notice_source: ack?.source || (legacyAckAt ? "legacy_metadata" : null),
+        gemini_ai_consent: consent ? consent.granted === true : null,
+        gemini_ai_consent_at: consent?.created_at || null,
+        deletion_request_status: deletion?.status || null,
+        deletion_request_at: deletion?.created_at || null,
         admin_note: noteMap.get(u.id)?.note || "",
         admin_note_updated_at: noteMap.get(u.id)?.updated_at || null,
       };
@@ -373,6 +389,8 @@ Deno.serve(async (req) => {
         privacyAcknowledgedUsers: allUsers.filter((u: any) => u.privacy_notice_audit_record).length,
         privacySignupMetadataUsers: allUsers.filter((u: any) => !u.privacy_notice_audit_record && u.privacy_notice_acknowledged).length,
         privacyPendingUsers: allUsers.filter((u: any) => !u.privacy_notice_acknowledged).length,
+        geminiConsentUsers: allUsers.filter((u: any) => u.gemini_ai_consent === true).length,
+        deletionRequestsPending: (deletionRequests || []).filter((x: any) => !["completed", "rejected"].includes(x.status)).length,
         totalMessages: messages.length,
         newMessages: messages.filter((m: any) => m.status === "Yeni" || !m.status).length,
       },
