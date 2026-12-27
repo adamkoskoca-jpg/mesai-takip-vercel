@@ -414,12 +414,18 @@
     const leave = leaveAt(dateStr);
     const weekday = dateObj.getDay();
     const weekend = weekday === 0 || weekday === 6;
+    const planned = !rec && !hol && !leave && window.MesaiScheduleEngine
+      ? window.MesaiScheduleEngine.resolveShiftForDate(settings, dateStr)
+      : null;
     let cls = "mt-shift-day";
     if (hol) cls += " is-holiday";
     else if ((rec && rec.shiftRaw === "off") || leave) cls += " is-leave";
-    else if (weekend) cls += " is-weekend";
     else if (rec && rec.shiftRaw === "day") cls += " is-day";
     else if (rec && rec.shiftRaw === "night") cls += " is-night";
+    else if (planned && planned.type === "day") cls += " is-planned-day";
+    else if (planned && planned.type === "night") cls += " is-planned-night";
+    else if (planned && planned.type === "off") cls += " is-planned-off";
+    else if (weekend) cls += " is-weekend";
     else cls += " is-neutral";
     if (dateStr === todayStr()) cls += " is-today";
 
@@ -432,8 +438,11 @@
       tag = "İzin";
     } else if (hol) {
       tag = "Tatil";
+    } else if (planned) {
+      tag = planned.type === "day" ? "Plan G" : planned.type === "night" ? "Plan N" : "İzin";
+      tagCls = planned.type === "off" ? " is-planned-off" : " is-planned";
     }
-    return { rec, hol, leave, weekend, cls, tag, tagCls };
+    return { rec, hol, leave, weekend, planned, cls, tag, tagCls };
   }
 
   function renderCalendarTab() {
@@ -516,7 +525,7 @@
       if (info.tag) {
         btn.appendChild(el("span", "mt-shift-day-tag" + info.tagCls, info.tag));
       }
-      const rangeLabel = timeRangeLabel(info.rec);
+      const rangeLabel = timeRangeLabel(info.rec) || (info.planned && info.planned.type !== "off" ? info.planned.startTime + " - " + info.planned.endTime + (info.planned.crossesMidnight ? " (+1 gün)" : "") : "");
       if (rangeLabel) btn.appendChild(el("span", "mt-shift-day-time", rangeLabel));
       btn.addEventListener("click", () => openModal(key, info.rec));
       grid.appendChild(btn);
@@ -527,6 +536,8 @@
     [
       ["is-day", "Gündüz"],
       ["is-night", "Gece"],
+      ["is-planned-day", "Planlanan gündüz"],
+      ["is-planned-night", "Planlanan gece"],
       ["is-weekend", "Hafta sonu"],
       ["is-leave", "İzin"],
       ["is-holiday", "Tatil"]
@@ -559,6 +570,10 @@
     }
     if (info.rec) {
       parts.push(recordSubtitle(info.rec, false));
+    } else if (info.planned && info.planned.type !== "off") {
+      parts.push("Planlanan " + shiftLabel(info.planned.type) + " vardiyası · " + info.planned.startTime + " – " + info.planned.endTime);
+    } else if (info.planned && info.planned.type === "off") {
+      parts.push("Planlanan izin günü");
     } else if (!info.hol && !info.leave) {
       parts.push(info.weekend ? "Hafta sonu" : "Kayıt yok");
     }
