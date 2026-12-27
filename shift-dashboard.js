@@ -12,6 +12,7 @@
   const LEAVE_TYPES = {
     annual: "Yıllık izin",
     excuse: "Mazeret izni",
+    sick: "Raporlu",
     unpaid: "Ücretsiz izin",
     other: "Diğer izin"
   };
@@ -719,6 +720,7 @@
     endLabel.appendChild(endInput);
     const typeLabel = el("label", "", "İzin türü");
     const typeSelect = el("select", "mt-shift-input");
+    typeSelect.id = "mt-shift-leave-type";
     Object.entries(LEAVE_TYPES).forEach(([value, label]) => {
       const option = el("option", "", label);
       option.value = value;
