@@ -581,7 +581,7 @@
       if (target) target.click();
       window.setTimeout(() => {
         const tabs = [...document.querySelectorAll('#root nav button')];
-        const recordsTab = tabs.find(node => node.textContent.replace(/\\s+/g, " ").trim() === "Mesailer");
+        const recordsTab = tabs.find(node => node.textContent.replace(/\s+/g, " ").trim() === "Mesailer");
         if (recordsTab) recordsTab.click();
       }, 80);
     });
