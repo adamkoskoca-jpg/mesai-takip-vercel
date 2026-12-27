@@ -533,6 +533,87 @@
     container.appendChild(card);
   }
 
+  function renderWeekSchedule(container, now, byDate) {
+    const card = el("section", "mt-card mt-home-card mt-home-week-card");
+    card.appendChild(el("p", "mt-card-eyebrow", "HAFTALIK PLAN"));
+    const heading = el("div", "mt-home-week-heading");
+    heading.appendChild(el("h2", "", "Bu haftaki vardiyalar"));
+    const all = button("Tüm takvim", "mt-btn mt-btn-secondary");
+    all.addEventListener("click", () => goToView("vardiya"));
+    heading.appendChild(all);
+    card.appendChild(heading);
+
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    const mondayOffset = (today.getDay() + 6) % 7;
+    const monday = addDays(today, -mondayOffset);
+    const list = el("div", "mt-home-week-list");
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(monday, i);
+      const dateStr = iso(date);
+      const info = resolveDay(dateStr, byDate);
+      const saved = byDate.get(dateStr);
+      const isToday = dateStr === iso(today);
+      const row = el("div", "mt-home-week-row" + (isToday ? " is-today" : ""));
+      const dateBox = el("div", "mt-home-week-date");
+      dateBox.appendChild(el("strong", "", date.toLocaleDateString("tr-TR", { weekday: "short" }).replace(".", "")));
+      dateBox.appendChild(el("span", "", String(date.getDate()).padStart(2, "0") + "." + String(date.getMonth() + 1).padStart(2, "0")));
+      row.appendChild(dateBox);
+      const infoBox = el("div", "mt-home-week-info");
+      infoBox.appendChild(el("strong", "", info.label));
+      infoBox.appendChild(el("span", "", shiftRange(info)));
+      row.appendChild(infoBox);
+      const status = saved && saved.attended ? "İşe gidildi" : info.saved ? "Kayıtlı" : info.leave ? "Planlı izin" : isToday ? "Bugün" : "Plan";
+      row.appendChild(el("span", "mt-home-week-status " + (saved && saved.attended ? "is-done" : info.kind === "off" ? "is-off" : "is-planned"), status));
+      list.appendChild(row);
+    }
+    card.appendChild(list);
+    container.appendChild(card);
+  }
+
+  function renderRecentRecords(container, now) {
+    const card = el("section", "mt-card mt-home-card mt-home-recent-card");
+    card.appendChild(el("p", "mt-card-eyebrow", "SON KAYITLAR"));
+    const heading = el("div", "mt-home-week-heading");
+    heading.appendChild(el("h2", "", "Son çalışma kayıtları"));
+    const all = button("Tüm kayıtlar", "mt-btn mt-btn-secondary");
+    all.addEventListener("click", () => {
+      const target = document.querySelector('#mt-shell [data-view="vardiya"]');
+      if (target) target.click();
+      window.setTimeout(() => {
+        const tabs = [...document.querySelectorAll('#root nav button')];
+        const recordsTab = tabs.find(node => node.textContent.replace(/\\s+/g, " ").trim() === "Mesailer");
+        if (recordsTab) recordsTab.click();
+      }, 80);
+    });
+    heading.appendChild(all);
+    card.appendChild(heading);
+
+    const recent = records.filter(record => record.attended || record.extraHours > 0)
+      .slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    if (!recent.length) {
+      card.appendChild(emptyBox("Henüz mesai kaydı yok.", "İlk çalışma kaydını Vardiyalarım bölümünden ekleyebilirsin.", "Vardiyaya git"));
+      container.appendChild(card);
+      return;
+    }
+    const list = el("div", "mt-home-recent-list");
+    recent.forEach(record => {
+      const row = el("div", "mt-home-recent-row");
+      const d = new Date(record.date + "T12:00:00");
+      const dateText = d.toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" });
+      const info = resolveDay(record.date, new Map([[record.date, record]]));
+      const main = el("div", "mt-home-recent-info");
+      main.appendChild(el("strong", "", dateText));
+      main.appendChild(el("span", "", info.label + (record.note ? " · " + record.note : "")));
+      row.appendChild(main);
+      const duration = record.workHours + record.extraHours;
+      row.appendChild(el("strong", "mt-home-recent-duration", hours(duration)));
+      row.appendChild(el("span", "mt-home-recent-status", record.attended ? "İşe gidildi" : "Ek mesai"));
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+    container.appendChild(card);
+  }
+
   function renderWeekChart(container, now, byDate) {
     const card = el("section", "mt-card mt-home-card");
     card.appendChild(el("p", "mt-card-eyebrow", "SON 7 GÜN"));
@@ -645,6 +726,8 @@
 
     renderPeriodCard(body, current);
     renderTodayCard(body, now, byDate);
+    renderWeekSchedule(body, now, byDate);
+    renderRecentRecords(body, now);
     if (current.hasData) renderChangeCard(body, current, previous);
     renderWeekChart(body, now, byDate);
   }
