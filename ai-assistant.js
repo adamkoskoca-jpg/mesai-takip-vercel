@@ -34,7 +34,7 @@
     {label:"Takvim", id:null, tab:"Takvim"},
     {label:"Mesai girişi", id:null, tab:"Mesailer"},
     {label:"Özet", id:null, tab:"Özet"},
-    {label:"İzin Yönetimi", tab:"Mesailer", subtab:"izinler"},
+    {label:"İzin Yönetimi", tab:"Vardiya", subtab:"izinler"},
     {label:"Vardiya Ayarları", id:"mt-shift-open"},
     {label:"Mesai Hesaplama", id:"overtime-page-open"},
   ];
