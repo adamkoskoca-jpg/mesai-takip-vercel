@@ -259,6 +259,12 @@
     }, "ayarlar");
     settingsItem.setAttribute("role", "menuitem");
     profileMenu.appendChild(settingsItem);
+    const reportsItem = button("Raporlar ve yedek", "mt-profile-item", () => {
+      toggleProfileMenu(false);
+      setView("raporlar");
+    }, "raporlar");
+    reportsItem.setAttribute("role", "menuitem");
+    profileMenu.appendChild(reportsItem);
 
     const logoutItem = button("Çıkış yap", "mt-profile-item mt-profile-logout", () => {
       toggleProfileMenu(false);
