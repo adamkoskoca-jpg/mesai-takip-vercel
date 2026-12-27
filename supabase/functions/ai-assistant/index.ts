@@ -260,33 +260,45 @@ Deno.serve(async (req: Request) => {
       .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1200) }));
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") return json({ error: "Bir soru veya istek yazın." }, 400);
 
+    const question = safeMessages[safeMessages.length - 1].content;
+    const intentText = question.toLocaleLowerCase("tr-TR");
+    const needsWork = /(mesai|vardiya|çalış|fazla mesai|işe gittim|devam|puantaj|takvim|çalışma süresi|resmî tatil|resmi tatil)/i.test(intentText);
+    const needsLeave = /(izin|rapor|istirahat|mazeret|yıllık izin|ücretsiz izin)/i.test(intentText);
+    const needsMealOrPay = /(yemek|hakediş|maaş|ücret|bordro|kazanç|fazla mesai ücreti|ödeme dönemi)/i.test(intentText);
+    const needsLedger = /(gelir|gider|harcama|bütçe|borç|alacak|finans kaydı)/i.test(intentText);
+    const needsSettings = needsWork || needsLeave || needsMealOrPay || /(ayar|kural|hedef|döngü)/i.test(intentText);
+    const needsRules = /(kural|hesapla|hesaplama|fazla mesai|ücret|bordro|maaş|mevzuat)/i.test(intentText);
+    const needsPayroll = /(maaş|bordro|ödeme dönemi|hakediş|ücret)/i.test(intentText);
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul" }).format(new Date());
     const from = new Date(Date.UTC(Number(today.slice(0,4)),0,1)-6*86400000).toISOString().slice(0,10);
-    const to = new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
+    const to = new Date(Date.now() + 180 * 86400000).toISOString().slice(0,10);
+    const empty = { data: null, error: null };
     const [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR, payrollR] = await Promise.all([
-      admin.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes").eq("user_id", userId).maybeSingle(),
-      admin.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,meal_allowance,attended,note").eq("user_id", userId).gte("work_date", from).lte("work_date", to).order("work_date", { ascending: true }).limit(400),
-      admin.from("planned_leaves").select("id,start_date,end_date,leave_type,note").eq("user_id", userId).gte("end_date", from).lte("start_date", to).order("start_date", { ascending: true }).limit(80),
-      admin.from("income_expense_entries").select("id,entry_type,entry_date,category,description,amount,period_start,period_end").eq("user_id", userId).gte("entry_date", from).lte("entry_date", to).order("entry_date", { ascending: false }).limit(80),
-      admin.from("work_rule_profiles").select("profile").eq("user_id", userId).maybeSingle(),
-      admin.from("public_holidays").select("holiday_date,title,deduction_hours").gte("holiday_date", from).lte("holiday_date", to).order("holiday_date", { ascending: true }).limit(100),
-      admin.from("payroll_period_preferences").select("start_date,end_date,updated_at").eq("user_id", userId).maybeSingle(),
+      needsSettings ? admin.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes").eq("user_id", userId).maybeSingle() : Promise.resolve(empty),
+      (needsWork || needsMealOrPay) ? admin.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,meal_allowance,attended,note").eq("user_id", userId).gte("work_date", from).lte("work_date", to).order("work_date", { ascending: true }).limit(400) : Promise.resolve(empty),
+      needsLeave ? admin.from("planned_leaves").select("id,start_date,end_date,leave_type,note").eq("user_id", userId).gte("end_date", from).lte("start_date", to).order("start_date", { ascending: true }).limit(80) : Promise.resolve(empty),
+      needsLedger ? admin.from("income_expense_entries").select("id,entry_type,entry_date,category,description,amount,period_start,period_end").eq("user_id", userId).gte("entry_date", from).lte("entry_date", to).order("entry_date", { ascending: false }).limit(80) : Promise.resolve(empty),
+      needsRules ? admin.from("work_rule_profiles").select("profile").eq("user_id", userId).maybeSingle() : Promise.resolve(empty),
+      needsWork ? admin.from("public_holidays").select("holiday_date,title,deduction_hours").gte("holiday_date", from).lte("holiday_date", to).order("holiday_date", { ascending: true }).limit(100) : Promise.resolve(empty),
+      needsPayroll ? admin.from("payroll_period_preferences").select("start_date,end_date,updated_at").eq("user_id", userId).maybeSingle() : Promise.resolve(empty),
     ]);
-    for (const r of [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR]) if (r.error) throw r.error;
+    for (const r of [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR, payrollR]) if (r.error) throw r.error;
+    const settings = settingsR.data || {};
+    const shiftRecords = shiftsR.data || [];
+    const leaveRecords = leavesR.data || [];
+    const workRules = rulesR.data?.profile || {};
     const context = {
       today_istanbul: today,
-      user_settings: settingsR.data || {},
-      work_rule_profile: rulesR.data?.profile || {},
-      shift_records: shiftsR.data || [],
-      leave_records: leavesR.data || [],
+      user_settings: settings,
+      work_rule_profile: workRules,
+      shift_records: shiftRecords,
+      leave_records: leaveRecords,
       income_expense_records: moneyR.data || [],
       public_holidays: holidaysR.data || [],
-      payroll_period_preference: payrollR.error ? null : (payrollR.data || null),
-      proactive_audit: buildAudit(shiftsR.data || [], leavesR.data || [], today, settingsR.data || {}, rulesR.data?.profile || {}),
+      payroll_period_preference: payrollR.data || null,
+      proactive_audit: (needsWork || needsLeave) ? buildAudit(shiftRecords, leaveRecords, today, settings, workRules) : null,
       legal_knowledge: LEGAL_KNOWLEDGE,
     };
-
-    const question = safeMessages[safeMessages.length - 1].content;
 
     // Gemini 4 Hydrogen is primary; Gemini 3.8 Flash is the automatic Gemini fallback.
     // The deterministic assistant is the final fallback if both model requests fail.
@@ -321,7 +333,7 @@ Deno.serve(async (req: Request) => {
             "KULLANICI VE UYGULAMA BAĞLAMI:",
             JSON.stringify(context),
             "SON KONUŞMA:",
-            JSON.stringify(safeMessages),
+            JSON.stringify(safeMessages.slice(-4)),
             "YALNIZCA JSON DÖNDÜR."
           ].join("\n\n");
           const geminiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
