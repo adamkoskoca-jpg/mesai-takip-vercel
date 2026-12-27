@@ -8,11 +8,11 @@ const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()
 const norm=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("tr-TR");
 let user=null,entries=[],editing=null,settings={},overlay=null;
 const css=E("style");css.textContent=`
-#income-expense-overlay{position:fixed;inset:0;z-index:100052;background:#f4f7fb;color:#152238;display:none;flex-direction:column;overflow:auto;font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+#income-expense-overlay{position:fixed;inset:0;z-index:100052;background:#fff;color:#172033;display:none;flex-direction:column;overflow:auto;font:14px system-ui,-apple-system,Segoe UI,sans-serif}
 #income-expense-overlay.open{display:flex}#income-expense-overlay *{box-sizing:border-box}
-#income-expense-overlay .ie-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px max(16px,calc((100vw - 900px)/2));background:#163f67;color:#fff;box-shadow:0 3px 12px #0002}
+#income-expense-overlay .ie-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px max(16px,calc((100vw - 900px)/2));background:#fff;color:#172033;border-bottom:1px solid #e2e8f0;box-shadow:0 2px 8px #0f172a08}
 #income-expense-overlay .ie-head strong{font-size:17px;flex:1}#income-expense-overlay button{cursor:pointer;font:inherit}
-#income-expense-overlay .ie-head button{border:1px solid #ffffff66;border-radius:9px;background:#ffffff18;color:#fff;padding:9px 13px;font-weight:700}
+#income-expense-overlay .ie-head button{border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#334155;padding:9px 13px;font-weight:700}
 #income-expense-overlay main{width:min(900px,100%);margin:0 auto;padding:16px}
 #income-expense-overlay .ie-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:15px;margin-bottom:13px;min-width:0}
 #income-expense-overlay .ie-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
