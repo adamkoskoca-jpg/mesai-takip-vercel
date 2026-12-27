@@ -561,6 +561,10 @@
     if (menuEmail) menuEmail.textContent = email || "Oturum açık";
     const avatar = shell ? shell.querySelector(".mt-profile-btn .mt-avatar") : null;
     if (avatar) avatar.textContent = email ? email.slice(0, 1).toUpperCase() : "MT";
+    const sideCopy = shell ? shell.querySelector(".mt-sidebar-user-copy strong") : null;
+    const sideAvatar = shell ? shell.querySelector(".mt-sidebar-avatar") : null;
+    if (sideCopy) sideCopy.textContent = email || "Hesabım";
+    if (sideAvatar) sideAvatar.textContent = email ? email.slice(0, 1).toUpperCase() : "MT";
 
     if (shell) {
       shell.querySelectorAll("[data-view]").forEach((b) => {
