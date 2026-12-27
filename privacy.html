@@ -21,13 +21,14 @@
 <h2>2. İşlenen kişisel veri kategorileri</h2>
 <p>Hizmetin kullanımına bağlı olarak aşağıdaki veriler işlenebilir:</p>
 <ul>
-<li><strong>Hesap ve kimliklendirme:</strong> e-posta adresi ve hizmet hesabınıza ait kullanıcı kimliği.</li>
+<li><strong>Hesap ve kimliklendirme:</strong> kayıt sırasında verdiğiniz ad soyad, e-posta adresi ve hizmet hesabınıza ait kullanıcı kimliği. Şifre, Supabase Auth tarafından kimlik doğrulama amacıyla işlenir; uygulama arayüzü şifreyi düz metin olarak kaydetmez.</li>
 <li><strong>Mesai ve çalışma kayıtları:</strong> vardiya tarihleri/türleri, işe devam bilgisi, çalışma ve fazla çalışma süreleri, izin kayıtları.</li>
 <li><strong>Hakediş ve finans kayıtları:</strong> yemek hakedişi, ücret/fazla mesai hesapları ile kullanıcı tarafından girilen gelir-gider bilgileri.</li>
 <li><strong>Destek ve yapay zekâ asistanı:</strong> asistana yazdığınız mesajlar ve sorunuzla ilgili yanıt üretmek için gerekli görülen uygulama bağlamı. Sorunuzla ilgisiz vardiya, izin veya gelir-gider kayıtları Gemini'ye gönderilmez; konuşma geçmişi de sınırlandırılır.</li>
 <li><strong>Teknik ve güvenlik verileri:</strong> hizmet sağlayıcıların oluşturduğu IP adresi, oturum ve erişim zamanı, cihaz/tarayıcı bilgileri ve güvenlik/işlem kayıtları; kayıtların kapsamı sağlayıcı yapılandırmasına göre değişebilir.</li>
 <li><strong>Bildirim verileri:</strong> tarayıcı/cihaz bildirim aboneliğini etkinleştirmeniz halinde bildirim için gerekli abonelik veya cihaz belirteçleri.</li>
 </ul>
+<p><strong>Kayıt ve ödeme kapsamı:</strong> Hesap oluştururken yalnızca ad soyad, e-posta adresi ve şifre istenir. T.C. kimlik numarası, kimlik belgesi, kredi/banka kartı numarası, CVV, banka hesap bilgisi veya ödeme işlemi bilgisi talep edilmez; Mesai Takip üzerinden kartla ödeme alınmaz. Uygulamadaki gelir-gider ve hakediş alanlarına kullanıcı tarafından girilen tutar ve açıklamalar ise uygulama kayıtları kapsamında işlenebilir.</p>
 <p>Mevcut uygulama kodunda GPS/konum alma veya QR ile konum doğrulama özelliği tespit edilmemiştir. Bu nedenle bu metin kapsamında konum verisi toplandığı ileri sürülmemektedir. Telefon numarası gibi ayrıca istenmeyen bilgiler de bu metinde toplanıyor kabul edilmemiştir.</p>
 <h2>3. Özel nitelikli veri uyarısı</h2>
 <p>Uygulamada “raporlu/sağlık izni” türünün seçilmesi veya izin notuna sağlık bilgisi yazılması, sağlıkla ilgili özel nitelikli kişisel veri işlenmesine yol açabilir. Bu nedenle tanı, hastalık ayrıntısı, reçete veya tıbbi rapor belgesi gibi gereksiz sağlık bilgilerini serbest not alanlarına yazmayın veya yüklemeyin. Bu tür veriler ancak KVKK’nın 6. maddesindeki uygun işleme şartı ve Kurulun yeterli önlemleri sağlandığında işlenebilir. Raporlu izin özelliğinin hukuki dayanağı ve gerekli özel önlemler ayrıca doğrulanmalıdır.</p>
