@@ -514,19 +514,23 @@
     panel.appendChild(head);
     panel.appendChild(el("p", "", "Eklemek istediğin kayıt türünü seç. Kayıt ekranı ilgili bölümde açılır."));
     const actions = [
-      ["Mesai / Vardiya", "shift"],
+      ["Mesai girişi", "shift", "mt-shift-m-start"],
       ["İzin / Rapor", "leave"],
-      ["Yemek Hakedişi", "meal"],
+      ["Yemek parası", "meal", "mt-shift-m-meal"],
+      ["Ek vardiya", "extra", "mt-shift-m-extra-hours"],
+      ["Vardiya değişikliği", "change", "mt-shift-m-type-group"],
+      ["Gerçek çalışma kaydı", "actual", "mt-shift-m-start"],
+      ["Vardiya kaydırma", "move", "mt-shift-m-date"],
       ["Gelir / Gider", "finance"],
-      ["Mesai Hesaplama", "overtime"],
-      ["Vardiya Ayarları", "settings"]
+      ["Mesai hesaplama", "overtime"],
+      ["Vardiya ayarları", "settings"]
     ];
-    actions.forEach(([label, key]) => {
+    actions.forEach(([label, key, focus]) => {
       const action = button(label, "mt-new-record-action", () => {
         overlay.remove();
-        if (key === "shift") {
+        if (["shift", "meal", "extra", "change", "actual", "move"].includes(key)) {
           setView("vardiya");
-          window.setTimeout(() => window.dispatchEvent(new CustomEvent("mesai:open-shift-modal", { detail: { date: new Date().toLocaleDateString("en-CA") } })), 180);
+          window.setTimeout(() => window.dispatchEvent(new CustomEvent("mesai:open-shift-modal", { detail: { date: new Date().toLocaleDateString("en-CA"), focus: focus || "mt-shift-m-date" } })), 180);
         } else if (key === "leave") {
           setView("izinler");
           window.setTimeout(() => {
@@ -536,12 +540,9 @@
         } else if (key === "finance") {
           setView("finans");
           window.setTimeout(() => clickTarget("income-expense-open"), 180);
-        } else if (key === "meal" || key === "overtime") {
+        } else if (key === "overtime") {
           setView("finans");
-          window.setTimeout(() => {
-            clickTarget("overtime-page-open");
-            if (key === "meal") window.setTimeout(() => document.querySelector("#gr-meal-start")?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
-          }, 180);
+          window.setTimeout(() => clickTarget("overtime-page-open"), 180);
         } else if (key === "settings") {
           setView("ayarlar");
           window.setTimeout(() => clickTarget("mt-shift-open"), 180);
