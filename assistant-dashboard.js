@@ -472,7 +472,7 @@
         effect.period.label +
         ") toplam " +
         hours(m.totalHours) +
-        ", yıllık izin " +
+        ", ücretli izin " +
         hours(m.leaveHours) +
         ", hedef " +
         hours(m.target) +
@@ -527,7 +527,7 @@
         return (
           "Bu dönemde (" +
           effect.period.label +
-          ") yıllık izin etkisi " +
+          ") ücretli izin katkısı " +
           hours(m.leaveHours) +
           ". Planlı izin kayıtlarında bu döneme " +
           leaveDays +
