@@ -17,7 +17,7 @@
   const SETTINGS_STR = ["schedule_model", "schedule_start_date", "cycle_anchor_date", "day_shift_start", "day_shift_end", "night_shift_start", "night_shift_end"];
   const SETTINGS_LIST = SETTINGS_NUM.concat(SETTINGS_STR, ["schedule_workdays", "schedule_pattern"]);
   const SHIFT_TYPES = ["day", "night", "off"];
-  const LEAVE_TYPES = ["annual", "excuse", "unpaid", "other"];
+  const LEAVE_TYPES = ["annual", "excuse", "unpaid", "other", "sick"];
   const SHIFT_LABELS = { day: "Gündüz", night: "Gece", off: "İzin" };
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
