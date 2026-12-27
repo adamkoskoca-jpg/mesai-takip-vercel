@@ -454,7 +454,35 @@
     let overlay = document.getElementById("mt-help-dialog");
     if (overlay) {
       overlay.hidden = false;
+      const search = overlay.querySelector("#mt-help-search");
+      if (search) search.focus();
       return;
+    }
+    if (!document.getElementById("mt-help-styles")) {
+      const style = el("style");
+      style.id = "mt-help-styles";
+      style.textContent = [
+        ".mt-help-overlay{position:fixed;inset:0;z-index:100080;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:14px}",
+        ".mt-help-dialog{width:min(100%,760px);max-height:min(88dvh,900px);overflow:auto;background:#fff;color:#172033;border:1px solid #dbe3ee;border-radius:18px;padding:20px;box-shadow:0 22px 70px #0f172a40}",
+        ".mt-help-head{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:#fff;border-bottom:1px solid #e5eaf0}",
+        ".mt-help-head h2{margin:0;font-size:20px;line-height:1.3}",
+        ".mt-help-close{border:1px solid #dbe3ee;border-radius:10px;background:#f8fafc;color:#334155;padding:8px 12px;font-weight:700}",
+        ".mt-help-intro{color:#64748b;font-size:14px;line-height:1.55;margin:12px 0}",
+        ".mt-help-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,220px);gap:10px;margin:14px 0}",
+        ".mt-help-controls input,.mt-help-controls select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#172033;font:inherit}",
+        ".mt-help-category{margin:18px 0 8px;font-size:13px;letter-spacing:.04em;font-weight:800;color:#0f766e}",
+        ".mt-help-item{border:1px solid #e2e8f0;border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}",
+        ".mt-help-item summary{cursor:pointer;list-style:none;padding:13px 42px 13px 14px;font-weight:700;position:relative;line-height:1.45}",
+        ".mt-help-item summary::-webkit-details-marker{display:none}",
+        ".mt-help-item summary:after{content:'+';position:absolute;right:15px;top:10px;font-size:21px;color:#0f766e}",
+        ".mt-help-item[open] summary:after{content:'−'}",
+        ".mt-help-item p{margin:0;padding:0 14px 12px;color:#475569;font-size:14px;line-height:1.65}",
+        ".mt-help-item a{color:#0f766e;font-weight:700;text-decoration:underline}",
+        ".mt-help-empty{padding:18px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;text-align:center}",
+        ".mt-help-note{margin-top:18px;padding:12px;border-radius:12px;background:#f1f5f9;color:#475569;font-size:12px;line-height:1.6}",
+        "@media(max-width:600px){.mt-help-overlay{padding:0;align-items:stretch}.mt-help-dialog{width:100%;max-height:100dvh;border-radius:0;padding:14px}.mt-help-head{top:-14px}.mt-help-head h2{font-size:18px}.mt-help-controls{grid-template-columns:1fr}.mt-help-category{margin-top:16px}}"
+      ].join("");
+      document.head.appendChild(style);
     }
     overlay = el("div", "mt-help-overlay");
     overlay.id = "mt-help-dialog";
@@ -464,42 +492,100 @@
     dialog.setAttribute("aria-modal", "true");
     dialog.setAttribute("aria-labelledby", "mt-help-title");
     const head = el("header", "mt-help-head");
-    const title = el("h2", "", "Yardım ve sık sorulan sorular");
+    const title = el("h2", "", "Yardım Merkezi");
     title.id = "mt-help-title";
-    const close = button("Kapat", "mt-help-close", () => {
-      overlay.hidden = true;
-    });
+    const close = button("Kapat", "mt-help-close", () => { overlay.hidden = true; });
     close.setAttribute("aria-label", "Yardım penceresini kapat");
     head.append(title, close);
     dialog.appendChild(head);
-    dialog.appendChild(el("p", "mt-help-intro", "Mesai Takip özellikleri ve hesaplama kuralları hakkında kısa bilgiler."));
-    const items = [
-      ["Mesai Takip nasıl çalışır?", "Vardiya takvimini ve çalışma kayıtlarını hesabındaki gerçek verilerle takip eder. Mesai başlangıç/bitiş kayıtların, izinlerin, yemek hakedişlerin ve raporların ilgili ekranlarda birlikte değerlendirilir."],
-      ["Vardiya döngümü nasıl takip ederim?", "Vardiya bölümündeki takvim ve vardiya döngüsü alanlarını kullan. Varsayılan düzen 2 gündüz, 2 gece ve 2 izin günüdür; başlangıç tarihi ve saatler Ayarlar bölümünden kontrol edilir."],
-      ["Aylık hedef ve ücretli izin nasıl hesaplanır?", "Aylık çalışma hedefi ayarındaki hedefe göre izlenir. Hedefe dahil edilen ücretli izin günleri, planlı çalışma günlerinde 7 saat 30 dakika katkı sağlar; ücretsiz izin ve dinlenme günleri bu katkıya dahil edilmez."],
-      ["Maaş dönemi ile takvim ayı raporu neden farklı?", "Takvim ayı raporu ayın 1'i ile son günü arasını gösterir. Maaş dönemi ise ayarlarına göre 10'undan sonraki ayın 9'una kadar olan dönemi esas alır; iki rapor farklı amaçlarla kullanılır."],
-      ["Yemek ve fazla mesai tutarları nereden gelir?", "Yemek kategorileri ve tutarları, kayıtların ait olduğu gün ve vardiya türüne göre hesaplanır. Fazla mesai ve net/brüt tahminleri Finans ve Raporlar ekranlarında gösterilir; resmi bordronun yerine geçmez."],
-      ["Verilerimi nasıl korurum ve yedeklerim?", "Hesabını başkalarıyla paylaşma. Rapor ve Yedek bölümünden düzenli dışa aktarma al; geri yükleme yapmadan önce dosyanın doğru hesaba ve doğru döneme ait olduğunu kontrol et."]
+    dialog.appendChild(el("p", "mt-help-intro", "Vardiya, mesai, ücret, izin ve uygulama kullanımı hakkında yanıtları ara. Hukuki açıklamalar genel bilgilendirmedir; sözleşme ve işkoluna göre farklılık olabilir."));
+    const controls = el("div", "mt-help-controls");
+    const search = el("input");
+    search.id = "mt-help-search";
+    search.type = "search";
+    search.placeholder = "Sorunu ara: 180 saat, gece mesaisi, izin…";
+    search.setAttribute("aria-label", "Yardım sorularında ara");
+    const category = el("select");
+    category.id = "mt-help-category-filter";
+    category.setAttribute("aria-label", "Yardım kategorisi");
+    [["all","Tüm kategoriler"],["Vardiya ve mesai","Vardiya ve mesai"],["İş kanunu ve haklar","İş kanunu ve haklar"],["Maaş ve yemek","Maaş ve yemek"],["Hesap ve güvenlik","Hesap ve güvenlik"]].forEach(([value,label]) => {
+      const option=el("option","",label); option.value=value; category.appendChild(option);
+    });
+    controls.append(search,category);
+    dialog.appendChild(controls);
+
+    const law = "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.4857.htm";
+    const helpItems = [
+      ["Vardiya ve mesai","Mesai Takip nasıl çalışır?","Uygulama; vardiya planını, gerçekleşen çalışma kayıtlarını, izinleri, yemek hakedişlerini ve raporları hesabındaki kayıtlar üzerinden takip eder. Planlanan vardiya ile fiilen çalıştığın süre aynı olmayabilir; doğru rapor için gerçekleşen kayıtlarını güncel tut.",""],
+      ["Vardiya ve mesai","2 gündüz, 2 gece, 2 izin döngüsü nasıl takip edilir?","Vardiya takvimini ve Ayarlar bölümündeki döngü başlangıç tarihini kontrol et. Döngünün başlangıç tarihi yanlışsa sonraki vardiyalar da kayabilir. Değişiklik yapmadan önce referans vardiya tarihini doğrula.",""],
+      ["Vardiya ve mesai","12 saat işyerinde kalıyorsam kaç saat çalışmış sayılırım?","Ara dinlenmesi gerçekten kullandırılıyor ve çalışma süresinden sayılmıyorsa, 12 saatlik işyerinde bulunma süresinden mola düşülerek fiilî çalışma bulunur. Örneğin 1 saat ara dinlenmesi kullanıldıysa 11 saat çalışma çıkar. Mola sırasında çalışmaya devam ediyorsan veya dinlenme serbestçe kullanılamıyorsa değerlendirme değişebilir. (4857 sayılı Kanun m.68) ",law],
+      ["Vardiya ve mesai","Aylık 180 saat ne anlama gelir?","180 saat, işyerinin veya uygulama ayarının kullandığı aylık hedef olabilir; 4857 sayılı Kanun'daki genel fazla çalışma eşiği doğrudan 180 saat değildir. Kanuni fazla çalışma genel olarak haftalık 45 saati aşan çalışmaya göre değerlendirilir. İş sözleşmesi, toplu iş sözleşmesi ve geçerli denkleştirme ayrıca incelenmelidir.",law],
+      ["Vardiya ve mesai","180 saati aşan her saat otomatik olarak %50 zamlı mıdır?","Hayır, yalnızca aylık 180 saatin aşılması tek başına her saat için kanuni %50 fazla çalışma ücreti doğduğunu göstermez. İşyeriniz 180 saat üzerini daha avantajlı bir ücretlendirme kuralıyla ödüyor olabilir. Bordro, sözleşme ve haftalık çalışma kayıtları birlikte karşılaştırılmalıdır.",law],
+      ["Vardiya ve mesai","Fazla mesai kanunen nasıl hesaplanır?","Genel kuralda haftalık 45 saati aşan çalışma fazla çalışmadır ve her saat için normal saatlik ücret %50 artırılır. Sözleşmeyle haftalık süre 45 saatin altında belirlenmişse, bu süreyi aşan ve 45 saate kadar olan çalışmalar fazla sürelerle çalışma sayılabilir; zam oranı %25'tir. Denkleştirme varsa bazı haftalardaki 45 saat aşımı tek başına fazla çalışma olmayabilir. (m.41, m.63)",law],
+      ["Vardiya ve mesai","Denkleştirme nedir?","Tarafların anlaşmasıyla çalışma süresi bazı haftalarda daha uzun, bazı haftalarda daha kısa dağıtılabilir. Genel denkleştirme dönemi iki aydır; toplu iş sözleşmesiyle dört aya kadar uzatılabilir. Turizm sektöründe kanunda özel süreler bulunur. Dönem ortalaması ve günlük sınırlar birlikte değerlendirilir. (m.63)",law],
+      ["Vardiya ve mesai","Günde 11 saat çalışmak yasal mı?","Genel günlük çalışma süresi 11 saati aşamaz. 11 saatlik fiilî çalışma bu genel üst sınıra dayanır; ancak haftalık süre, denkleştirme, gece çalışması ve ara dinlenmesi hükümleri ayrıca kontrol edilmelidir. (m.63)",law],
+      ["Vardiya ve mesai","Gece vardiyasında 7,5 saat sınırı var mı?","Genel kural olarak gece çalışması 7,5 saati geçemez. Turizm, özel güvenlik, sağlık hizmetleri ve petrol faaliyetleri gibi kanunda sayılan bazı işlerde, işçinin yazılı onayıyla istisna uygulanabilir. İşkolu ve görev bilinmeden 11 saatlik gece vardiyasının hukuka uygun olduğu varsayılamaz. (m.69)",law],
+      ["Vardiya ve mesai","Yıllık 270 saat fazla mesai sınırı nedir?","Kanuna göre fazla çalışma süresinin toplamı bir yılda 270 saati aşamaz. Fazla çalışma için işçinin onayı da gerekir. Bu sınır, işverenin her durumda 270 saat çalıştırabileceği anlamına gelmez; diğer günlük, haftalık ve sağlık-güvenlik kuralları da geçerlidir. (m.41)",law],
+      ["Vardiya ve mesai","Mola süresi çalışma saatinden düşülür mü?","Ara dinlenmeleri çalışma süresinden sayılmaz. Günlük çalışma 7,5 saati aşıyorsa en az bir saat ara dinlenmesi verilmelidir. Ara dinlenmesinin fiilen kullandırılıp kullandırılmadığı önemlidir. (m.68)",law],
+      ["Vardiya ve mesai","Haftalık dinlenme hakkım nedir?","Genel kural olarak yedi günlük zaman diliminde kesintisiz en az 24 saat hafta tatili verilmelidir. Vardiya döngüsündeki izin günleri ile kanuni hafta tatili hesabı aynı şey olmayabilir; çalışma günleri ve dinlenme aralıkları birlikte değerlendirilir. (m.46)",law],
+      ["İş kanunu ve haklar","Resmî tatilde çalışırsam ne olur?","Ulusal bayram ve genel tatil gününde çalışmayan işçiye o günün ücreti tam ödenir; çalışırsa ayrıca çalışılan her gün için bir günlük ücret daha ödenir. Sözleşme ve işyeri uygulaması daha avantajlı haklar sağlayabilir. (m.44, m.47)",law],
+      ["İş kanunu ve haklar","Fazla mesai yerine serbest zaman kullanabilir miyim?","İşçi isterse, fazla çalıştığı her saat için 1 saat 30 dakika; fazla sürelerle çalıştığı her saat için 1 saat 15 dakika serbest zaman kullanabilir. Serbest zaman altı ay içinde, çalışma süreleri içinde ve ücret kesintisi olmadan kullandırılır. (m.41)",law],
+      ["İş kanunu ve haklar","Yıllık ücretli izin hakkı ne zaman başlar?","Deneme süresi dahil en az bir yıl çalışan işçi yıllık ücretli izne hak kazanır. Kanundaki asgari süreler hizmet süresine göre 14, 20 veya 26 gündür; 18 yaş ve altı ile 50 yaş ve üzerindekiler için asgari süre 20 gündür. İş sözleşmesi veya toplu iş sözleşmesi daha fazla izin verebilir. (m.53)",law],
+      ["İş kanunu ve haklar","Ücretli izin, ücretsiz izin ve rapor aynı mı?","Hayır. Yıllık ücretli izin, ücretsiz izin ve sağlık raporu farklı hukuki kayıtlardır. Uygulamada izin türünü doğru seç; yıllık izin bakiyesinden düşülüp düşülmeyeceği izin türüne ve mevzuata göre belirlenir.",""],
+      ["İş kanunu ve haklar","Gece vardiyasından gündüze geçerken dinlenme süresi var mı?","Postası değiştirilecek işçi, kesintisiz en az 11 saat dinlendirilmeden diğer postada çalıştırılamaz. Vardiya geçiş saatlerini ve fiilî dinlenme aralığını kontrol et. (m.69)",law],
+      ["Maaş ve yemek","Maaş dönemi ile takvim ayı neden farklı?","Takvim ayı 1'inden son gününe kadar olan dönemi gösterir. Mesai Takip'te tanımlı maaş dönemi ise ayın 10'undan sonraki ayın 9'una kadar olabilir. Bu nedenle aynı kayıt iki farklı rapor döneminde farklı yerde görünebilir.",""],
+      ["Maaş ve yemek","225 saat böleni nedir?","225 saati aylık ücretin saatlik karşılığını bulmak için kullanan bordro hesapları vardır; ancak her ücret kaleminde ve her işyerinde otomatik uygulanacak tek bir kural gibi düşünülmemelidir. Ücretin türü, sözleşme, bordro yöntemi ve ilgili yargı kararları kontrol edilmelidir. Bordronu görmeden kesin katsayı söylemek doğru olmaz.",""],
+      ["Maaş ve yemek","180 saat üzerindeki mesai nasıl ücretlendirilir?","Mesai Takip'teki 180 saat hedefi, işyerinin uygulamasını takip etmek için kullanılabilir. Ödenecek tutar ise işverenin ücret politikası, sözleşme ve bordrodaki fazla çalışma tahakkukuna göre doğrulanmalıdır. Uygulamadaki tahmin, resmî bordronun yerine geçmez.",""],
+      ["Maaş ve yemek","Yemek hakedişi nasıl hesaplanır?","Yemek tutarı kayıt tarihine, vardiya türüne ve uygulamadaki yemek kategorisi ayarlarına göre hesaplanır. Gündüz, gece ve hafta sonu tutarları değişebilir. Güncel tutarları Ayarlar ve ilgili yemek raporundan kontrol et.",""],
+      ["Maaş ve yemek","Net ve brüt maaş tahmini kesin midir?","Hayır. Uygulamadaki net/brüt sonuçları tahmindir. Vergi matrahı, SGK kesintileri, istisnalar, ek ödemeler ve bordro dönemi nedeniyle gerçek bordro farklı çıkabilir.",""],
+      ["Hesap ve güvenlik","Mesai kaydı ile planlanan vardiya arasındaki fark nedir?","Planlanan vardiya takvimdeki nöbet düzenini gösterir. Gerçek çalışma kaydı ise fiilen işe gidilen ve çalışılan süreyi belirtir. Fazla mesai ve raporların doğru olması için plan ile gerçekleşeni gerektiğinde ayrı ayrı güncelle.",""],
+      ["Hesap ve güvenlik","Verilerimi nasıl yedeklerim?","Rapor ve Yedek bölümünden düzenli dışa aktarma al. Dosyayı güvenli bir yerde sakla; geri yükleme yapmadan önce doğru hesaba ve doğru döneme ait olduğunu kontrol et.",""],
+      ["Hesap ve güvenlik","Hesabımı ve kayıtlarımı nasıl korurum?","Parolanı kimseyle paylaşma, başka cihazlarda oturumunu açık bırakma ve ortak cihazlardan çıkış yap. Yedek dosyalarını herkese açık bağlantılarda tutma. Şüpheli erişim fark edersen parolanı değiştir.",""],
+      ["Hesap ve güvenlik","AI Asistan hangi bilgilere dayanarak cevap verir?","AI Asistan, uygulamanın erişimine izin verilen kayıtlarını ve bilgi tabanındaki açıklamaları kullanabilir. Yapay zekâ yanıtları hata içerebilir; özellikle ücret ve hukuki haklarda resmî mevzuatı, sözleşmeni ve bordronu kontrol et.",""]
     ];
     const list = el("div", "mt-help-list");
-    items.forEach(([question, answer], index) => {
-      const item = el("details", "mt-help-item");
-      if (index === 0) item.open = true;
-      const summary = el("summary", "", question);
-      item.appendChild(summary);
-      item.appendChild(el("p", "", answer));
-      list.appendChild(item);
-    });
+    function renderHelp() {
+      list.textContent = "";
+      const q = (search.value || "").trim().toLocaleLowerCase("tr-TR");
+      const selected = category.value;
+      const filtered = helpItems.filter(([group,question,answer]) =>
+        (selected === "all" || selected === group) &&
+        (!q || (group+" "+question+" "+answer).toLocaleLowerCase("tr-TR").includes(q))
+      );
+      if (!filtered.length) {
+        list.appendChild(el("div","mt-help-empty","Aradığın ifadeyle eşleşen soru bulunamadı. Farklı bir kelime deneyebilirsin."));
+        return;
+      }
+      const groups = [...new Set(filtered.map(item => item[0]))];
+      groups.forEach(group => {
+        list.appendChild(el("h3","mt-help-category",group+" ("+filtered.filter(item=>item[0]===group).length+")"));
+        filtered.filter(item=>item[0]===group).forEach(([g,question,answer,source],index) => {
+          const item=el("details","mt-help-item");
+          const summary=el("summary","",question);
+          item.appendChild(summary);
+          const p=el("p","",answer);
+          if(source) {
+            p.appendChild(document.createTextNode(" "));
+            const a=el("a","","Resmî mevzuat (4857 sayılı İş Kanunu)");
+            a.href=source; a.target="_blank"; a.rel="noopener noreferrer";
+            p.appendChild(a);
+          }
+          item.appendChild(p);
+          list.appendChild(item);
+        });
+      });
+    }
+    search.addEventListener("input",renderHelp);
+    category.addEventListener("change",renderHelp);
+    renderHelp();
     dialog.appendChild(list);
+    const note=el("div","mt-help-note","Bilgi notu: Bu bölüm genel bilgilendirme amaçlıdır; hukuki danışmanlık veya resmî bordro değildir. İşkolu istisnaları, sözleşme, toplu iş sözleşmesi ve güncel mevzuat sonucu değiştirebilir. Mevzuat bağlantısı: 4857 sayılı İş Kanunu.");
+    dialog.appendChild(note);
     overlay.appendChild(dialog);
-    overlay.addEventListener("click", event => {
-      if (event.target === overlay) overlay.hidden = true;
-    });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !overlay.hidden) overlay.hidden = true;
-    });
+    overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.hidden=true;});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!overlay.hidden)overlay.hidden=true;});
     document.body.appendChild(overlay);
-    close.focus();
+    search.focus();
   }
 
   function openNewRecordMenu() {
