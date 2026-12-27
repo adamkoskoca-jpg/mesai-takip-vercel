@@ -11,7 +11,7 @@ function setNative(input,value){const setter=Object.getOwnPropertyDescriptor(HTM
 function attach(label){
  if(label.dataset.mealEnhanced==="1")return;
  const base=label.querySelector("input");if(!base)return;
- const wrap=label.parentElement;if(!wrap)return;
+ const wrap=label.closest("section")||label.parentElement;if(!wrap)return;
  label.dataset.mealEnhanced="1";label.style.display="none";
  const box=document.createElement("div");box.className="meal-category-fields";
  const fields={};for(const [key,title] of [["lunch","Öğle yemeği (TL)"],["evening","Akşam yemeği (TL)"],["night","Gece yemeği (TL)"]]){
