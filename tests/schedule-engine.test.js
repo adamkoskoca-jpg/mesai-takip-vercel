@@ -49,7 +49,7 @@ const fourTwo = settings("4_2", [{ type: "day", days: 4 }, { type: "off", days: 
 });
 assert.equal(typeFor(fourTwo, "2026-11-05"), "day");
 assert.equal(typeFor(fourTwo, "2026-11-06"), "off");
-assert.equal(typeFor(fourTwo, "2026-11-08"), "off");
+assert.equal(typeFor(fourTwo, "2026-11-08"), "day");
 assert.equal(typeFor(fourTwo, "2026-11-09"), "day");
 
 const oneTwo = settings("1_2", [{ type: "day", days: 1 }, { type: "off", days: 2 }], {
