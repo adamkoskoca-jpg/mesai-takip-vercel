@@ -34,7 +34,7 @@
     {label:"Takvim", id:null, tab:"Takvim"},
     {label:"Mesai girişi", id:null, tab:"Mesailer"},
     {label:"Özet", id:null, tab:"Özet"},
-    {label:"İzin Yönetimi", id:"leave-page-open"},
+    {label:"İzin Yönetimi", tab:"Mesailer", subtab:"izinler"},
     {label:"Vardiya Ayarları", id:"mt-shift-open"},
     {label:"Mesai Hesaplama", id:"overtime-page-open"},
   ];
@@ -45,7 +45,11 @@
     }
     if(item.tab){
       const target=[...document.querySelectorAll("nav button,button,[role=tab]")].find(el=>(el.textContent||"").trim()===item.tab);
-      if(target){target.click();return true;}
+      if(target){
+        target.click();
+        if(item.subtab)setTimeout(()=>{const sub=[...document.querySelectorAll("[data-shift-tab]")].find(el=>el.dataset.shiftTab===item.subtab);sub?.click()},180);
+        return true;
+      }
     }
     return false;
   }
