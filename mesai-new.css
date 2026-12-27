@@ -16,3 +16,12 @@
 .calendar-modal-detail>div:first-child{display:grid;gap:4px}.calendar-modal-detail>div:first-child strong{font:800 15px Manrope}
 .calendar-detail-metrics{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}.calendar-detail-metrics b{color:var(--ink);margin-left:4px}
 @media(max-width:700px){.calendar-modal-backdrop{padding:9px;align-items:center}.calendar-modal{padding:14px;border-radius:18px;max-height:88dvh}.calendar-modal .cal-cell{min-height:54px}.calendar-modal .cal-cell .sub{font-size:8px}.calendar-modal-head h2{font-size:18px}}
+
+.calendar-entry-form{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.calendar-entry-form h3{font:800 16px Manrope;margin:0 0 12px;color:var(--ink)}
+.calendar-entry-form .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calendar-entry-form .field{min-width:0}.calendar-entry-form input:not([type=checkbox]),.calendar-entry-form select{width:100%;min-width:0}
+.calendar-entry-form .wide{grid-column:1/-1}
+.calendar-entry-form [type=checkbox]{width:auto;margin-right:7px}
+.calendar-entry-form button{width:100%;min-height:44px}
+@media(max-width:480px){.calendar-entry-form{padding:12px}.calendar-entry-form .form-grid{grid-template-columns:1fr}.calendar-entry-form .wide{grid-column:auto}}
