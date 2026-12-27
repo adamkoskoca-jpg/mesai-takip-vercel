@@ -888,6 +888,18 @@
     if (dateInput) dateInput.focus();
   }
 
+  function openRequestedShiftModal(detail, attempt) {
+    if (!modalRoot) {
+      if ((attempt || 0) < 12) window.setTimeout(() => openRequestedShiftModal(detail, (attempt || 0) + 1), 100);
+      return;
+    }
+    openModal(detail && detail.date ? detail.date : todayStr(), null);
+  }
+
+  window.addEventListener("mesai:open-shift-modal", (event) => {
+    openRequestedShiftModal(event.detail || {}, 0);
+  });
+
   function closeModal() {
     modal = null;
     if (modalRoot) modalRoot.replaceChildren();
