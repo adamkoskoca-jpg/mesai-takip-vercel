@@ -13,7 +13,7 @@ for file in index.html admin.html robots.txt sitemap.xml announcements.js ai-ass
 done
 python3 - "$DIST" <<'PY'
 from pathlib import Path
-import json, struct, sys, zlib
+import json, re, struct, sys, zlib
 out = Path(sys.argv[1])
 manifest = {
   "id": "/", "name": "Mesai Takip", "short_name": "Mesai Takip",
@@ -45,9 +45,14 @@ icons=out/"icons"; icons.mkdir(exist_ok=True)
 for n in (192,512): (icons/f"icon-{n}.png").write_bytes(png_icon(n))
 # Fail the build if the selected application bundle or any loaded script is absent.
 html=(out/"index.html").read_text(encoding="utf-8")
-for required in ("/assets/index-manual-payroll.js", "/income-expense.js", "/overtime-calculator.js"):
+for required in ("/assets/index-manual-payroll.js", "/income-expense.js", "/overtime-calculator.js", "/schedule-engine.js"):
     if required not in html: raise SystemExit(f"index.html is missing required app reference: {required}")
     target=out/required.lstrip("/")
     if not target.is_file(): raise SystemExit(f"Required deployed file is missing: {target}")
+# Every local script referenced by the HTML must exist in the final deployment.
+for src in re.findall(r'<script[^>]+src=["\\']([^"\\']+)', html):
+    if src.startswith("/"):
+        target=out/src.split("?", 1)[0].lstrip("/")
+        if not (out/target).is_file(): raise SystemExit(f"Referenced local script is missing: {target}")
 print(f"Prepared static dist with {sum(1 for p in out.rglob('*') if p.is_file())} files.")
 PY
