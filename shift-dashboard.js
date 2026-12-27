@@ -1327,6 +1327,17 @@
         end_time: !isOff && endTime ? endTime : null,
         crosses_midnight: crossesMidnight
       };
+      const actionSummary = [
+        wasEdit ? "Vardiya kaydını güncellemek üzeresin:" : "Yeni vardiya kaydı oluşturulacak:",
+        "Tarih: " + trDate(date),
+        "Tür: " + (isOff ? "İzin" : effectiveType === "night" ? "Gece" : "Gündüz"),
+        !isOff ? "Saat: " + (startTime && endTime ? startTime + "–" + endTime : duration + " saat") : "Çalışma: 0 saat",
+        !isOff ? "Süre: " + hours(duration) : "",
+        Number(modal.extraHours) > 0 ? "Ek vardiya: " + hours(Number(modal.extraHours)) : "",
+        Number(modal.mealAllowance) > 0 ? "Yemek hakedişi: " + Number(modal.mealAllowance).toLocaleString("tr-TR") + " TL" : "",
+        modal.note.trim() ? "Not: " + modal.note.trim() : ""
+      ].filter(Boolean).join("\\n");
+      if (!window.confirm(actionSummary + "\\n\\nBu kaydı kaydetmek istiyor musun?")) return;
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       let timeColumnsUnsupported = false;
