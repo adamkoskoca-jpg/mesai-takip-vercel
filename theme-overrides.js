@@ -1323,6 +1323,7 @@ body.mt-shell-on .mt-sidebar{
  border-bottom:1px solid #e2e8f0!important;box-sizing:border-box!important}
 .mt-topbar-left,.mt-topbar-actions{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important}
 .mt-mobile-menu{display:none!important}
+.mt-mobile-menu .mt-btn-label{display:none!important}
 .mt-breadcrumb-home,.mt-breadcrumb-separator{color:#64748b!important;font-size:11px!important}
 .mt-topbar-title{font:650 11px/1.2 ui-sans-serif,system-ui,sans-serif!important;color:#202b3c!important;margin:0!important}
 .mt-topbar-actions{gap:9px!important}
