@@ -74,7 +74,8 @@ assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-10"), "day");
 assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-11"), "day");
 assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-12"), "night");
 assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-13"), "night");
-assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-14"), "off");
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-14"), "night");
+assert.equal(resolveShiftForDate(twoDayTwoNightOneOff, "2026-11-14").continuation, true);
 assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-15"), "day");
 
 const fiveTwo = settings("5_2", [{ type: "day", days: 5 }, { type: "off", days: 2 }], {
