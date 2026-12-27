@@ -1174,18 +1174,63 @@ document.head.append(st);
   var s = document.createElement("style");
   s.id = "mesai-b12-colors";
   s.textContent = `:root{
-  --background:oklch(98.5% .008 246);
-  --foreground:oklch(25% .035 251);
-  --card-foreground:oklch(25% .035 251);
-  --popup-foreground:oklch(25% .035 251);
-  --surface-foreground:oklch(25% .035 251);
-  --secondary-foreground:oklch(35% .07 252);
-  --accent-foreground:oklch(35% .09 252);
-  --muted-foreground:oklch(56% .035 252);
-  --primary:oklch(53% .19 254);
-  --border:oklch(91% .02 248);
-  --mt-text:oklch(25% .035 251);
-  --mt-brand-strong:oklch(35% .09 252);
+  --background:oklch(98.5% .008 246) !important;
+  --foreground:oklch(25% .035 251) !important;
+  --surface:oklch(98.5% .008 246) !important;
+  --surface-foreground:oklch(25% .035 251) !important;
+  --card:oklch(100% 0 0) !important;
+  --card-foreground:oklch(25% .035 251) !important;
+  --popup:oklch(100% 0 0) !important;
+  --popup-foreground:oklch(25% .035 251) !important;
+  --popover:oklch(100% 0 0) !important;
+  --popover-foreground:oklch(25% .035 251) !important;
+  --primary:oklch(53% .19 254) !important;
+  --primary-foreground:oklch(99% .004 250) !important;
+  --secondary:oklch(95.5% .018 248) !important;
+  --secondary-foreground:oklch(35% .07 252) !important;
+  --muted:oklch(95.5% .012 246) !important;
+  --muted-foreground:oklch(56% .035 252) !important;
+  --accent:oklch(94% .04 250) !important;
+  --accent-foreground:oklch(35% .09 252) !important;
+  --border:oklch(91% .02 248) !important;
+  --input:oklch(91% .02 248) !important;
+  --ring:oklch(67% .14 254) !important;
+  --sidebar:oklch(98.5% 0 0) !important;
+  --sidebar-foreground:oklch(25% .035 251) !important;
+  --sidebar-primary:oklch(53% .19 254) !important;
+  --sidebar-primary-foreground:oklch(99% .004 250) !important;
+  --sidebar-accent:oklch(94% .04 250) !important;
+  --sidebar-accent-foreground:oklch(35% .09 252) !important;
+  --sidebar-border:oklch(91% .02 248) !important;
+  --sidebar-ring:oklch(67% .14 254) !important;
+  --mt-brand:var(--primary) !important;
+  --mt-brand-strong:oklch(35% .09 252) !important;
+  --mt-brand-soft:var(--accent) !important;
+  --mt-bg:var(--background) !important;
+  --mt-card:var(--card) !important;
+  --mt-border:var(--border) !important;
+  --mt-text:var(--foreground) !important;
+  --mt-muted:var(--muted-foreground) !important;
+  --mt-primary:var(--primary) !important;
+  --mt-primary-hover:color-mix(in oklch,var(--primary) 88%,black) !important;
 }`;
+  s.textContent += `
+ .mt-brand-mark,.mt-upgrade-action,.mt-btn-primary,#mesai-ai-launcher,#mesai-ai-head,.mesai-pwa-install,.mesai-weekly-enable{
+   background:var(--primary)!important;border-color:var(--primary)!important;
+ }
+ .mt-nav-btn.is-active,.mt-bottom-btn.is-active{
+   background:var(--accent)!important;color:var(--primary)!important;
+ }
+ .mt-sidebar,.mt-topbar,.mt-bottom-nav{
+   background:var(--card)!important;border-color:var(--border)!important;
+ }
+ .mt-date-chip,.mt-profile-btn,.mt-card,.mt-help-dialog{
+   border-color:var(--border)!important;
+ }
+ .mt-home-main-column>.mt-card:first-child{
+   background:linear-gradient(135deg,color-mix(in oklch,var(--primary) 8%,var(--background)),var(--card) 78%)!important;
+   border-color:color-mix(in oklch,var(--primary) 20%,var(--border))!important;
+ }
+ `;
   document.head.appendChild(s);
 })();
