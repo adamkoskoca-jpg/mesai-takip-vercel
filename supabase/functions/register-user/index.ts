@@ -11,6 +11,11 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
 
   try {
+    const bearer = (req.headers.get("Authorization") || "").match(/^Bearer\s+(\S+)$/i)?.[1] || "";
+    if (!bearer) return Response.json({ error: "Oturum doğrulanamadı." }, { status: 401, headers: corsHeaders });
+    const { data: actorData, error: actorError } = await admin.auth.getUser(bearer);
+    if (actorError || !actorData.user) return Response.json({ error: "Oturum geçersiz." }, { status: 401, headers: corsHeaders });
+    if (actorData.user.app_metadata?.role !== "admin") return Response.json({ error: "Bu işlem için yönetici yetkisi gerekli." }, { status: 403, headers: corsHeaders });
     const body = await req.json();
     const username = String(body.username ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
