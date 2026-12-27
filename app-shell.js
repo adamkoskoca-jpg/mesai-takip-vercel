@@ -560,8 +560,11 @@
         eyebrow: "DİNLENME ZAMANI",
         title: "İzinlerim",
         subtitle: "Planlı izinlerini, izin geçmişini ve izin kayıtlarını yönet.",
-        action: "İzin yönetimi",
-        run: () => clickShiftTab("izinler")
+        action: "İzin ekle",
+        run: () => {
+          const target = document.querySelector("#mt-shift-dashboard .mt-shift-leave-card");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       },
       finans: {
         eyebrow: "MESAİDEN KAZANCA",
@@ -574,9 +577,9 @@
         eyebrow: "ÇALIŞMA ÖZETİN",
         title: "Raporlar ve yedek",
         subtitle: "Maaş dönemlerini, çalışma saatlerini ve yemek hakedişlerini incele; verilerini dışa aktar.",
-        action: "Yedek bölümüne git",
+        action: "Rapor özetine git",
         run: () => {
-          const target = document.querySelector('#mt-shell-extra [data-mt-sec="raporYedek"]');
+          const target = document.getElementById("mt-report-dashboard");
           if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       },
@@ -602,7 +605,7 @@
     }
     if (intro && intro.dataset.view === view) return;
     if (!intro) {
-      intro = el("div", "welcome-row page-intro mt-b12-page-intro");
+      intro = el("div", "welcome-row page-intro mt-b12-page-intro mt-home-welcome");
       intro.id = "mt-b12-page-intro";
     }
     intro.dataset.view = view;
