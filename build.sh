@@ -50,7 +50,7 @@ for required in ("/assets/index-manual-payroll.js", "/income-expense.js", "/over
     target=out/required.lstrip("/")
     if not target.is_file(): raise SystemExit(f"Required deployed file is missing: {target}")
 # Every local script referenced by the HTML must exist in the final deployment.
-for src in re.findall(r'<script[^>]+src=["\\']([^"\\']+)', html):
+for src in re.findall(r"<script[^>]+src=['\\"]([^'\\"]+)", html):
     if src.startswith("/"):
         target=out/src.split("?", 1)[0].lstrip("/")
         if not (out/target).is_file(): raise SystemExit(f"Referenced local script is missing: {target}")
