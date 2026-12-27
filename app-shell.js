@@ -39,7 +39,7 @@
     "HATIRLATMA": "hatirlatma",
     "GERİ BİLDİRİM": "geriBildirim"
   };
-  const BOTTOM_VIEWS = ["home", "vardiya", "izinler", "finans", "raporlar"];
+  const BOTTOM_VIEWS = ["home", "vardiya", "izinler", "finans"];
 
   let shell = null;
   let extra = null;
@@ -144,8 +144,7 @@
     const nav = el("nav", "mt-side-nav");
     const groups = [
       { title: "ÇALIŞMA ALANI", items: ["home", "vardiya", "izinler"] },
-      { title: "HESAPLAMALAR", items: ["finans", "raporlar"] },
-      { title: "YÖNETİM", items: ["asistan", "ayarlar"] }
+      { title: "HESAPLAMALAR", items: ["finans"] }
     ];
     groups.forEach((group) => {
       const section = el("div", "mt-nav-group");
@@ -214,13 +213,7 @@
     dateChip.appendChild(el("span", "mt-date-icon", "▦"));
     dateChip.appendChild(el("span", "mt-date-label", new Date().toLocaleDateString("tr-TR", {day:"numeric",month:"long",weekday:"long"})));
     topActions.appendChild(dateChip);
-    const themeToggle = button("Görünümü değiştir", "mt-top-icon-btn", () => {
-      const dark = document.body.classList.toggle("mt-theme-dark");
-      themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
-      themeToggle.querySelector(".mt-btn-label").textContent = dark ? "Açık görünüm" : "Koyu görünüm";
-    }, "theme");
-    themeToggle.id = "mt-theme-toggle";
-    topActions.appendChild(themeToggle);
+    
     const notification = button("Bildirimler", "mt-top-icon-btn", () => {
       document.body.classList.remove("mt-mobile-menu-open");
       setView("ayarlar");
@@ -260,7 +253,7 @@
     menuIdentity.appendChild(identityEmail);
     profileMenu.appendChild(menuIdentity);
 
-    const settingsItem = button("Ayarlar", "mt-profile-item", () => {
+    const settingsItem = button("Ayarlar ve bildirimler", "mt-profile-item", () => {
       toggleProfileMenu(false);
       setView("ayarlar");
     }, "ayarlar");
@@ -311,7 +304,7 @@
     extra.appendChild(toolbar);
 
     const panels = [
-      { key: "home", title: "Hızlı erişim", buttons: [["Vardiya takvimini aç", "vardiya"], ["Finans sayfasını aç", "finans"], ["Raporları aç", "raporlar"]] }
+      { key: "home", title: "Hızlı erişim", buttons: [["Vardiya takvimini aç", "vardiya"], ["İzinlerimi aç", "izinler"], ["Kazancımı görüntüle", "finans"]] }
     ];
     panels.forEach((cfg) => {
       const panel = el("section", "mt-card mt-panel");
