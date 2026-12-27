@@ -552,7 +552,7 @@
       el(
         "p",
         "mt-rep-note",
-        "Fazla mesai hesabı: toplam saat + yıllık izin (" +
+        "Fazla mesai hesabı: toplam saat + ücretli izin (" +
           hours(current.leaveHours) +
           ") - hedef (" +
           hours(current.target) +
