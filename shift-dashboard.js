@@ -873,6 +873,8 @@
       };
     } else {
       const date = dateStr || todayStr();
+      const existing = byDate.get(date);
+      if (existing) { openModal(date, existing); return; }
       const times = defaultShiftTimes("day");
       modal = {
         mode: "new",
@@ -1250,6 +1252,11 @@
       }
       if (!modal.type) {
         errorBox.textContent = "Vardiya tipi seç.";
+        return;
+      }
+      const targetExisting = byDate.get(date);
+      if (targetExisting && !(modal.mode === "edit" && date === modal.originalDate)) {
+        errorBox.textContent = "Bu tarihte kayıt var. Mevcut kaydı takvimden açıp düzenle.";
         return;
       }
       const isOff = modal.type === "off";
