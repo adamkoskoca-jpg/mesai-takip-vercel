@@ -356,6 +356,14 @@
         "Çalışılan " + hours(current.workHours) + " + ek " + hours(current.extraHours)
       )
     );
+    stats.appendChild(
+      homeStat(
+        "Ücretli izin katkısı",
+        hours(current.leaveHours),
+        "",
+        "Hedefe eklenen izin saati"
+      )
+    );
 
     let targetValue = "Hedef tamam";
     let targetClass = "is-good";
@@ -398,7 +406,7 @@
       el(
         "p",
         "mt-home-note",
-        "Toplam saat = çalışılan saat + ek vardiya. Hedef, ayarlardaki aylık hedef saattir (varsayılan 180 saat)."
+        "Toplam saat çalışılan + ek vardiyadır. Ücretli izin katkısı hedef hesabına ayrıca eklenir; ücretsiz izin sayılmaz. Hedef, ayarlardaki aylık hedeftir (varsayılan 180 saat)."
       )
     );
     container.appendChild(card);
