@@ -39,7 +39,8 @@ const referenceCycle = settings("2day_2night_2off", [
 assert.equal(typeFor(referenceCycle, "2026-11-10"), "day");
 assert.equal(typeFor(referenceCycle, "2026-11-11"), "night");
 assert.equal(typeFor(referenceCycle, "2026-11-12"), "night");
-assert.equal(typeFor(referenceCycle, "2026-11-13"), "off");
+assert.equal(typeFor(referenceCycle, "2026-11-13"), "night");
+assert.equal(resolveShiftForDate(referenceCycle, "2026-11-13").continuation, true);
 assert.equal(typeFor(referenceCycle, "2026-11-15"), "day");
 
 const fiveTwo = settings("5_2", [{ type: "day", days: 5 }, { type: "off", days: 2 }], {
@@ -99,6 +100,7 @@ const longShift = resolveShiftForDate(twentyFourFortyEight, "2026-11-10");
 assert.equal(longShift.type, "day");
 assert.equal(longShift.endTime, "08:00");
 assert.equal(longShift.crossesMidnight, true);
+assert.equal(resolveShiftForDate(twentyFourFortyEight, "2026-11-11").continuation, true);
 assert.equal(typeFor(twentyFourFortyEight, "2026-11-12"), "off");
 assert.equal(typeFor(twentyFourFortyEight, "2026-11-13"), "day");
 
