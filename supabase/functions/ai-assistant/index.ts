@@ -276,7 +276,7 @@ Deno.serve(async (req: Request) => {
     const [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR, payrollR] = await Promise.all([
       needsSettings ? admin.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes").eq("user_id", userId).maybeSingle() : Promise.resolve(empty),
       (needsWork || needsMealOrPay) ? admin.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,meal_allowance,attended,note").eq("user_id", userId).gte("work_date", from).lte("work_date", to).order("work_date", { ascending: true }).limit(400) : Promise.resolve(empty),
-      needsLeave ? admin.from("planned_leaves").select("id,start_date,end_date,leave_type,note").eq("user_id", userId).gte("end_date", from).lte("start_date", to).order("start_date", { ascending: true }).limit(80) : Promise.resolve(empty),
+      needsLeave ? admin.from("planned_leaves").select("id,start_date,end_date,leave_type").eq("user_id", userId).gte("end_date", from).lte("start_date", to).order("start_date", { ascending: true }).limit(80) : Promise.resolve(empty),
       needsLedger ? admin.from("income_expense_entries").select("id,entry_type,entry_date,category,description,amount,period_start,period_end").eq("user_id", userId).gte("entry_date", from).lte("entry_date", to).order("entry_date", { ascending: false }).limit(80) : Promise.resolve(empty),
       needsRules ? admin.from("work_rule_profiles").select("profile").eq("user_id", userId).maybeSingle() : Promise.resolve(empty),
       needsWork ? admin.from("public_holidays").select("holiday_date,title,deduction_hours").gte("holiday_date", from).lte("holiday_date", to).order("holiday_date", { ascending: true }).limit(100) : Promise.resolve(empty),
@@ -285,7 +285,7 @@ Deno.serve(async (req: Request) => {
     for (const r of [settingsR, shiftsR, leavesR, moneyR, rulesR, holidaysR, payrollR]) if (r.error) throw r.error;
     const settings = settingsR.data || {};
     const shiftRecords = shiftsR.data || [];
-    const leaveRecords = leavesR.data || [];
+    const leaveRecords = (leavesR.data || []).filter((leave: any) => leave.leave_type !== "sick");
     const workRules = rulesR.data?.profile || {};
     const context = {
       today_istanbul: today,
