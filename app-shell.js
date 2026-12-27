@@ -344,6 +344,58 @@
     }
   }
 
+  function showHelpDialog() {
+    let overlay = document.getElementById("mt-help-dialog");
+    if (overlay) {
+      overlay.hidden = false;
+      return;
+    }
+    overlay = el("div", "mt-help-overlay");
+    overlay.id = "mt-help-dialog";
+    overlay.setAttribute("role", "presentation");
+    const dialog = el("section", "mt-help-dialog");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "mt-help-title");
+    const head = el("header", "mt-help-head");
+    const title = el("h2", "", "Yardım ve sık sorulan sorular");
+    title.id = "mt-help-title";
+    const close = button("Kapat", "mt-help-close", () => {
+      overlay.hidden = true;
+    });
+    close.setAttribute("aria-label", "Yardım penceresini kapat");
+    head.append(title, close);
+    dialog.appendChild(head);
+    dialog.appendChild(el("p", "mt-help-intro", "Mesai Takip özellikleri ve hesaplama kuralları hakkında kısa bilgiler."));
+    const items = [
+      ["Mesai Takip nasıl çalışır?", "Vardiya takvimini ve çalışma kayıtlarını hesabındaki gerçek verilerle takip eder. Mesai başlangıç/bitiş kayıtların, izinlerin, yemek hakedişlerin ve raporların ilgili ekranlarda birlikte değerlendirilir."],
+      ["Vardiya döngümü nasıl takip ederim?", "Vardiya bölümündeki takvim ve vardiya döngüsü alanlarını kullan. Varsayılan düzen 2 gündüz, 2 gece ve 2 izin günüdür; başlangıç tarihi ve saatler Ayarlar bölümünden kontrol edilir."],
+      ["Aylık hedef ve ücretli izin nasıl hesaplanır?", "Aylık çalışma hedefi ayarındaki hedefe göre izlenir. Hedefe dahil edilen ücretli izin günleri, planlı çalışma günlerinde 7 saat 30 dakika katkı sağlar; ücretsiz izin ve dinlenme günleri bu katkıya dahil edilmez."],
+      ["Maaş dönemi ile takvim ayı raporu neden farklı?", "Takvim ayı raporu ayın 1'i ile son günü arasını gösterir. Maaş dönemi ise ayarlarına göre 10'undan sonraki ayın 9'una kadar olan dönemi esas alır; iki rapor farklı amaçlarla kullanılır."],
+      ["Yemek ve fazla mesai tutarları nereden gelir?", "Yemek kategorileri ve tutarları, kayıtların ait olduğu gün ve vardiya türüne göre hesaplanır. Fazla mesai ve net/brüt tahminleri Finans ve Raporlar ekranlarında gösterilir; resmi bordronun yerine geçmez."],
+      ["Verilerimi nasıl korurum ve yedeklerim?", "Hesabını başkalarıyla paylaşma. Rapor ve Yedek bölümünden düzenli dışa aktarma al; geri yükleme yapmadan önce dosyanın doğru hesaba ve doğru döneme ait olduğunu kontrol et."]
+    ];
+    const list = el("div", "mt-help-list");
+    items.forEach(([question, answer], index) => {
+      const item = el("details", "mt-help-item");
+      if (index === 0) item.open = true;
+      const summary = el("summary", "", question);
+      item.appendChild(summary);
+      item.appendChild(el("p", "", answer));
+      list.appendChild(item);
+    });
+    dialog.appendChild(list);
+    overlay.appendChild(dialog);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) overlay.hidden = true;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !overlay.hidden) overlay.hidden = true;
+    });
+    document.body.appendChild(overlay);
+    close.focus();
+  }
+
   function buildToolbar() {
     if (!toolbar) return;
     const key = view + "|" + vardiyaSub;
@@ -370,6 +422,9 @@
       });
       shift.id = "mt-open-shift-settings";
       toolbar.appendChild(shift);
+      const help = button("Yardım ve Sık Sorulan Sorular", "mt-btn mt-btn-secondary", showHelpDialog);
+      help.id = "mt-open-help";
+      toolbar.appendChild(help);
       hasButtons = true;
     }
 
