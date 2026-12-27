@@ -183,8 +183,9 @@
       }
       const mealCategories = {};
       for (const key of ["lunch_allowance", "evening_allowance", "night_allowance"]) {
-        const value = row[key] === undefined || row[key] === null ? 0 : row[key];
-        if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+        if (row[key] === undefined) continue;
+        const value = row[key];
+        if (value !== null && (typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
           return { error: label + "yemek kategorisi tutarı sıfır veya daha büyük sayı olmalı." };
         }
         mealCategories[key] = value;
@@ -206,9 +207,7 @@
         extra_shift_type: cleanText(row.extra_shift_type) || null,
         attended: row.shift_type === "off" ? false : row.attended === undefined || row.attended === null ? true : row.attended,
         meal_allowance: meal,
-        lunch_allowance: mealCategories.lunch_allowance,
-        evening_allowance: mealCategories.evening_allowance,
-        night_allowance: mealCategories.night_allowance,
+        ...mealCategories,
         note: cleanText(row.note) || null
       });
     }
