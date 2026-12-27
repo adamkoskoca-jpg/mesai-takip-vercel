@@ -866,6 +866,9 @@
         end: record.shiftRaw === "off" ? "" : record.endTime || "",
         duration: record.shiftRaw === "off" ? 0 : record.workHours,
         durationManual: false,
+        extraHours: record.extraHours || 0,
+        extraShiftRaw: record.extraShiftRaw || "day",
+        mealAllowance: record.mealAllowance || 0,
         note: record.note || ""
       };
     } else {
@@ -880,6 +883,9 @@
         end: times.end,
         duration: settings.defaultWorkHours,
         durationManual: false,
+        extraHours: 0,
+        extraShiftRaw: "day",
+        mealAllowance: 0,
         note: ""
       };
     }
@@ -1020,6 +1026,30 @@
     noteInput.value = modal.note;
     noteLabel.appendChild(noteInput);
 
+    const extraGrid = el("div", "mt-shift-form-grid mt-shift-time-grid");
+    const extraHoursLabel = el("label", "", "Ek vardiya saati (isteğe bağlı)");
+    const extraHoursInput = el("input", "mt-shift-input");
+    extraHoursInput.type = "number";
+    extraHoursInput.min = "0";
+    extraHoursInput.max = "24";
+    extraHoursInput.step = "0.5";
+    extraHoursInput.value = formatDuration(modal.extraHours || 0);
+    extraHoursLabel.appendChild(extraHoursInput);
+    const extraTypeLabel = el("label", "", "Ek vardiya türü");
+    const extraTypeInput = el("select", "mt-shift-input");
+    [["day","Gündüz"],["night","Gece"]].forEach(([value,label])=>{const option=el("option","",label);option.value=value;extraTypeInput.appendChild(option)});
+    extraTypeInput.value = modal.extraShiftRaw || "day";
+    extraTypeLabel.appendChild(extraTypeInput);
+    extraGrid.append(extraHoursLabel,extraTypeLabel);
+
+    const mealLabel = el("label", "", "Yemek hakedişi (TL, isteğe bağlı)");
+    const mealInput = el("input", "mt-shift-input");
+    mealInput.type = "number";
+    mealInput.min = "0";
+    mealInput.step = "0.01";
+    mealInput.value = String(modal.mealAllowance || 0);
+    mealLabel.appendChild(mealInput);
+
     const actions = el("div", "mt-shift-form-actions");
     const save = button(modal.mode === "edit" ? "Değişiklikleri kaydet" : "Vardiyayı kaydet", "mt-btn mt-btn-primary");
     save.type = "submit";
@@ -1043,6 +1073,8 @@
       holidayBox,
       conflictBox,
       noteLabel,
+      extraGrid,
+      mealLabel,
       errorBox,
       actions
     );
@@ -1204,6 +1236,9 @@
     noteInput.addEventListener("input", () => {
       if (modal) modal.note = noteInput.value;
     });
+    extraHoursInput.addEventListener("input", () => { if (modal) modal.extraHours = num(extraHoursInput.value, 0); });
+    extraTypeInput.addEventListener("change", () => { if (modal) modal.extraShiftRaw = extraTypeInput.value; });
+    mealInput.addEventListener("input", () => { if (modal) modal.mealAllowance = num(mealInput.value, 0); });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!modal || !user) return;
@@ -1278,10 +1313,10 @@
         work_date: date,
         shift_type: effectiveType,
         work_duration_hours: isOff ? 0 : duration,
-        extra_shift_hours: refExisting ? refExisting.extraHours : 0,
-        extra_shift_type: refExisting ? refExisting.extraShiftRaw : null,
+        extra_shift_hours: Math.max(0, Math.min(24, Number(modal.extraHours) || 0)),
+        extra_shift_type: Number(modal.extraHours) > 0 ? (modal.extraShiftRaw === "night" ? "night" : "day") : null,
         attended: isOff ? false : refExisting ? refExisting.attended : true,
-        meal_allowance: refExisting ? refExisting.mealAllowance : 0,
+        meal_allowance: Math.max(0, Number(modal.mealAllowance) || 0),
         note: modal.note.trim() ? modal.note.trim() : null
       };
       const payload = {
