@@ -1209,3 +1209,41 @@ body.mt-shell-on .mt-sidebar{box-shadow:1px 0 0 rgba(24,39,48,.02)}
 `;
 document.head.append(st);
 })();
+
+
+/* ===== Weekly rota and recent work cards adapted from B12, powered by real user records ===== */
+(()=>{"use strict";
+if(document.getElementById("mesai-b12-home-cards"))return;
+const st=document.createElement("style");st.id="mesai-b12-home-cards";
+st.textContent=`
+.mt-home-week-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0 13px}
+.mt-home-week-heading h2{margin:0;font-size:17px;font-weight:750;letter-spacing:-.25px;color:#202b33}
+.mt-home-week-heading .mt-btn{min-height:32px;padding:0 10px;font-size:11px}
+.mt-home-week-list,.mt-home-recent-list{display:grid;gap:0}
+.mt-home-week-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid #edf1f2}
+.mt-home-week-row.is-today{background:#f5faf9;border-radius:9px;padding-left:8px;padding-right:8px}
+.mt-home-week-date{display:grid;gap:2px}
+.mt-home-week-date strong{font-size:12px;color:#334155;text-transform:capitalize}
+.mt-home-week-date span{font-size:11px;color:#84919a}
+.mt-home-week-info{display:grid;gap:3px;min-width:0}
+.mt-home-week-info strong{font-size:12px;color:#25323a}
+.mt-home-week-info span{font-size:11px;color:#74818a}
+.mt-home-week-status{font-size:10px;font-weight:650;border-radius:999px;padding:5px 8px;white-space:nowrap;background:#f1f5f5;color:#64727c}
+.mt-home-week-status.is-done{background:#e8f4f2;color:#0f766e}
+.mt-home-week-status.is-off{background:#f3f4f6;color:#66727b}
+.mt-home-week-status.is-planned{background:#eef4fa;color:#49677c}
+.mt-home-recent-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid #edf1f2}
+.mt-home-recent-info{display:grid;gap:3px;min-width:0}
+.mt-home-recent-info strong{font-size:12px;color:#25323a;text-transform:capitalize}
+.mt-home-recent-info span{font-size:11px;color:#74818a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-home-recent-duration{font-size:13px;font-variant-numeric:tabular-nums;color:#202b33}
+.mt-home-recent-status{font-size:10px;color:#0f766e;background:#e8f4f2;border-radius:999px;padding:5px 8px;white-space:nowrap}
+@media(max-width:460px){
+ .mt-home-week-row{grid-template-columns:52px minmax(0,1fr);gap:8px}
+ .mt-home-week-status{grid-column:2;justify-self:start}
+ .mt-home-recent-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .mt-home-recent-status{grid-column:1;justify-self:start}
+}
+`;
+document.head.append(st);
+})();
