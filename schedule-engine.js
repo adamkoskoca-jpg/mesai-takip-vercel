@@ -155,9 +155,25 @@
     if (type === "off") {
       const previousDate = localDate(dateValue, "12:00");
       previousDate.setDate(previousDate.getDate() - 1);
-      const previous = resolveShiftForDate(settings, formatDate(previousDate));
-      if (previous && previous.type !== "off" && previous.crossesMidnight && previous.endDate === dateValue) {
-        return { ...previous, continuation: true };
+      const previousDateText = formatDate(previousDate);
+      const previousDay = dayNumber(previousDateText);
+      let previousPosition = ((previousDay - anchorDay) % total + total) % total;
+      let previousType = "off";
+      for (const item of pattern) {
+        if (previousPosition < item.days) { previousType = item.type; break; }
+        previousPosition -= item.days;
+      }
+      if (previousType !== "off") {
+        const previousStartTime = timeFor(settings, previousType);
+        const previousEndTime = previousType === "night"
+          ? (settings.nightShiftEnd || settings.night_shift_end || "08:00")
+          : (settings.dayShiftEnd || settings.day_shift_end || "20:00");
+        const previousStart = localDate(previousDateText, previousStartTime);
+        const startMinutes = Number(previousStartTime.slice(0, 2)) * 60 + Number(previousStartTime.slice(3, 5));
+        const endMinutes = Number(previousEndTime.slice(0, 2)) * 60 + Number(previousEndTime.slice(3, 5));
+        const previousDuration = endMinutes <= startMinutes ? (endMinutes + 1440 - startMinutes) / 60 : (endMinutes - startMinutes) / 60;
+        const previousShift = resultFor(previousType, previousStart, previousDuration);
+        if (previousShift.crossesMidnight && previousShift.endDate === dateValue) return { ...previousShift, continuation: true };
       }
       return offResult();
     }
