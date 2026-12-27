@@ -181,6 +181,14 @@
       if (typeof meal !== "number" || !Number.isFinite(meal) || meal < 0) {
         return { error: label + "yemek ücreti sıfır veya daha büyük sayı olmalı." };
       }
+      const mealCategories = {};
+      for (const key of ["lunch_allowance", "evening_allowance", "night_allowance"]) {
+        const value = row[key] === undefined || row[key] === null ? 0 : row[key];
+        if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+          return { error: label + "yemek kategorisi tutarı sıfır veya daha büyük sayı olmalı." };
+        }
+        mealCategories[key] = value;
+      }
       if (row.extra_shift_type !== undefined && row.extra_shift_type !== null && typeof row.extra_shift_type !== "string") {
         return { error: label + "ek vardiya türü metin olmalı." };
       }
@@ -198,6 +206,9 @@
         extra_shift_type: cleanText(row.extra_shift_type) || null,
         attended: row.shift_type === "off" ? false : row.attended === undefined || row.attended === null ? true : row.attended,
         meal_allowance: meal,
+        lunch_allowance: mealCategories.lunch_allowance,
+        evening_allowance: mealCategories.evening_allowance,
+        night_allowance: mealCategories.night_allowance,
         note: cleanText(row.note) || null
       });
     }
@@ -349,7 +360,7 @@
   async function fetchShiftRows() {
     return fetchAll(
       "shift_days",
-      "work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,attended,meal_allowance,note",
+      "work_date,shift_type,work_duration_hours,extra_shift_hours,extra_shift_type,attended,meal_allowance,lunch_allowance,evening_allowance,night_allowance,note",
       ["work_date"]
     );
   }
@@ -488,13 +499,16 @@
         setStatus(exportStatus, "Dışa aktarılacak vardiya kaydı yok.", "warn");
         return;
       }
-      const headers = ["Tarih", "Vardiya", "Çalışma saati", "Ek vardiya saati", "Ek vardiya türü", "Yemek ücreti (TL)", "İşe gidildi", "Not"];
+      const headers = ["Tarih", "Vardiya", "Çalışma saati", "Ek vardiya saati", "Ek vardiya türü", "Öğle yemek (TL)", "Akşam yemek (TL)", "Gece yemek (TL)", "Toplam yemek (TL)", "İşe gidildi", "Not"];
       const data = rows.map((r) => [
         r.work_date,
         SHIFT_LABELS[r.shift_type] || r.shift_type,
         window.MesaiCsv.num(r.work_duration_hours),
         window.MesaiCsv.num(r.extra_shift_hours),
         r.extra_shift_type || "",
+        window.MesaiCsv.num(r.lunch_allowance),
+        window.MesaiCsv.num(r.evening_allowance),
+        window.MesaiCsv.num(r.night_allowance),
         window.MesaiCsv.num(r.meal_allowance),
         r.attended ? "Evet" : "Hayır",
         r.note || ""
