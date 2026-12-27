@@ -1159,6 +1159,7 @@ body.mt-shell-on .mt-topbar-title{color:#202b33!important}
 body.mt-shell-on .mt-profile-btn{background:#fff!important;color:#334155!important;border-color:#e5eaed!important}
 body.mt-shell-on .mt-bottom-nav{background:#fff!important;border-top:1px solid #e5eaed!important}
 body.mt-shell-on .mt-bottom-btn.is-active{color:#0f766e!important}
+body.mt-shell-on .mt-view-toolbar .mt-btn-active{background:#e8f4f2!important;color:#0f766e!important;border-color:#cfe5e1!important;font-weight:700!important}
 #root [class*="_page_"]{color:#202b33!important}
 #root [class*="_card_"],#root [class*="_panel_"],#root [class*="_section_"],
 #root [class*="_summary_"],#root [class*="_calendarSection_"],
