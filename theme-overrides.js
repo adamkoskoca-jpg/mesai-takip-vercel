@@ -1083,3 +1083,48 @@ st.textContent=`
 `;
 document.head.append(st);
 })();
+
+
+/* ===== Preserve mobile app navigation while keeping classic page tabs ===== */
+(()=>{"use strict";
+if(document.getElementById("mesai-classic-mobile-app-nav"))return;
+const st=document.createElement("style");
+st.id="mesai-classic-mobile-app-nav";
+st.textContent=`
+@media(max-width:760px){
+ body.mt-shell-on{padding:64px 0 24px!important}
+ body.mt-shell-on .mt-sidebar{
+  display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;
+  bottom:auto!important;width:100%!important;height:56px!important;min-height:56px!important;
+  flex-direction:row!important;align-items:center!important;gap:6px!important;
+  padding:5px 8px!important;overflow:hidden!important;box-sizing:border-box!important;
+  background:#183b5b!important;z-index:700!important
+ }
+ body.mt-shell-on .mt-brand{display:none!important}
+ body.mt-shell-on .mt-side-nav{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;
+  flex-direction:row!important;align-items:center!important;gap:3px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important
+ }
+ body.mt-shell-on .mt-side-nav::-webkit-scrollbar{display:none!important}
+ body.mt-shell-on .mt-nav-btn{
+  display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+  min-height:38px!important;padding:0 9px!important;font-size:11px!important
+ }
+ body.mt-shell-on .mt-nav-btn .mt-icon{display:none!important}
+ body.mt-shell-on .mt-collapse-btn,body.mt-shell-on .mt-topbar{display:none!important}
+ body.mt-shell-on .mt-bottom-nav{display:none!important}
+ body.mt-shell-on #root main[class*="_page_"]{
+  max-width:760px!important;width:100%!important;margin:0 auto!important;
+  padding:14px 12px 28px!important;gap:14px!important;box-sizing:border-box!important
+ }
+ body.mt-shell-on #root main[class*="_page_"]>header[class*="_header_"]{display:flex!important}
+ body.mt-shell-on #root main[class*="_page_"]>nav[class*="_tabs_"]{display:grid!important}
+ body.mt-shell-on .mt-shell-extra{padding:8px 12px 0!important}
+}
+@media(max-width:390px){
+ body.mt-shell-on .mt-nav-btn{padding:0 7px!important;font-size:10px!important}
+}
+`;
+document.head.append(st);
+})();
