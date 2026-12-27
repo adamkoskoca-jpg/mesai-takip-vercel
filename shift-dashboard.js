@@ -966,6 +966,7 @@
     const typeLabel = el("div", "mt-shift-field-label", "Vardiya tipi");
     const typeGroup = el("div", "mt-shift-type-group");
     typeGroup.id = "mt-shift-m-type-group";
+    typeGroup.tabIndex = -1;
     typeGroup.setAttribute("role", "group");
     typeGroup.setAttribute("aria-label", "Vardiya tipi");
     const typeButtons = {};
