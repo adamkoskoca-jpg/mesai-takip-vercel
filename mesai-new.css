@@ -56,3 +56,20 @@
 .history-item summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
 .history-item summary::-webkit-details-marker{display:none}
 .history-data{margin:12px 0 0;padding:12px;border-radius:9px;background:var(--bg);color:var(--ink);font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:280px}
+
+
+/* Floating help and FAQ panel */
+.help-fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;width:48px;height:48px;border:0;border-radius:50%;background:#1557a5;color:#fff;font-size:25px;font-weight:800;box-shadow:0 6px 20px rgba(15,45,80,.24);cursor:pointer;display:grid;place-items:center}
+.help-fab:focus-visible{outline:3px solid #79b8f5;outline-offset:3px}
+.help-panel{display:none;position:fixed;right:18px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:90;width:min(420px,calc(100vw - 28px));max-height:min(72vh,680px);background:#fff;border:1px solid #dce4ed;border-radius:18px;box-shadow:0 18px 50px rgba(15,35,60,.24);overflow:hidden;color:#172b42}
+.help-panel.open{display:flex;flex-direction:column}
+.help-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;background:#f7f9fc;border-bottom:1px solid #e5eaf0}
+.help-head b{display:block;font-size:15px}.help-head small{display:block;color:#64748b;margin-top:3px;font-size:12px}
+.help-content{padding:12px 15px 18px;overflow:auto;overscroll-behavior:contain}
+.help-content details{border-bottom:1px solid #e8edf3;padding:12px 2px}
+.help-content summary{font-weight:700;font-size:13px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.help-content summary:after{content:'+';color:#1557a5;font-size:18px;line-height:1}
+.help-content details[open] summary:after{content:'−'}
+.help-content p{font-size:13px;line-height:1.6;color:#475569;margin:9px 0 0}
+.help-content a{color:#1557a5;font-weight:600}
+@media(max-width:600px){.help-fab{right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:46px;height:46px}.help-panel{right:10px;bottom:calc(140px + env(safe-area-inset-bottom));width:calc(100vw - 20px);max-height:70vh}.help-head{padding:13px}.help-content{padding:8px 13px 14px}}
