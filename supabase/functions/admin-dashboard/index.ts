@@ -7,7 +7,7 @@ const DEFAULT_PAGE_SIZE = 50;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALLOWED_ACTIONS = new Set([
   "overview", "user_action", "create_announcement", "toggle_announcement",
-  "security", "announcements", "timesheets", "update_feedback",
+  "security", "announcements", "timesheets", "update_feedback", "update_deletion_request",
 ]);
 const USER_OPERATIONS = new Set(["block", "block_temp", "save_note", "unblock", "reset_password"]);
 // Sayaç örnek (instance) belleğinde tutulur; örnek başına 60 istek/dakika sınırıdır.
@@ -165,6 +165,26 @@ Deno.serve(async (req) => {
         return respond({ success: true, message: "Şifre yenileme e-postası gönderildi." });
       }
       return respond({ error: "Geçersiz kullanıcı işlemi." }, 400);
+    }
+
+    if (body.action === "update_deletion_request") {
+      const requestId = String(body.request_id || "");
+      const status = String(body.status || "");
+      const note = String(body.admin_note || "").slice(0, 2000);
+      if (!UUID_PATTERN.test(requestId)) return respond({ error: "Silme talebi kimliği geçersiz." }, 400);
+      if (!["received", "reviewing", "partially_completed", "completed", "rejected"].includes(status)) return respond({ error: "Talep durumu geçersiz." }, 400);
+      const { data: current, error: readError } = await db.from("data_deletion_requests")
+        .select("id,user_id,status").eq("id", requestId).maybeSingle();
+      if (readError) throw readError;
+      if (!current) return respond({ error: "Silme talebi bulunamadı." }, 404);
+      const now = new Date().toISOString();
+      const { data, error } = await db.from("data_deletion_requests").update({
+        status, admin_note: note || null, updated_at: now,
+        completed_at: status === "completed" ? now : null
+      }).eq("id", requestId).select("id,status,updated_at,completed_at").single();
+      if (error) throw error;
+      await audit("data_deletion_request_updated", current.user_id, null, { request_id: requestId, status });
+      return respond({ data, message: "Silme talebi durumu güncellendi." });
     }
 
     if (body.action === "create_announcement") {
@@ -326,7 +346,7 @@ Deno.serve(async (req) => {
       db.from("admin_user_notes").select("user_id,note,updated_at,updated_by"),
       db.from("privacy_notice_acknowledgements").select("user_id,notice_version,source,created_at").order("created_at", { ascending: false }),
       db.from("privacy_consent_events").select("user_id,purpose,granted,created_at").eq("purpose", "gemini_ai").order("created_at", { ascending: false }).limit(5000),
-      db.from("data_deletion_requests").select("id,user_id,request_type,status,created_at,updated_at").order("created_at", { ascending: false }).limit(5000),
+      db.from("data_deletion_requests").select("id,user_id,request_type,details,status,created_at,updated_at").order("created_at", { ascending: false }).limit(5000),
     ]);
     if (usersError) throw usersError;
     if (profilesError) throw profilesError;
@@ -367,7 +387,9 @@ Deno.serve(async (req) => {
         privacy_notice_source: ack?.source || (legacyAckAt ? "legacy_metadata" : null),
         gemini_ai_consent: consent ? consent.granted === true : null,
         gemini_ai_consent_at: consent?.created_at || null,
+        deletion_request_id: deletion?.id || null,
         deletion_request_status: deletion?.status || null,
+        deletion_request_details: deletion?.details || "",
         deletion_request_at: deletion?.created_at || null,
         admin_note: noteMap.get(u.id)?.note || "",
         admin_note_updated_at: noteMap.get(u.id)?.updated_at || null,
