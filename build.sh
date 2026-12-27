@@ -2,6 +2,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIST="$ROOT/dist"
+if ! command -v node >/dev/null 2>&1; then echo "Node.js is required to run schedule tests." >&2; exit 1; fi
+node "$ROOT/tests/schedule-engine.test.js"
 rm -rf "$DIST"
 mkdir -p "$DIST"
 # Deploy the exact committed application, not a stale upstream snapshot.
