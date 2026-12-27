@@ -468,7 +468,7 @@
     container.appendChild(card);
   }
 
-  function renderTodayCard(container, now, byDate) {
+  function renderTodayCard(container, now, byDate, displayName) {
     const todayStr = iso(now);
     const info = resolveDay(todayStr, byDate);
     const record = byDate.get(todayStr);
@@ -484,7 +484,7 @@
     pill.appendChild(el("i"));
     pill.appendChild(document.createTextNode(" BUGÜNKÜ MESAİ"));
     copy.appendChild(pill);
-    copy.appendChild(el("h2", "", "Bugün vardiyan"));
+    copy.appendChild(el("h2", "", "Günaydın" + (displayName ? ", " + displayName.split(/\s+/)[0] : "")));
     copy.appendChild(el("p", "", info.label + " · " + shiftRange(info)));
     head.append(copy, el("span", "clock-symbol", "◷"));
     card.appendChild(head);
@@ -826,7 +826,7 @@
     const grid = el("div", "mt-home-dashboard-grid");
     const mainColumn = el("div", "mt-home-main-column");
     const sideColumn = el("aside", "mt-home-side-column");
-    renderTodayCard(mainColumn, now, byDate);
+    renderTodayCard(mainColumn, now, byDate, displayName);
     renderWeekSchedule(mainColumn, now, byDate);
     renderRecentRecords(mainColumn, now);
     renderPeriodCard(sideColumn, current);
