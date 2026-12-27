@@ -36,6 +36,7 @@
   let requestedFor = null;
   let loadToken = 0;
   let mountTimer = null;
+  let editingLeave = null;
 
   function defaultSettings() {
     return {
@@ -672,13 +673,13 @@
         statBox("Bu dönem", effect.period.label, "Maaş dönemi", "is-period")
       );
       summary.appendChild(
-        statBox("Yıllık izin etkisi", hours(m.leaveHours), "Hedef hesabına eklenen izin saati")
+        statBox("Ücretli izin katkısı", hours(m.leaveHours), "Hedefe eklenen izin saati")
       );
       summary.appendChild(
         statBox(
           "Toplam saat (izin dahil)",
           hours(m.totalHours + m.leaveHours),
-          "Çalışılan + ek + yıllık izin"
+          "Çalışılan + ek + ücretli izin"
         )
       );
       card.appendChild(summary);
@@ -687,15 +688,15 @@
       el(
         "p",
         "mt-shift-note",
-        "Kural: Hafta içi izin günleri 7 saat 30 dakika sayılır. Her tamamlanan 14 günlük izin döneminde bir cumartesiye 7 saat 30 dakika eklenir. Pazar günleri sayılmaz. Bu hesap mevcut izin motorundan gelir."
+        "Kural: Yıllık izin mevcut yıllık izin hesabına göre; mazeret ve diğer ücretli izinler vardiya döngüsünde çalışma günü olan her gün için 7 saat 30 dakika hedefe eklenir. Ücretsiz izin ve dinlenme günleri hedefe eklenmez. İşe gidildi olarak işaretlenmiş günler ikinci kez sayılmaz."
       )
     );
 
     const form = el("form", "mt-shift-leave-form");
     form.noValidate = true;
     const grid = el("div", "mt-shift-form-grid");
-    const startInput = dateField("Başlangıç tarihi", todayStr());
-    const endInput = dateField("Bitiş tarihi", todayStr());
+    const startInput = dateField("Başlangıç tarihi", editingLeave?.start_date || todayStr());
+    const endInput = dateField("Bitiş tarihi", editingLeave?.end_date || todayStr());
     const startLabel = el("label", "", "Başlangıç tarihi");
     startLabel.appendChild(startInput);
     const endLabel = el("label", "", "Bitiş tarihi");
@@ -707,21 +708,28 @@
       option.value = value;
       typeSelect.appendChild(option);
     });
+    typeSelect.value = editingLeave?.leave_type || "annual";
     typeLabel.appendChild(typeSelect);
     const noteLabel = el("label", "", "Not (isteğe bağlı)");
     const noteInput = el("input", "mt-shift-input");
     noteInput.type = "text";
     noteInput.maxLength = 200;
     noteInput.placeholder = "İsteğe bağlı not";
+    noteInput.value = editingLeave?.note || "";
     noteLabel.appendChild(noteInput);
     grid.append(startLabel, endLabel, typeLabel, noteLabel);
     form.appendChild(grid);
     const error = el("p", "mt-shift-error");
     error.setAttribute("role", "alert");
     form.appendChild(error);
-    const save = button("İzni kaydet", "mt-btn mt-btn-primary");
+    const save = button(editingLeave ? "Değişiklikleri kaydet" : "İzni kaydet", "mt-btn mt-btn-primary");
     save.type = "submit";
     form.appendChild(save);
+    if (editingLeave) {
+      const cancelEdit = button("Düzenlemeyi iptal et", "mt-btn mt-btn-secondary");
+      cancelEdit.addEventListener("click", () => { editingLeave = null; renderAll(); });
+      form.appendChild(cancelEdit);
+    }
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       error.textContent = "";
@@ -734,22 +742,25 @@
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       try {
-        const { error: insertError } = await db.from("planned_leaves").insert({
-          user_id: user.id,
+        const payload = {
           start_date: start,
           end_date: end,
           leave_type: typeSelect.value,
           note: noteInput.value.trim() || null,
           updated_at: new Date().toISOString()
-        });
-        if (insertError) throw insertError;
+        };
+        const result = editingLeave
+          ? await db.from("planned_leaves").update(payload).eq("id", editingLeave.id).eq("user_id", user.id)
+          : await db.from("planned_leaves").insert({ ...payload, user_id: user.id });
+        if (result.error) throw result.error;
+        editingLeave = null;
         await refreshData();
         window.dispatchEvent(new Event("mesai:leaves-updated"));
         setNotice("İzin kaydedildi.");
       } catch (err) {
         error.textContent = err && err.message ? err.message : "İzin kaydedilemedi.";
         save.disabled = false;
-        save.textContent = "İzni kaydet";
+        save.textContent = editingLeave ? "Değişiklikleri kaydet" : "İzni kaydet";
       }
     });
     card.appendChild(itemTitle("Yeni izin ekle"));
@@ -783,9 +794,11 @@
           side.appendChild(
             el("span", "mt-shift-pill is-off", leaveTypeLabel(item.leave_type))
           );
+          const edit = button("Düzenle", "mt-btn mt-btn-secondary mt-shift-small-btn");
+          edit.addEventListener("click", () => { editingLeave = item; renderAll(); });
           const del = button("Sil", "mt-btn mt-btn-danger mt-shift-small-btn");
           del.addEventListener("click", () => deleteLeave(item));
-          side.appendChild(del);
+          side.append(edit, del);
           row.append(main, side);
           list.appendChild(row);
         });
@@ -795,7 +808,7 @@
       el(
         "p",
         "mt-shift-note",
-        "Sadece yıllık izin türü saat hesabına eklenir. Diğer izinler listede ve takvimde gün olarak görünür."
+        "Yıllık, mazeret ve diğer ücretli izinler hedef hesabına eklenir. Mazeret ve diğer izinlerde vardiya döngüsündeki çalışma günleri 7 saat 30 dakika sayılır. Ücretsiz izin hedefe eklenmez."
       )
     );
     frag.appendChild(listCard);
@@ -1363,6 +1376,7 @@
         .eq("id", item.id)
         .eq("user_id", user.id);
       if (error) throw error;
+      if (editingLeave?.id === item.id) editingLeave = null;
       await refreshData();
       window.dispatchEvent(new Event("mesai:leaves-updated"));
       setNotice("İzin kaydı silindi.");
@@ -1515,6 +1529,7 @@
   function setUser(nextUser) {
     if (!nextUser) {
       user = null;
+      editingLeave = null;
       requestedFor = null;
       records = [];
       leaves = [];
@@ -1538,6 +1553,7 @@
     const changed = !user || user.id !== nextUser.id;
     user = nextUser;
     if (changed) {
+      editingLeave = null;
       records = [];
       leaves = [];
       holidays = [];
