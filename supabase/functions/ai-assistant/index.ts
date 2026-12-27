@@ -291,8 +291,15 @@ Deno.serve(async (req: Request) => {
     // Gemini 4 Hydrogen is primary; Gemini 3.8 Flash is the automatic Gemini fallback.
     // The deterministic assistant is the final fallback if both model requests fail.
     let parsed: any = null;
+    // Recognized record intents use the deterministic engine immediately.
+    // This avoids making users wait for an external model before preparing safe, confirmable actions.
+    const deterministicIntent = buildDeterministicReply(question, context, safeMessages);
+    if (deterministicIntent?.action) {
+      parsed = deterministicIntent;
+      console.log("Deterministic action prepared; Gemini skipped for recognized intent.");
+    }
     const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
-    if (geminiApiKey) {
+    if (!parsed && geminiApiKey) {
       const models = ["gemini-4-hydrogen", "gemini-3.8-flash"];
       for (const model of models) {
         try {
@@ -321,7 +328,7 @@ Deno.serve(async (req: Request) => {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": geminiApiKey },
             body: JSON.stringify({ model, store: false, input: prompt }),
-            signal: AbortSignal.timeout(22000)
+            signal: AbortSignal.timeout(7000)
           });
           if (!geminiResponse.ok) {
             const detail = await geminiResponse.text();
@@ -350,11 +357,11 @@ Deno.serve(async (req: Request) => {
           console.error("Gemini model failed; trying next fallback:", model, geminiError instanceof Error ? geminiError.message : String(geminiError));
         }
       }
-    } else {
+    } else if (!parsed && !geminiApiKey) {
       console.error("GEMINI_API_KEY is not configured; deterministic fallback activated.");
     }
 
-    if (!parsed) parsed = buildDeterministicReply(question, context, safeMessages);
+    if (!parsed) parsed = deterministicIntent || buildDeterministicReply(question, context, safeMessages);
     const answer = typeof parsed?.answer === "string" ? parsed.answer.slice(0, 3500) : "İsteğinizi anlayamadım. Lütfen daha açık yazın.";
     const action = cleanAction(parsed?.action);
     if (!action) return json({ answer });
