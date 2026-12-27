@@ -300,7 +300,7 @@ Deno.serve(async (req: Request) => {
     }
     const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
     if (!parsed && geminiApiKey) {
-      const models = ["gemini-4-hydrogen", "gemini-3.8-flash"];
+      const models = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"];
       for (const model of models) {
         try {
           const systemRules = [
@@ -328,7 +328,7 @@ Deno.serve(async (req: Request) => {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": geminiApiKey },
             body: JSON.stringify({ model, store: false, input: prompt }),
-            signal: AbortSignal.timeout(7000)
+            signal: AbortSignal.timeout(6000)
           });
           if (!geminiResponse.ok) {
             const detail = await geminiResponse.text();
