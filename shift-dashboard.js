@@ -763,8 +763,8 @@
         "Bitiş: " + trDate(end),
         "Tür: " + leaveTypeLabel(typeSelect.value),
         noteInput.value.trim() ? "Not: " + noteInput.value.trim() : ""
-      ].filter(Boolean).join("\\n");
-      if (!window.confirm(leaveSummary + "\\n\\nBu izin kaydını kaydetmek istiyor musun?")) return;
+      ].filter(Boolean).join("\n");
+      if (!window.confirm(leaveSummary + "\n\nBu izin kaydını kaydetmek istiyor musun?")) return;
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       try {
@@ -1353,8 +1353,8 @@
         Number(modal.extraHours) > 0 ? "Ek vardiya: " + hours(Number(modal.extraHours)) : "",
         Number(modal.mealAllowance) > 0 ? "Yemek hakedişi: " + Number(modal.mealAllowance).toLocaleString("tr-TR") + " TL" : "",
         modal.note.trim() ? "Not: " + modal.note.trim() : ""
-      ].filter(Boolean).join("\\n");
-      if (!window.confirm(actionSummary + "\\n\\nBu kaydı kaydetmek istiyor musun?")) return;
+      ].filter(Boolean).join("\n");
+      if (!window.confirm(actionSummary + "\n\nBu kaydı kaydetmek istiyor musun?")) return;
       save.disabled = true;
       save.textContent = "Kaydediliyor…";
       let timeColumnsUnsupported = false;
