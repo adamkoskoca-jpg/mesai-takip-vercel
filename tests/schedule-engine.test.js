@@ -28,7 +28,8 @@ assert.equal(typeFor(rotating, "2026-11-10"), "day");
 assert.equal(typeFor(rotating, "2026-11-11"), "day");
 assert.equal(typeFor(rotating, "2026-11-12"), "night");
 assert.equal(typeFor(rotating, "2026-11-13"), "night");
-assert.equal(typeFor(rotating, "2026-11-14"), "off");
+assert.equal(typeFor(rotating, "2026-11-14"), "night");
+assert.equal(resolveShiftForDate(rotating, "2026-11-14").continuation, true);
 
 const referenceCycle = settings("2day_2night_2off", [
   { type: "day", days: 1 },
