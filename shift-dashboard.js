@@ -1334,7 +1334,7 @@
         work_duration_hours: isOff ? 0 : duration,
         extra_shift_hours: Math.max(0, Math.min(24, Number(modal.extraHours) || 0)),
         extra_shift_type: Number(modal.extraHours) > 0 ? (modal.extraShiftRaw === "night" ? "night" : "day") : null,
-        attended: isOff ? false : refExisting ? refExisting.attended : true,
+        attended: isOff ? false : refExisting ? refExisting.attended === true : true,
         meal_allowance: Math.max(0, Number(modal.mealAllowance) || 0),
         note: modal.note.trim() ? modal.note.trim() : null
       };
@@ -1342,7 +1342,7 @@
         ...basePayload,
         start_time: !isOff && startTime ? startTime : null,
         end_time: !isOff && endTime ? endTime : null,
-        crosses_midnight: crossesMidnight
+        crosses_midnight: crossesMidnight === true
       };
       const actionSummary = [
         wasEdit ? "Vardiya kaydını güncellemek üzeresin:" : "Yeni vardiya kaydı oluşturulacak:",
