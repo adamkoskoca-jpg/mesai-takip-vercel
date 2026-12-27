@@ -199,10 +199,11 @@
     }, 0);
   }
 
-  function annualLeaveHours(startStr, endStr) {
+  function paidLeaveHours(startStr, endStr) {
     try {
-      if (typeof window.__annualLeaveHoursForRange === "function") {
-        return Number(window.__annualLeaveHoursForRange(startStr, endStr)) || 0;
+      const calculator = window.__paidLeaveHoursForRange || window.__annualLeaveHoursForRange;
+      if (typeof calculator === "function") {
+        return Number(calculator(startStr, endStr)) || 0;
       }
     } catch (_) {}
     return 0;
@@ -236,7 +237,7 @@
     const inRange = recordsData.filter((r) => r.date >= startStr && r.date <= endStr);
     const target = periodTarget(startStr, endStr, cfg);
     const holidayDed = holidayDeduction(startStr, endStr, holidayRows);
-    const leaveHours = annualLeaveHours(startStr, endStr);
+    const leaveHours = paidLeaveHours(startStr, endStr);
 
     let workHours = 0;
     let extraHours = 0;
