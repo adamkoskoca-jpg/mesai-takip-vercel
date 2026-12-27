@@ -88,3 +88,6 @@
 /* Help/FAQ shortcut moved to bottom-left so it cannot cover the assistant send button. */
 .help-fab{left:18px!important;right:auto!important;bottom:18px!important;z-index:10001}
 @media(max-width:700px){.help-fab{left:16px!important;right:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:10001}}
+
+
+.auth-legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:14px 0 4px;text-align:center;font-size:13px;line-height:1.5;color:var(--muted,#64748b)}.auth-legal-links a{color:var(--primary,#1557a5);text-decoration:underline;text-underline-offset:2px}
