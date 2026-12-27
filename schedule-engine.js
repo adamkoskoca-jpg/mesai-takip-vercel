@@ -108,11 +108,16 @@
       const intervalMs = (intervalModel.durationHours + intervalModel.restHours) * HOUR_MS;
       const targetStart = localDate(dateValue, "00:00");
       const targetEnd = new Date(targetStart.getTime() + DAY_MS);
-      const step = Math.ceil((targetStart.getTime() - start.getTime()) / intervalMs - 1e-10);
-      const candidate = new Date(start.getTime() + step * intervalMs);
-      if (candidate >= targetStart && candidate < targetEnd) {
-        return resultFor(type, candidate, intervalModel.durationHours);
+      const elapsed = (targetStart.getTime() - start.getTime()) / intervalMs;
+      const previousStep = Math.floor(elapsed + 1e-10);
+      const previousCandidate = new Date(start.getTime() + previousStep * intervalMs);
+      const previousEnd = new Date(previousCandidate.getTime() + intervalModel.durationHours * HOUR_MS);
+      if (previousCandidate < targetStart && previousEnd > targetStart) {
+        return { ...resultFor(type, previousCandidate, intervalModel.durationHours), continuation: true };
       }
+      const step = Math.ceil(elapsed - 1e-10);
+      const candidate = new Date(start.getTime() + step * intervalMs);
+      if (candidate >= targetStart && candidate < targetEnd) return resultFor(type, candidate, intervalModel.durationHours);
       return offResult();
     }
 
@@ -147,7 +152,15 @@
       }
       position -= item.days;
     }
-    if (type === "off") return offResult();
+    if (type === "off") {
+      const previousDate = localDate(dateValue, "12:00");
+      previousDate.setDate(previousDate.getDate() - 1);
+      const previous = resolveShiftForDate(settings, formatDate(previousDate));
+      if (previous && previous.type !== "off" && previous.crossesMidnight && previous.endDate === dateValue) {
+        return { ...previous, continuation: true };
+      }
+      return offResult();
+    }
     const startTime = timeFor(settings, type);
     const endTime = type === "night"
       ? (settings.nightShiftEnd || settings.night_shift_end || "08:00")
