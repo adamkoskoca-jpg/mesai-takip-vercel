@@ -515,7 +515,8 @@
     panel.appendChild(el("p", "", "Eklemek istediğin kayıt türünü seç. Kayıt ekranı ilgili bölümde açılır."));
     const actions = [
       ["Mesai girişi", "shift", "mt-shift-m-start"],
-      ["İzin / Rapor", "leave"],
+      ["İzin", "leave"],
+      ["Rapor", "report"],
       ["Yemek parası", "meal", "mt-shift-m-meal"],
       ["Ek vardiya", "extra", "mt-shift-m-extra-hours"],
       ["Vardiya değişikliği", "change", "mt-shift-m-type-group"],
@@ -531,10 +532,12 @@
         if (["shift", "meal", "extra", "change", "actual", "move"].includes(key)) {
           setView("vardiya");
           window.setTimeout(() => window.dispatchEvent(new CustomEvent("mesai:open-shift-modal", { detail: { date: new Date().toLocaleDateString("en-CA"), focus: focus || "mt-shift-m-date" } })), 180);
-        } else if (key === "leave") {
+        } else if (key === "leave" || key === "report") {
           setView("izinler");
           window.setTimeout(() => {
             const target = document.querySelector("#mt-shift-dashboard .mt-shift-leave-form");
+            const type = document.getElementById("mt-shift-leave-type");
+            if (type) { type.value = key === "report" ? "sick" : "annual"; type.dispatchEvent(new Event("change", { bubbles: true })); }
             if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.querySelector("input[type=date]")?.focus(); }
           }, 180);
         } else if (key === "finance") {
