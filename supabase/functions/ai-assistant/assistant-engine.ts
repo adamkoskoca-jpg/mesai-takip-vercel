@@ -27,6 +27,7 @@ const hasPhrase = (text: string, phrases: string[]) => phrases.some((phrase) => 
 const isLeaveRequest = (text: string) => {
   const q = fold(text);
   return hasPhrase(q, TURKISH_DICTIONARY.leaveIntent) ||
+    (detectLeaveType(q) !== null && /(?:izin|rapor)/.test(q)) ||
     (/(?:izin|rapor)/.test(q) && hasPhrase(q, ["goster","yaz","ekle","kaydet","gir","isle","kayda al","talep","kullanacagim","kullanmak istiyorum","izinliyim","izinli olacagim","raporluyum","raporlu"]));
 };
 const detectLeaveType = (text: string) => {
