@@ -34,9 +34,10 @@
     {label:"Takvim", id:null, tab:"Takvim"},
     {label:"Mesai girişi", id:null, tab:"Mesailer"},
     {label:"Özet", id:null, tab:"Özet"},
-    {label:"İzin Yönetimi", tab:"Vardiya", subtab:"izinler"},
+    {label:"İzinlerim", id:"leave-management-open"},
     {label:"Vardiya Ayarları", id:"mt-shift-open"},
     {label:"Mesai Hesaplama", id:"overtime-page-open"},
+    {label:"Gelir – Gider", id:"income-expense-open"},
   ];
   function navigate(item) {
     if (item.id) {
