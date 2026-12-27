@@ -552,15 +552,15 @@
       vardiya: {
         eyebrow: "ÇALIŞMA DÜZENİN",
         title: "Vardiya takvimi",
-        subtitle: "Dönüşümlü vardiyalarını, mesai kayıtlarını ve çalışma saatlerini takip et.",
-        action: "Vardiya ayarları",
+        subtitle: "Dönüşümlü vardiyalarını planla ve haftanı önceden gör.",
+        action: "Düzeni düzenle",
         run: () => clickTarget("mt-shift-open")
       },
       izinler: {
         eyebrow: "DİNLENME ZAMANI",
         title: "İzinlerim",
-        subtitle: "Planlı izinlerini, izin geçmişini ve izin kayıtlarını yönet.",
-        action: "İzin ekle",
+        subtitle: "İzin bakiyeni gör, yaklaşan izinlerini planla.",
+        action: "İzin talebi oluştur",
         run: () => {
           const target = document.querySelector("#mt-shift-dashboard .mt-shift-leave-card");
           if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -568,8 +568,8 @@
       },
       finans: {
         eyebrow: "MESAİDEN KAZANCA",
-        title: "Kazancım",
-        subtitle: "Maaşını, fazla mesaini, yemek desteğini ve finansal özetini birlikte gör.",
+        title: "Kazancını hesapla",
+        subtitle: "Maaşını, fazla mesaini ve yemek desteğini birlikte gör.",
         action: "Gelir – Gider",
         run: () => clickTarget("income-expense-open")
       },
