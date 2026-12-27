@@ -44,6 +44,39 @@ assert.equal(typeFor(referenceCycle, "2026-11-13"), "night");
 assert.equal(resolveShiftForDate(referenceCycle, "2026-11-13").continuation, true);
 assert.equal(typeFor(referenceCycle, "2026-11-15"), "day");
 
+const twoDayTwoOff = settings("2day_2off", [
+  { type: "day", days: 2 },
+  { type: "off", days: 2 }
+]);
+assert.equal(typeFor(twoDayTwoOff, "2026-11-10"), "day");
+assert.equal(typeFor(twoDayTwoOff, "2026-11-11"), "day");
+assert.equal(typeFor(twoDayTwoOff, "2026-11-12"), "off");
+assert.equal(typeFor(twoDayTwoOff, "2026-11-14"), "day");
+
+const oneDayOneNightTwoOff = settings("1day_1night_2off", [
+  { type: "day", days: 1 },
+  { type: "night", days: 1 },
+  { type: "off", days: 2 }
+]);
+assert.equal(typeFor(oneDayOneNightTwoOff, "2026-11-10"), "day");
+assert.equal(typeFor(oneDayOneNightTwoOff, "2026-11-11"), "night");
+assert.equal(typeFor(oneDayOneNightTwoOff, "2026-11-12"), "night");
+assert.equal(resolveShiftForDate(oneDayOneNightTwoOff, "2026-11-12").continuation, true);
+assert.equal(typeFor(oneDayOneNightTwoOff, "2026-11-13"), "off");
+assert.equal(typeFor(oneDayOneNightTwoOff, "2026-11-14"), "day");
+
+const twoDayTwoNightOneOff = settings("2day_2night_1off", [
+  { type: "day", days: 2 },
+  { type: "night", days: 2 },
+  { type: "off", days: 1 }
+]);
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-10"), "day");
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-11"), "day");
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-12"), "night");
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-13"), "night");
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-14"), "off");
+assert.equal(typeFor(twoDayTwoNightOneOff, "2026-11-15"), "day");
+
 const fiveTwo = settings("5_2", [{ type: "day", days: 5 }, { type: "off", days: 2 }], {
   scheduleStartDate: "2026-11-02"
 });
