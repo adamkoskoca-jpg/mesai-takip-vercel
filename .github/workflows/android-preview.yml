@@ -10,6 +10,7 @@ on:
       - "capacitor.config.json"
       - "build.sh"
       - "index.html"
+      - "admin.html"
       - "assets/**"
       - "*.js"
       - ".github/workflows/android-preview.yml"
