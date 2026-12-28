@@ -49,6 +49,9 @@ jobs:
       - name: Build existing Mesai Takip web app
         run: npm run build
 
+      - name: Set Android entry point to the admin panel
+        run: cp dist/admin.html dist/index.html
+
       - name: Generate Android project
         run: npx cap add android
 
