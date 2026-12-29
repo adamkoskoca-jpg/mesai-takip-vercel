@@ -64,9 +64,18 @@ async function rateLimit(req: Request, bucket: string, limit: number, seconds: n
 }
 const limited = () => json({ error: "rate_limited" }, 429, { "retry-after": "60" });
 
-const validHttps = (value: string) => {
-  try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password && u.hash === ""; }
-  catch { return false; }
+// OAuth redirect URIs may be HTTPS web callbacks or native-app loopback callbacks.
+// Loopback HTTP is limited to localhost / IPv4 / IPv6 loopback; exact URI matching
+// is still enforced at authorization time.
+const validRedirectUri = (value: string) => {
+  try {
+    const u = new URL(value);
+    if (u.username || u.password || u.hash) return false;
+    if (u.protocol === "https:") return true;
+    if (u.protocol !== "http:") return false;
+    const host = u.hostname.toLowerCase();
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+  } catch { return false; }
 };
 const signedInUser = async (req: Request) => {
   const auth = req.headers.get("authorization") || "";
@@ -108,7 +117,7 @@ async function registerClient(req: Request) {
   const body = parsed.data;
   const name = String(body.client_name || "").trim().slice(0,100);
   const redirects = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
-  if (!name || !redirects.length || redirects.length > 10 || !redirects.every((x: unknown) => typeof x === "string" && validHttps(x))) {
+  if (!name || !redirects.length || redirects.length > 10 || !redirects.every((x: unknown) => typeof x === "string" && validRedirectUri(x))) {
     return oauthError("invalid_client_metadata");
   }
   if ((body.token_endpoint_auth_method || "none") !== "none") return oauthError("invalid_client_metadata");
