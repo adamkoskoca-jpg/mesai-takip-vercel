@@ -5,6 +5,7 @@ Status: code prepared on an isolated feature branch only. Not deployed. Producti
 ## Implemented in this branch
 - `supabase/functions/mcp/index.ts`: authenticated Streamable HTTP MCP endpoint using Supabase OAuth middleware.
 - `oauth/consent/index.html`: Turkish consent page that identifies the requesting app and asks the user to approve or deny access.
+- `build.sh`: copies the consent route into the Cloudflare Pages static output and fails the build if it is missing.
 - `supabase/config.toml`: adds the MCP function with gateway JWT verification disabled only because the MCP middleware must serve OAuth discovery and validate bearer tokens itself.
 - Read-only tools: `who_am_i`, `list_my_shift_days`, and `get_my_schedule_settings`.
 - Shift reads require a date range of at most 366 days and explicitly filter by the authenticated user ID.
