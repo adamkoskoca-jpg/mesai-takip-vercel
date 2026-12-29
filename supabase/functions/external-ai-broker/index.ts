@@ -334,7 +334,7 @@ async function mcp(req: Request) {
     const name=body.params?.name, args=body.params?.arguments||{};
     let result:any;
     if(name==="who_am_i"){
-      result={user_id:auth.user_id,access:"read-only"};
+      result={connected:true,access:"read-only"};
       await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
     } else if(name==="list_my_shift_days"){
       const start=String(args.start_date||""),end=String(args.end_date||"");
