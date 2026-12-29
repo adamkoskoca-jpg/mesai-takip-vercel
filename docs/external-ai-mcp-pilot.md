@@ -27,7 +27,7 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 - Consent validates the Supabase session server-side, rejects admin accounts, requires confirmed email, and requires both current account acknowledgements for policy version `2026-12-27-v5`.
 - Consent is explicit and displays the requesting client, callback URI, and allowed data categories.
 - Only SHA-256 hashes of authorization codes, access tokens, and refresh tokens are stored. Raw opaque credentials are returned only at issuance.
-- Access tokens expire in 15 minutes; refresh tokens expire in 30 days and rotate atomically in one database transaction. Concurrent reuse of a revoked refresh token revokes the complete active token family.
+- Access tokens expire in 15 minutes. Refresh tokens are persistent: the same opaque refresh token is returned on refresh and its server-side expiry is extended by 30 days, as required by Google Connected Apps. The refresh row is locked transactionally; revoked or expired tokens cannot be used. Raw tokens are never stored.
 - Revocation invalidates the token family.
 - Atomic rate limits are applied by IP for unauthenticated routes and by account/client identity for authenticated operations, so spoofed forwarding headers cannot bypass authenticated quotas.
 - OAuth lifecycle and MCP read actions are recorded in a service-role-only audit table; shift contents and bearer credentials are never logged.
@@ -41,11 +41,11 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 2. `list_my_shift_days(start_date, end_date)`: fixed field list, maximum 366-day inclusive range, maximum 500 records, user ID derived from the validated opaque token.
 3. `get_my_schedule_settings()`: fixed field list and token-derived user ID.
 
-The model cannot supply a user ID. Queries are always filtered by the user ID stored with the validated opaque token. There are no create, edit, delete, finance, leave CRUD, or admin tools.
+The model cannot supply a user ID. Queries are always filtered by the user ID stored with the validated opaque token. All three tools explicitly declare `readOnlyHint: true`, `destructiveHint: false`, and `openWorldHint: false`. The initialize handshake negotiates protocol `2025-11-25` for Gemini Connected Apps, with `2025-03-26` fallback. There are no create, edit, delete, finance, leave CRUD, or admin tools.
 
 ## Validation completed
 
-The earlier baseline run `52582822589` passed. The latest branch revision includes atomic refresh replay tests and identity-based rate limits; its CI run is pending.
+The earlier baseline run `52582822589` passed. The latest branch revision includes persistent refresh-token tests for Google Connected Apps and identity-based rate limits; CI is being rerun for the latest commit.
 - PostgreSQL 16 disposable database: all OAuth migrations applied successfully.
 - Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed. Latest pending CI additionally tests atomic refresh rotation, replay-family revocation, and refresh RPC grants.
 - `deno check` passed for the Edge Function.
@@ -58,13 +58,13 @@ These checks do not replace a real Supabase Edge Function deployment or end-to-e
 
 ## Remaining blockers before activation
 
-1. Complete the current revision CI run, including the PostgreSQL migration/permission tests, Deno check, schedule tests, and static build.
+1. Complete the current revision CI run, including PostgreSQL migration/permission tests, Deno check, schedule tests, and static build.
 2. Apply the migrations to a disposable Supabase project and verify grants, RLS, Auth admin checks, and account-eligibility revocation behavior.
 3. Deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
 4. Run OAuth interoperability tests with a real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, refresh rotation/replay, revocation, and MCP initialize/tools calls.
 5. Test cross-user isolation, admin rejection, unconfirmed email, missing/outdated acknowledgements, expired codes, redirect mismatch, PKCE mismatch, rate limiting, malformed payloads, and that opaque tokens cannot call Auth account-management endpoints.
 6. Verify the connected-apps page lists grants and revokes all access/refresh tokens, including for an account that no longer qualifies for new consent.
-7. Confirm that the selected Gemini/Copilot client supports remote MCP and OAuth DCR in the user's region/account. Consumer app support must not be assumed.
+7. Confirm that the selected Gemini client supports remote MCP and OAuth DCR in the user's region/account. Google's current consumer Gemini custom-app help says the feature requires a user located in the US, a personal Google Account, History enabled, and English. This is a current rollout limitation for this user in Türkiye; test Gemini Apps Developer Mode separately before choosing the final user-facing path. Do not assume consumer availability.
 8. Obtain explicit approval before production migration, secret/config changes, or deployment.
 
 ## Production safety
