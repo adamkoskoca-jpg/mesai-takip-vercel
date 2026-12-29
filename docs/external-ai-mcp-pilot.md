@@ -12,6 +12,8 @@ Production branch and live Supabase project have not been changed. No migration 
 - `oauth/consent/index.html`: first-party Turkish consent screen; uses the existing Mesai Takip browser session only to authenticate the user and submit explicit approval. The external AI receives only opaque broker tokens.
 - `supabase/migrations/20261229000200_external_ai_opaque_oauth.sql`: server-only OAuth client, request, one-time code, and hashed token tables.
 - `supabase/migrations/20261229000300_external_ai_rate_limits.sql`: atomic server-side rate limiting.
+- `supabase/migrations/20261229000400_external_ai_audit_logs.sql`: metadata-only audit trail; no raw tokens or shift payloads are logged.
+- `oauth/connections/index.html`: signed-in account page to list and revoke external AI connections.
 - `supabase/config.toml`: external broker has gateway JWT verification disabled because the broker validates its own opaque bearer tokens and independently verifies the Supabase browser session on consent endpoints.
 - `build.sh`: copies the consent route to `dist/oauth/consent/index.html`.
 
@@ -27,6 +29,8 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 - Access tokens expire in 15 minutes; refresh tokens expire in 30 days and rotate on use. Reuse of a revoked refresh token revokes the active token family.
 - Revocation invalidates the token family.
 - Per-IP route rate limits use an atomic database function.
+- OAuth lifecycle and MCP read actions are recorded in a service-role-only audit table; shift contents and bearer credentials are never logged.
+- The account owner can revoke all tokens for a client from `/oauth/connections/`.
 - The external client never receives a Supabase access token, refresh token, publishable key, service-role key, or database credential.
 - The server-side service-role key is used only inside the Edge Function. The MCP endpoint has no generic SQL, table, RPC, Storage, Auth, admin, or write interface.
 
@@ -42,10 +46,10 @@ The model cannot supply a user ID. Queries are always filtered by the user ID st
 
 1. Run static type checking and linting with the Supabase/Deno toolchain.
 2. Apply both migrations to a disposable Supabase project and verify table grants, RLS bypass behavior for service role, rate-limit RPC permissions, and cleanup behavior.
-3. Deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
+3. Run the static build and deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
 4. Run OAuth interoperability tests with at least one real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, refresh rotation/replay, revocation, and MCP initialize/tools calls.
 5. Test cross-user isolation, admin rejection, unconfirmed email, missing/outdated acknowledgements, expired codes, redirect mismatch, PKCE mismatch, rate limiting, malformed payloads, and Auth API credential-change attempts using the opaque token.
-6. Add a user-facing connected-apps screen so the account owner can revoke all grants for a client, not only rely on the client to call the OAuth revocation endpoint.
+6. Verify the connected-apps page lists grants and revokes all access/refresh tokens for the selected client.
 7. Confirm that the selected Gemini/Copilot client supports remote MCP and OAuth DCR in the user's region/account. Consumer app support must not be assumed.
 8. Obtain explicit approval before production migration, secret/config changes, or deployment.
 
