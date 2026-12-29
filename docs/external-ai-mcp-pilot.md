@@ -1,6 +1,6 @@
 # Mesai Takip — external AI / MCP pilot
 
-Status: **implemented on an isolated feature branch; NOT deployed or end-to-end tested. Do not activate in production yet.**
+Status: **implemented on an isolated feature branch; static/build/type/SQL-permission checks pass; NOT deployed or end-to-end tested. Do not activate in production yet.**
 
 Branch: `feature/external-ai-mcp-pilot`
 
@@ -41,6 +41,17 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 3. `get_my_schedule_settings()`: fixed field list and token-derived user ID.
 
 The model cannot supply a user ID. Queries are always filtered by the user ID stored with the validated opaque token. There are no create, edit, delete, finance, leave CRUD, or admin tools.
+
+## Validation completed
+
+GitHub Actions run `52580811144` completed successfully on the current feature branch:
+- PostgreSQL 16 disposable database: all three migrations applied successfully.
+- Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed.
+- `deno check` passed for the Edge Function.
+- Existing schedule-engine assertions passed.
+- `bash build.sh` passed and prepared the static output, including both OAuth pages.
+
+These checks do not replace a real Supabase Edge Function deployment or end-to-end OAuth/MCP client test.
 
 ## Remaining blockers before activation
 
