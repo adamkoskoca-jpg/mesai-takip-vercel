@@ -10,7 +10,7 @@
   const VAPID_PUBLIC_KEY = "BDjDzbZSySfZ8RyxSnm4fIWo6cHKmgmb_nGmYZ9m8ZVJxtyRLmTKk-2ahy_Xvmb6eCdrpkZfs9lFZKHq9L-pfcU";
   const style = document.createElement("style");
   style.id = "mt-reminder-calendar-style";
-  style.textContent = ".mt-reminder-calendar-card{margin-top:14px}.mt-reminder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mt-reminder-heading h3{margin:0;font-size:17px}.mt-reminder-heading p{margin:4px 0 12px;color:var(--muted,#64748b);font-size:13px}.mt-reminder-month-nav{display:flex;align-items:center;gap:9px}.mt-reminder-month-nav button{width:34px;height:34px;border:1px solid var(--line,#dbe3ec);border-radius:9px;background:transparent;color:inherit;font-size:20px}.mt-reminder-month-nav strong{text-transform:capitalize;font-size:13px;min-width:110px;text-align:center}.mt-reminder-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.mt-reminder-weekday{text-align:center;font-size:11px;font-weight:700;color:var(--muted,#64748b);padding:6px 0}.mt-reminder-day{min-width:0;min-height:48px;border:1px solid var(--line,#dbe3ec);border-radius:9px;background:var(--surface,#fff);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px}.mt-reminder-day:disabled{opacity:.3}.mt-reminder-day.is-selected{outline:2px solid var(--accent,#0f766e);outline-offset:1px}.mt-reminder-day.has-alarm{background:rgba(15,118,110,.09);border-color:#0f766e}.mt-reminder-day-time{font-size:10px;color:#0f766e;font-weight:800}.mt-reminder-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.mt-reminder-editor .field{min-width:0}.mt-reminder-editor input{width:100%;min-height:42px}.mt-reminder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mt-reminder-note{font-size:12px;line-height:1.5;margin:10px 0 4px}.mt-reminder-calendar-card #mt-reminder-calendar-status{font-size:12px;min-height:18px}.mt-reminder-calendar-card #mt-reminder-calendar-status.is-error{color:#b42318}@media(max-width:480px){.mt-reminder-grid{gap:3px}.mt-reminder-day{min-height:44px;border-radius:7px}.mt-reminder-day-number{font-size:13px}.mt-reminder-day-time{font-size:9px}.mt-reminder-editor{grid-template-columns:1fr}.mt-reminder-heading{align-items:flex-start;flex-direction:column}}";
+  style.textContent = ".mt-reminder-calendar-card{margin-top:14px}.mt-reminder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mt-reminder-heading h3{margin:0;font-size:17px}.mt-reminder-heading p{margin:4px 0 12px;color:var(--muted,#64748b);font-size:13px}.mt-reminder-month-nav{display:flex;align-items:center;gap:9px}.mt-reminder-month-nav button{width:34px;height:34px;border:1px solid var(--line,#dbe3ec);border-radius:9px;background:transparent;color:inherit;font-size:20px}.mt-reminder-month-nav strong{text-transform:capitalize;font-size:13px;min-width:110px;text-align:center}.mt-reminder-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.mt-reminder-weekday{text-align:center;font-size:11px;font-weight:700;color:var(--muted,#64748b);padding:6px 0}.mt-reminder-day{min-width:0;min-height:48px;border:1px solid var(--line,#dbe3ec);border-radius:9px;background:var(--surface,#fff);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px}.mt-reminder-day:disabled{opacity:.3}.mt-reminder-day.is-selected{outline:2px solid var(--accent,#0f766e);outline-offset:1px}.mt-reminder-day.has-alarm{background:rgba(15,118,110,.09);border-color:#0f766e}.mt-reminder-day-time{font-size:10px;color:#0f766e;font-weight:800}.mt-reminder-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.mt-reminder-editor .field{min-width:0}.mt-reminder-editor input{width:100%;min-height:42px}.mt-reminder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mt-reminder-test{margin-top:8px}.mt-reminder-note{font-size:12px;line-height:1.5;margin:10px 0 4px}.mt-reminder-calendar-card #mt-reminder-calendar-status{font-size:12px;min-height:18px}.mt-reminder-calendar-card #mt-reminder-calendar-status.is-error{color:#b42318}@media(max-width:480px){.mt-reminder-grid{gap:3px}.mt-reminder-day{min-height:44px;border-radius:7px}.mt-reminder-day-number{font-size:13px}.mt-reminder-day-time{font-size:9px}.mt-reminder-editor{grid-template-columns:1fr}.mt-reminder-heading{align-items:flex-start;flex-direction:column}}";
   document.head.appendChild(style);
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -168,7 +168,7 @@
       '<div class="mt-reminder-grid" id="mt-reminder-grid"></div>' +
       '<div class="mt-reminder-editor"><div class="field"><label for="mt-reminder-date">Vardiya tarihi</label><input id="mt-reminder-date" type="date"></div>' +
       '<div class="field"><label for="mt-reminder-time">Alarm saati</label><input id="mt-reminder-time" type="time" step="60" value="09:00"></div></div>' +
-      '<div class="mt-reminder-actions"><button class="btn" type="button" id="mt-reminder-save">Alarmı kaydet</button><button class="btn light" type="button" id="mt-reminder-remove" hidden>Takvimden kaldır</button></div>' +
+      '<div class="mt-reminder-actions"><button class="btn" type="button" id="mt-reminder-save">Alarmı kaydet</button><button class="btn light" type="button" id="mt-reminder-remove" hidden>Takvimden kaldır</button><button class="btn light mt-reminder-test" type="button" id="mt-reminder-test">Test bildirimi gönder</button></div>' +
       '<p class="muted mt-reminder-note">Bildirim, seçtiğin vardiya tarihinden bir gün önce, Türkiye saatiyle belirlediğin saatte gönderilir. Telefon bildirim izni ve cihaz kaydı açık olmalıdır.</p>' +
       '<p id="mt-reminder-calendar-status" class="muted" role="status" aria-live="polite"></p>';
     anchor.insertAdjacentElement("afterend", panel);
@@ -205,6 +205,21 @@
         setStatus("Alarm kaydedildi. " + date + " tarihli vardiyan için bir gün önce saat " + time + " bildirimin gelecek.");
       } catch (error) {
         setStatus(error.message || "Alarm kaydedilemedi.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    panel.querySelector("#mt-reminder-test").addEventListener("click", async () => {
+      const button = panel.querySelector("#mt-reminder-test");
+      button.disabled = true;
+      setStatus("Test bildirimi gönderiliyor…");
+      try {
+        await ensurePush();
+        const result = await api("test_push");
+        if (!result.ok || !result.sent) throw new Error("Test bildirimi gönderilemedi. Cihaz bildirim izinlerini kontrol et.");
+        setStatus("Test bildirimi gönderildi. Telefonunun bildirim alanını kontrol et.");
+      } catch (error) {
+        setStatus(error.message || "Test bildirimi gönderilemedi.", true);
       } finally {
         button.disabled = false;
       }
