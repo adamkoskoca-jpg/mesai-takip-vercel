@@ -17,7 +17,25 @@ const cors = {
 const json = (data: unknown, status = 200, headers: Record<string,string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "pragma": "no-cache", ...headers } });
 const oauthError = (error: string, status = 400) => json({ error }, status);
-const form = async (req: Request) => new URLSearchParams(await req.text());
+const readJsonBody = async (req: Request, maxBytes: number): Promise<{ data?: any; response?: Response }> => {
+  const contentType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") return { response: oauthError("unsupported_media_type", 415) };
+  const declared = Number(req.headers.get("content-length") || "0");
+  if (declared > maxBytes) return { response: oauthError("request_too_large", 413) };
+  const raw = await req.text();
+  if (encoder.encode(raw).byteLength > maxBytes) return { response: oauthError("request_too_large", 413) };
+  try { return { data: JSON.parse(raw) }; }
+  catch { return { response: oauthError("invalid_json") }; }
+};
+const readFormBody = async (req: Request, maxBytes = 8192): Promise<{ data?: URLSearchParams; response?: Response }> => {
+  const contentType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/x-www-form-urlencoded") return { response: oauthError("unsupported_media_type", 415) };
+  const declared = Number(req.headers.get("content-length") || "0");
+  if (declared > maxBytes) return { response: oauthError("request_too_large", 413) };
+  const raw = await req.text();
+  if (encoder.encode(raw).byteLength > maxBytes) return { response: oauthError("request_too_large", 413) };
+  return { data: new URLSearchParams(raw) };
+};
 const randomToken = (bytes = 32) => {
   const b = crypto.getRandomValues(new Uint8Array(bytes));
   return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -82,7 +100,7 @@ const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Numbe
 
 async function registerClient(req: Request) {
   if (!await rateLimit(req,"register",10,3600)) return limited();
-  const body = await req.json();
+  const parsed = await readJsonBody(req, 16_384);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data;
   const name = String(body.client_name || "").trim().slice(0,100);
   const redirects = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
   if (!name || !redirects.length || redirects.length > 10 || !redirects.every((x: unknown) => typeof x === "string" && validHttps(x))) {
@@ -139,7 +157,7 @@ async function consentDetails(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
   if (!await rateLimit(req,"consent-details-user",20,300,user.id)) return limited();
-  const body = await req.json();
+  const parsed = await readJsonBody(req, 4_096);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data;
   const { data: request, error } = await db.from("external_ai_oauth_requests").select("*")
     .eq("request_id", String(body.request_id || "")).eq("status","pending").gt("expires_at",new Date().toISOString()).maybeSingle();
   if (error) throw error;
@@ -158,7 +176,7 @@ async function consentDecision(req: Request, approve: boolean) {
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
   if (!await rateLimit(req,approve?"consent-approve-user":"consent-deny-user",10,300,user.id)) return limited();
-  const body = await req.json();
+  const parsed = await readJsonBody(req, 4_096);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data;
   const requestId = String(body.request_id || "");
   const { data: request, error } = await db.from("external_ai_oauth_requests").select("*")
     .eq("request_id",requestId).eq("status","pending").gt("expires_at",new Date().toISOString()).maybeSingle();
@@ -216,7 +234,7 @@ async function revokeConnection(req: Request) {
   const user = await signedInUser(req);
   if (!user) return oauthError("login_or_account_approval_required",403);
   if (!await rateLimit(req,"connections-revoke-user",10,300,user.id)) return limited();
-  const body=await req.json(), clientId=String(body.client_id||"");
+  const parsed = await readJsonBody(req, 4_096);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data, clientId=String(body.client_id||"");
   if(!clientId) return oauthError("invalid_request");
   const {data:client}=await db.from("external_ai_oauth_clients").select("client_id")
     .eq("client_id",clientId).maybeSingle();
@@ -244,7 +262,7 @@ async function issueTokens(clientId: string,userId: string,familyId = crypto.ran
 
 async function tokenEndpoint(req: Request) {
   if (!await rateLimit(req,"token",30,300)) return limited();
-  const p=await form(req);
+  const parsed = await readFormBody(req);\n  if (parsed.response) return parsed.response;\n  const p=parsed.data!;
   const grant=p.get("grant_type");
   const clientId=p.get("client_id")||"";
   if (!await rateLimit(req,"token-client",30,300,clientId)) return limited();
@@ -306,7 +324,7 @@ async function tokenEndpoint(req: Request) {
 
 async function revoke(req: Request) {
   if (!await rateLimit(req,"revoke",20,300)) return limited();
-  const p=await form(req), raw=p.get("token")||"", tokenHash=await hash(raw);
+  const parsed = await readFormBody(req);\n  if (parsed.response) return parsed.response;\n  const p=parsed.data!, raw=p.get("token")||"", tokenHash=await hash(raw);
   const {data:token}=await db.from("external_ai_oauth_tokens").select("family_id,client_id,user_id")
     .eq("token_hash",tokenHash).maybeSingle();
   if(token){
@@ -349,7 +367,7 @@ async function mcp(req: Request) {
   const auth=await authenticatedToken(req);
   if(!auth) return json({jsonrpc:"2.0",error:{code:-32001,message:"Unauthorized"},id:null},401,{"www-authenticate":'Bearer resource_metadata="'+EDGE+'/.well-known/oauth-protected-resource"'});
   if (!await rateLimit(req,"mcp-user",120,60,auth.user_id+":"+auth.client_id)) return limited();
-  const body=await req.json();
+  const parsed = await readJsonBody(req, 32_768);\n  if (parsed.response) return parsed.response;\n  const body=parsed.data;
   if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string") return json({jsonrpc:"2.0",error:{code:-32600,message:"Invalid Request"},id:body?.id??null},400);
   if(body.method==="notifications/initialized"||body.method==="notifications/cancelled") return new Response(null,{status:202,headers:cors});
   if(body.method==="initialize") return json({jsonrpc:"2.0",id:body.id, result:{protocolVersion:"2025-03-26",capabilities:{tools:{}},serverInfo:{name:"mesai-takip",version:"1.0.0"}}});
