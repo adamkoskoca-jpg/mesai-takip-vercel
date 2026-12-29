@@ -42,13 +42,13 @@ function localDateInIstanbul(date = new Date()) {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-function localHourInIstanbul(date = new Date()) {
-  const hour = new Intl.DateTimeFormat("en-GB", {
+function localTimeInIstanbul(date = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Istanbul",
     hour: "2-digit",
+    minute: "2-digit",
     hourCycle: "h23",
   }).format(date);
-  return Number(hour);
 }
 
 function addDays(dateString: string, days: number) {
@@ -73,9 +73,7 @@ Deno.serve(async (req: Request) => {
       if (!config.shift_reminder_vapid_public_key || !config.shift_reminder_vapid_private_key) {
         return Response.json({ error: "Push keys are not initialized" }, { status: 503, headers: corsHeaders });
       }
-      if (localHourInIstanbul() < 9) {
-        return Response.json({ sent: 0, skipped: "before_09_00" }, { headers: corsHeaders });
-      }
+      const currentTime = localTimeInIstanbul();
       webpush.setVapidDetails(
         config.shift_reminder_vapid_subject || "mailto:admin@mesai-takip.com",
         config.shift_reminder_vapid_public_key,
@@ -85,13 +83,16 @@ Deno.serve(async (req: Request) => {
       const tomorrow = addDays(localDateInIstanbul(), 1);
       const { data: reminders, error: reminderError } = await admin
         .from("shift_reminder_days")
-        .select("id,user_id,work_date")
+        .select("id,user_id,work_date,reminder_time")
         .eq("work_date", tomorrow)
         .is("notified_at", null);
       if (reminderError) throw reminderError;
       if (!reminders?.length) return Response.json({ sent: 0, date: tomorrow }, { headers: corsHeaders });
 
-      const userIds = [...new Set(reminders.map((r: any) => r.user_id))];
+      const dueReminders = reminders.filter((r: any) => String(r.reminder_time ?? "09:00:00").slice(0, 5) <= currentTime);
+      if (!dueReminders.length) return Response.json({ sent: 0, waiting: reminders.length, date: tomorrow, time: currentTime }, { headers: corsHeaders });
+
+      const userIds = [...new Set(dueReminders.map((r: any) => r.user_id))];
       const { data: leaveRows, error: leaveError } = await admin
         .from("planned_leaves")
         .select("user_id,start_date,end_date")
@@ -100,8 +101,8 @@ Deno.serve(async (req: Request) => {
         .gte("end_date", tomorrow);
       if (leaveError) throw leaveError;
       const leaveUsers = new Set((leaveRows ?? []).map((l: any) => l.user_id));
-      const skippedForLeave = reminders.filter((r: any) => leaveUsers.has(r.user_id));
-      const eligibleReminders = reminders.filter((r: any) => !leaveUsers.has(r.user_id));
+      const skippedForLeave = dueReminders.filter((r: any) => leaveUsers.has(r.user_id));
+      const eligibleReminders = dueReminders.filter((r: any) => !leaveUsers.has(r.user_id));
       if (!eligibleReminders.length) return Response.json({ sent: 0, skipped: "planned_leave", date: tomorrow }, { headers: corsHeaders });
 
       const eligibleUserIds = [...new Set(eligibleReminders.map((r: any) => r.user_id))];
@@ -235,12 +236,17 @@ Deno.serve(async (req: Request) => {
 
     if (action === "set_day") {
       const workDate = String(body.work_date ?? "");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(workDate) || workDate < localDateInIstanbul()) {
-        return Response.json({ error: "Geçmiş bir gün seçilemez." }, { status: 400, headers: corsHeaders });
+      const reminderTime = String(body.reminder_time ?? "09:00");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(workDate) || workDate <= localDateInIstanbul()) {
+        return Response.json({ error: "Bugün veya geçmiş bir gün için vardiya alarmı kurulamaz." }, { status: 400, headers: corsHeaders });
+      }
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
+        return Response.json({ error: "Geçerli bir hatırlatma saati seçin." }, { status: 400, headers: corsHeaders });
       }
       const { error } = await admin.from("shift_reminder_days").upsert({
         user_id: userId,
         work_date: workDate,
+        reminder_time: reminderTime,
         notified_at: null,
       }, { onConflict: "user_id,work_date" });
       if (error) throw error;
@@ -258,9 +264,9 @@ Deno.serve(async (req: Request) => {
       const start = String(body.start ?? "");
       const end = String(body.end ?? "");
       const { data, error } = await admin.from("shift_reminder_days")
-        .select("work_date").eq("user_id", userId).gte("work_date", start).lte("work_date", end);
+        .select("work_date,reminder_time,notified_at").eq("user_id", userId).gte("work_date", start).lte("work_date", end);
       if (error) throw error;
-      return Response.json({ dates: (data ?? []).map((r: any) => r.work_date) }, { headers: corsHeaders });
+      return Response.json({ reminders: data ?? [] }, { headers: corsHeaders });
     }
 
     return Response.json({ error: "Bilinmeyen işlem." }, { status: 400, headers: corsHeaders });
