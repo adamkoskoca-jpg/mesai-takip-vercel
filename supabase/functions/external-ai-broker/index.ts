@@ -105,6 +105,8 @@ async function authorize(req: Request, url: URL) {
   const challenge = url.searchParams.get("code_challenge") || "";
   const method = url.searchParams.get("code_challenge_method") || "";
   const scope = url.searchParams.get("scope") || "mesai:read";
+  const resource = url.searchParams.get("resource");
+  if (resource && resource !== EDGE + "/mcp") return oauthError("invalid_target");
   if (url.searchParams.get("response_type") !== "code" || !state || state.length > 512 ||
       !/^[A-Za-z0-9_-]{43,128}$/.test(challenge) || method !== "S256" || scope !== "mesai:read") {
     return oauthError("invalid_request");
@@ -235,6 +237,8 @@ async function tokenEndpoint(req: Request) {
   if(!client) return oauthError("invalid_client",401);
   if(grant==="authorization_code"){
     const code=p.get("code")||"", redirect=p.get("redirect_uri")||"", verifier=p.get("code_verifier")||"";
+    const resource=p.get("resource");
+    if(resource && resource!==EDGE+"/mcp") return oauthError("invalid_target");
     if(verifier.length<43||verifier.length>128||!client.redirect_uris.includes(redirect)) return oauthError("invalid_grant");
     const codeHash=await hash(code);
     const {data:consumed,error}=await db.from("external_ai_oauth_codes").update({used_at:new Date().toISOString()})
@@ -257,6 +261,7 @@ async function tokenEndpoint(req: Request) {
     if(known.revoked_at){
       await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
         .eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
+      await audit("refresh_replay_detected","denied",known.user_id,clientId,{});
       return oauthError("invalid_grant");
     }
     const {data:oldToken,error}=await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
@@ -326,7 +331,6 @@ async function mcp(req: Request) {
     if(name==="who_am_i"){
       result={user_id:auth.user_id,access:"read-only"};
       await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
-      await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
     } else if(name==="list_my_shift_days"){
       const start=String(args.start_date||""),end=String(args.end_date||"");
       if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Geçersiz tarih aralığı."}]}});
@@ -336,12 +340,10 @@ async function mcp(req: Request) {
       if(error) throw error;
       result={records:data||[],count:(data||[]).length};
       await audit("mcp_list_my_shift_days","success",auth.user_id,auth.client_id,{start_date:start,end_date:end,count:(data||[]).length});
-      await audit("mcp_list_my_shift_days","success",auth.user_id,auth.client_id,{start_date:start,end_date:end,count:(data||[]).length});
     } else if(name==="get_my_schedule_settings"){
       const {data,error}=await db.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes,payroll_end_day,work_period_start_day,work_period_end_day,meal_period_start_day,meal_period_end_day").eq("user_id",auth.user_id).maybeSingle();
       if(error) throw error;
       result=data||{};
-      await audit("mcp_get_my_schedule_settings","success",auth.user_id,auth.client_id,{found:!!data});
       await audit("mcp_get_my_schedule_settings","success",auth.user_id,auth.client_id,{found:!!data});
     } else {
       return json({jsonrpc:"2.0",id:body.id,error:{code:-32602,message:"Unknown tool"}});
@@ -360,7 +362,7 @@ Deno.serve(async (req: Request) => {
       registration_endpoint:EDGE+"/oauth/register",revocation_endpoint:EDGE+"/oauth/revoke",
       response_types_supported:["code"],grant_types_supported:["authorization_code","refresh_token"],
       code_challenge_methods_supported:["S256"],token_endpoint_auth_methods_supported:["none"],
-      scopes_supported:["mesai:read"],service_documentation:SITE,
+      scopes_supported:["mesai:read"],resource_parameter_supported:true,service_documentation:SITE,
     });
     if(path===".well-known/oauth-protected-resource"||path==="mcp/.well-known/oauth-protected-resource") return json({
       resource:EDGE+"/mcp",authorization_servers:[EDGE],scopes_supported:["mesai:read"],bearer_methods_supported:["header"],
