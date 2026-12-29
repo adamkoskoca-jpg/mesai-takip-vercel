@@ -17,3 +17,7 @@ verify_jwt = false
 
 [functions.admin-dashboard]
 verify_jwt = false
+
+# OAuth and MCP routes validate their own opaque credentials. No Supabase JWT is accepted here.
+[functions.external-ai-broker]
+verify_jwt = false
