@@ -1,36 +1,34 @@
 # External AI connection (MCP) — pilot preparation
 
-Status: isolated preparation only. This branch is not the production branch and must not be deployed automatically.
+Status: code prepared on an isolated feature branch only. Not deployed. Production OAuth settings, RLS policies, signing keys, accounts, records, and the existing in-app Gemini assistant have not been changed.
 
-## Goal
-Allow a compatible external assistant (for example, a future Gemini custom-app client or a Copilot Studio agent) to access only the signed-in Mesai Takip user's own records.
+## Implemented in this branch
+- `supabase/functions/mcp/index.ts`: authenticated Streamable HTTP MCP endpoint using Supabase OAuth middleware.
+- `oauth/consent/index.html`: Turkish consent page that identifies the requesting app and asks the user to approve or deny access.
+- `supabase/config.toml`: adds the MCP function with gateway JWT verification disabled only because the MCP middleware must serve OAuth discovery and validate bearer tokens itself.
+- Read-only tools: `who_am_i`, `list_my_shift_days`, and `get_my_schedule_settings`.
+- Shift reads require a date range of at most 366 days and explicitly filter by the authenticated user ID.
 
-## Required architecture
-- Host the MCP endpoint as a Supabase Edge Function using Streamable HTTP.
-- Authenticate MCP clients with Supabase Auth OAuth 2.1 and Dynamic Client Registration, after verifying the project's JWT signing-key compatibility and configuring the OAuth consent callback.
-- Every tool call must use the authenticated user's Supabase client (auth: user) so existing RLS policies remain the data boundary.
-- Never expose the service-role key to the client or MCP tools.
-- Keep this integration separate from the existing in-app Gemini assistant and its Edge Function.
+## Security decisions
+- The MCP function uses `withSupabase({ auth: "user" })`; database calls run under the signed-in user's RLS identity.
+- It does not use the service-role key and exposes no SQL, arbitrary table, admin, or RPC tools.
+- The shift query explicitly filters `user_id` even though RLS is enabled. This is deliberate because the existing database also has an admin SELECT policy on `shift_days`; relying on RLS alone could return other users' rows for an administrator account.
+- No write or delete tools exist in the pilot.
+- The consent page displays the requesting client and scopes before allowing or denying access.
 
-## Initial pilot scope
-1. who_am_i: return only the authenticated user's own basic identity.
-2. list_my_shift_days: read a bounded date range from public.shift_days, always scoped to the authenticated user's RLS identity.
-3. get_my_settings: read only the authenticated user's own schedule settings.
+## Mandatory pre-activation security gates
+1. Verify the project's active JWT signing algorithm is asymmetric (ES256 or RS256). Supabase's `withSupabase` MCP middleware rejects legacy HS256 user tokens.
+2. Enable Supabase Auth OAuth 2.1 and Dynamic Client Registration only after the authorization consent route is live and tested. These production Auth settings are not enabled by this branch.
+3. Review all exposed Data API tables and RPC functions for OAuth client access. The current security advisor reports three SECURITY DEFINER admin RPC functions executable by the authenticated role. An OAuth access token may be used against Supabase APIs directly, not only through MCP tools. Before issuing external-client tokens, add and test client_id/scope restrictions or otherwise ensure the external client cannot invoke unrelated tables or privileged RPCs.
+4. Test the consent flow, token issuance, token refresh, RLS, account-approval gate, and cross-user isolation in a non-production environment.
+5. Confirm the external AI client supports remote Streamable HTTP MCP and OAuth 2.1 dynamic registration. A personal Google or Hotmail account alone does not guarantee availability in the consumer Gemini or Copilot mobile apps.
 
-Read-only first. Do not expose generic SQL, arbitrary table access, admin tools, or cross-user search.
-
-## Write safety — later phase, not enabled in this pilot
-- A write request must first create a preview, not mutate data.
-- The server must issue a short-lived, single-use confirmation nonce bound to the authenticated user, operation, and exact payload.
-- A separate confirmation call must re-check ownership, validate the payload, consume the nonce atomically, and use an idempotency key.
-- No delete tool in the initial integration.
-- Any later edit/delete support requires explicit product approval and dedicated audit logging.
+## Future write phase — disabled
+- First return a preview only.
+- Require a short-lived, single-use confirmation nonce bound to user, operation, and exact payload.
+- Re-check ownership and validate the payload at confirmation time; consume the nonce atomically and use an idempotency key.
+- No delete tool in the initial integration. Any later edit/delete capability requires separate explicit approval and audit logging.
 
 ## Production safety
-- Do not change the production Supabase Auth OAuth settings, JWT signing keys, RLS policies, existing Edge Functions, frontend, or Cloudflare deployment as part of this preparation.
-- Do not deploy this branch to production.
-- Before activation, verify OAuth 2.1/DCR support and the consent route on a non-production environment; inspect the existing JWT signing algorithm first.
-- Keep the existing accounts, records, business rules, notifications, backup and in-app Gemini assistant unchanged.
-
-## Client availability caveat
-The endpoint is client-neutral. Actual client connection depends on each provider's current regional, language, account and product restrictions. A personal Google or Hotmail address alone does not guarantee that Gemini custom apps or Copilot Studio MCP can be used in the consumer mobile apps.
+- Do not deploy this branch or change production OAuth settings, JWT signing keys, RLS policies, existing Edge Functions, frontend, or Cloudflare configuration until all mandatory gates pass.
+- Preserve all existing accounts, records, business rules, notifications, backup features, and the in-app Gemini assistant.
