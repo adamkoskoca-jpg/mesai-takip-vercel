@@ -32,9 +32,9 @@ async function audit(action: string, outcome: "success" | "denied" | "error", us
   });
   if (error) throw error;
 }
-async function rateLimit(req: Request, bucket: string, limit: number, seconds: number) {
+async function rateLimit(req: Request, bucket: string, limit: number, seconds: number, subject = "") {
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  const key = await hash(bucket + ":" + ip);
+  const key = await hash(bucket + ":" + ip + ":" + subject);
   const { data, error } = await db.rpc("external_ai_consume_rate_limit", {
     p_bucket_key: key, p_limit: limit, p_window_seconds: seconds,
   });
@@ -109,6 +109,7 @@ async function registerClient(req: Request) {
 async function authorize(req: Request, url: URL) {
   if (!await rateLimit(req,"authorize",30,300)) return limited();
   const clientId = url.searchParams.get("client_id") || "";
+  if (!await rateLimit(req,"authorize-client",30,300,clientId)) return limited();
   const redirectUri = url.searchParams.get("redirect_uri") || "";
   const state = url.searchParams.get("state") || "";
   const challenge = url.searchParams.get("code_challenge") || "";
@@ -137,6 +138,7 @@ async function consentDetails(req: Request) {
   if (!await rateLimit(req,"consent-details",20,300)) return limited();
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
+  if (!await rateLimit(req,"consent-details-user",20,300,user.id)) return limited();
   const body = await req.json();
   const { data: request, error } = await db.from("external_ai_oauth_requests").select("*")
     .eq("request_id", String(body.request_id || "")).eq("status","pending").gt("expires_at",new Date().toISOString()).maybeSingle();
@@ -155,6 +157,7 @@ async function consentDecision(req: Request, approve: boolean) {
   if (!await rateLimit(req,approve?"consent-approve":"consent-deny",10,300)) return limited();
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
+  if (!await rateLimit(req,approve?"consent-approve-user":"consent-deny-user",10,300,user.id)) return limited();
   const body = await req.json();
   const requestId = String(body.request_id || "");
   const { data: request, error } = await db.from("external_ai_oauth_requests").select("*")
@@ -193,6 +196,7 @@ async function listConnections(req: Request) {
   if (!await rateLimit(req,"connections-list",20,300)) return limited();
   const user = await signedInUser(req);
   if (!user) return oauthError("login_or_account_approval_required",403);
+  if (!await rateLimit(req,"connections-list-user",20,300,user.id)) return limited();
   const {data:tokens,error}=await db.from("external_ai_oauth_tokens").select("client_id,expires_at")
     .eq("user_id",user.id).eq("token_type","refresh").is("revoked_at",null).gt("expires_at",new Date().toISOString());
   if(error) throw error;
@@ -211,6 +215,7 @@ async function revokeConnection(req: Request) {
   if (!await rateLimit(req,"connections-revoke",10,300)) return limited();
   const user = await signedInUser(req);
   if (!user) return oauthError("login_or_account_approval_required",403);
+  if (!await rateLimit(req,"connections-revoke-user",10,300,user.id)) return limited();
   const body=await req.json(), clientId=String(body.client_id||"");
   if(!clientId) return oauthError("invalid_request");
   const {data:client}=await db.from("external_ai_oauth_clients").select("client_id")
@@ -242,6 +247,7 @@ async function tokenEndpoint(req: Request) {
   const p=await form(req);
   const grant=p.get("grant_type");
   const clientId=p.get("client_id")||"";
+  if (!await rateLimit(req,"token-client",30,300,clientId)) return limited();
   const client=await clientById(clientId);
   if(!client) return oauthError("invalid_client",401);
   if(grant==="authorization_code"){
