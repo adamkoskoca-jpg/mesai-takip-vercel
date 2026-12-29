@@ -29,11 +29,11 @@ begin
   end if;
 
   if current_token.revoked_at is not null then
-    update public.external_ai_oauth_tokens
-      set revoked_at = coalesce(revoked_at, now_at)
-      where family_id = current_token.family_id
-        and client_id = current_token.client_id
-        and revoked_at is null;
+    update public.external_ai_oauth_tokens as t
+      set revoked_at = coalesce(t.revoked_at, now_at)
+      where t.family_id = current_token.family_id
+        and t.client_id = current_token.client_id
+        and t.revoked_at is null;
     return query select current_token.user_id, current_token.family_id, 'replay'::text;
     return;
   end if;
