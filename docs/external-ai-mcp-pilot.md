@@ -87,3 +87,12 @@ The user's current client is Antigravity Mobile on Android. Google's current doc
 - Antigravity remote MCP servers must use Streamable HTTP. The broker's /mcp endpoint is designed for this transport and OAuth DCR/PKCE, but still requires deployment and real client interoperability testing before use.
 
 References: https://antigravity.google/docs/plugins/ and https://antigravity.google/docs/mcp/ .
+
+
+## Isolated Supabase test deployment (2026-12-29)
+
+A free, separate Supabase project `mesai-takip-mcp-test` (Frankfurt; ref `wgdvmozuxupsiuzjhdwk`) was created. The five broker migrations and a minimal, schema-only subset of the three required application tables (`shift_days`, `user_settings`, and `account_access_acknowledgements`) were applied there. No production rows or credentials were copied. The three test-only application tables have RLS enabled, no client policies, and direct `anon`/`authenticated` table privileges revoked; the broker uses its server-side service role.
+
+The Edge Function was deployed to this test project only. Initial discovery requests exposed a route-path parsing defect; the handler was corrected to robustly strip the function slug, committed as `24b1021c3998c57fbe63a7209772ce5d26ee18ed`, and redeployed as function version 2. Both OAuth authorization-server metadata and protected-resource metadata now return valid JSON from the isolated endpoint.
+
+Still not completed: DCR POST, PKCE authorization/consent, code exchange, refresh/revocation, authenticated MCP tool calls, cross-user isolation with synthetic Auth users, and Joey MCP Client Lite interoperability. The static consent/connection pages are not deployed to the live site because that would require a production Pages release. Do not provide the test endpoint to the user as a ready-to-connect server until these remaining checks and client compatibility are complete.
