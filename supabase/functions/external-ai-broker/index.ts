@@ -371,10 +371,11 @@ async function authenticatedToken(req: Request) {
   return data;
 }
 
+const readOnlyAnnotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const tools = [
-  {name:"who_am_i",description:"Confirm that this Mesai Takip connection is active and read-only. No account identifier or secret is exposed.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
-  {name:"list_my_shift_days",description:"Read only your own shift records within a maximum 366-day date range.",inputSchema:{type:"object",properties:{start_date:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"},end_date:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"}},required:["start_date","end_date"],additionalProperties:false}},
-  {name:"get_my_schedule_settings",description:"Read only your own shift schedule settings.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
+  {name:"who_am_i",title:"Check Mesai Takip connection",description:"Confirm that this Mesai Takip connection is active and read-only. No account identifier or secret is exposed.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:readOnlyAnnotations},
+  {name:"list_my_shift_days",title:"Read my shift records",description:"Read only your own shift records within a maximum 366-day date range. Dates must use YYYY-MM-DD.",inputSchema:{type:"object",properties:{start_date:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"},end_date:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"}},required:["start_date","end_date"],additionalProperties:false},annotations:readOnlyAnnotations},
+  {name:"get_my_schedule_settings",title:"Read my shift settings",description:"Read only your own shift schedule settings.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:readOnlyAnnotations},
 ];
 
 async function mcp(req: Request) {
@@ -387,7 +388,11 @@ async function mcp(req: Request) {
   const body=parsed.data;
   if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string") return json({jsonrpc:"2.0",error:{code:-32600,message:"Invalid Request"},id:body?.id??null},400);
   if(body.method==="notifications/initialized"||body.method==="notifications/cancelled") return new Response(null,{status:202,headers:cors});
-  if(body.method==="initialize") return json({jsonrpc:"2.0",id:body.id, result:{protocolVersion:"2025-03-26",capabilities:{tools:{}},serverInfo:{name:"mesai-takip",version:"1.0.0"}}});
+  if(body.method==="initialize") {
+    const requested = body.params?.protocolVersion;
+    const protocolVersion = requested === "2025-11-25" ? "2025-11-25" : "2025-03-26";
+    return json({jsonrpc:"2.0",id:body.id,result:{protocolVersion,capabilities:{tools:{}},serverInfo:{name:"mesai-takip",version:"1.0.1"},instructions:"Read-only access to the authenticated user's own Mesai Takip shift records and schedule settings. Never infer or request another user's records."}});
+  }
   if(body.method==="ping") return json({jsonrpc:"2.0",id:body.id,result:{}});
   if(body.method==="tools/list") return json({jsonrpc:"2.0",id:body.id,result:{tools}});
   if(body.method==="tools/call"){
