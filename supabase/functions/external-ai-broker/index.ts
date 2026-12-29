@@ -171,6 +171,41 @@ async function consentDecision(req: Request, approve: boolean) {
   return json({redirect_url:target.toString()});
 }
 
+async function listConnections(req: Request) {
+  if (!await rateLimit(req,"connections-list",20,300)) return limited();
+  const user = await userFromRequest(req);
+  if (!user) return oauthError("login_or_account_approval_required",403);
+  const {data:tokens,error}=await db.from("external_ai_oauth_tokens").select("client_id,expires_at")
+    .eq("user_id",user.id).eq("token_type","refresh").is("revoked_at",null).gt("expires_at",new Date().toISOString());
+  if(error) throw error;
+  const ids=[...new Set((tokens||[]).map((x:any)=>x.client_id))];
+  if(!ids.length) return json({connections:[]});
+  const {data:clients,error:clientError}=await db.from("external_ai_oauth_clients")
+    .select("client_id,client_name").in("client_id",ids);
+  if(clientError) throw clientError;
+  return json({connections:(clients||[]).map((c:any)=>({
+    client_id:c.client_id,client_name:c.client_name,
+    expires_at:(tokens||[]).filter((t:any)=>t.client_id===c.client_id).reduce((max:string,t:any)=>t.expires_at>max?t.expires_at:max,""),
+  }))});
+}
+
+async function revokeConnection(req: Request) {
+  if (!await rateLimit(req,"connections-revoke",10,300)) return limited();
+  const user = await userFromRequest(req);
+  if (!user) return oauthError("login_or_account_approval_required",403);
+  const body=await req.json(), clientId=String(body.client_id||"");
+  if(!clientId) return oauthError("invalid_request");
+  const {data:client}=await db.from("external_ai_oauth_clients").select("client_id")
+    .eq("client_id",clientId).maybeSingle();
+  if(!client) return oauthError("client_not_found",404);
+  const {data:revoked,error}=await db.from("external_ai_oauth_tokens")
+    .update({revoked_at:new Date().toISOString()}).eq("user_id",user.id).eq("client_id",clientId)
+    .is("revoked_at",null).select("token_hash");
+  if(error) throw error;
+  await audit("user_revoked_client","success",user.id,clientId,{revoked_token_count:(revoked||[]).length});
+  return json({revoked:true});
+}
+
 async function issueTokens(clientId: string,userId: string,familyId = crypto.randomUUID()) {
   const access = randomToken(), refresh = randomToken();
   const accessHash = await hash(access), refreshHash = await hash(refresh);
@@ -308,7 +343,7 @@ Deno.serve(async (req: Request) => {
     if(path==="oauth/authorize"&&req.method==="GET") return await authorize(req,url);
     if(path==="oauth/consent/details"&&req.method==="POST") return await consentDetails(req);
     if(path==="oauth/consent/approve"&&req.method==="POST") return await consentDecision(req,true);
-    if(path==="oauth/consent/deny"&&req.method==="POST") return await consentDecision(req,false);
+    if(path==="oauth/consent/deny"&&req.method==="POST") return await consentDecision(req,false);\n    if(path==="oauth/consent/connections"&&req.method==="POST") return await listConnections(req);\n    if(path==="oauth/consent/revoke-client"&&req.method==="POST") return await revokeConnection(req);
     if(path==="oauth/token"&&req.method==="POST") return await tokenEndpoint(req);
     if(path==="oauth/revoke"&&req.method==="POST") return await revoke(req);
     if(path==="mcp"&&req.method==="POST") return await mcp(req);
