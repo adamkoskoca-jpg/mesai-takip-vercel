@@ -59,7 +59,7 @@ jobs:
             'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
             'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
             'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
-            now()+interval '15 minutes',now()+interval '30 days')));
+            now()+interval '15 minutes',now()+interval '30 days');
           SELECT pg_temp.assert_true((SELECT outcome='replay'
           FROM public.external_ai_rotate_refresh_token(
             'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
