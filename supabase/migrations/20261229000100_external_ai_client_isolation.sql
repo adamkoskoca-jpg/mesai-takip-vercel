@@ -297,3 +297,52 @@ $function$;
 
 revoke all on function public.approve_external_ai_client(text) from public, anon;
 grant execute on function public.approve_external_ai_client(text) to authenticated;
+
+
+-- Storage APIs share the same Supabase user JWT. Block OAuth-issued tokens from
+-- every authenticated-accessible Storage table, including private backup objects
+-- and bucket metadata. Normal app sessions (without client_id) are unaffected.
+do $storage_guard$
+declare
+  t record;
+begin
+  for t in
+    select c.relname
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'storage'
+      and c.relkind in ('r', 'p')
+      and c.relrowsecurity
+      and (
+        has_table_privilege('authenticated', c.oid, 'SELECT')
+        or has_table_privilege('authenticated', c.oid, 'INSERT')
+        or has_table_privilege('authenticated', c.oid, 'UPDATE')
+        or has_table_privilege('authenticated', c.oid, 'DELETE')
+      )
+  loop
+    execute format('drop policy if exists ext_ai_guard_select on storage.%I', t.relname);
+    execute format(
+      'create policy ext_ai_guard_select on storage.%I as restrictive for select to authenticated using ((auth.jwt() ->> ''client_id'') is null)',
+      t.relname
+    );
+
+    execute format('drop policy if exists ext_ai_guard_insert on storage.%I', t.relname);
+    execute format(
+      'create policy ext_ai_guard_insert on storage.%I as restrictive for insert to authenticated with check ((auth.jwt() ->> ''client_id'') is null)',
+      t.relname
+    );
+
+    execute format('drop policy if exists ext_ai_guard_update on storage.%I', t.relname);
+    execute format(
+      'create policy ext_ai_guard_update on storage.%I as restrictive for update to authenticated using ((auth.jwt() ->> ''client_id'') is null) with check ((auth.jwt() ->> ''client_id'') is null)',
+      t.relname
+    );
+
+    execute format('drop policy if exists ext_ai_guard_delete on storage.%I', t.relname);
+    execute format(
+      'create policy ext_ai_guard_delete on storage.%I as restrictive for delete to authenticated using ((auth.jwt() ->> ''client_id'') is null)',
+      t.relname
+    );
+  end loop;
+end;
+$storage_guard$;
