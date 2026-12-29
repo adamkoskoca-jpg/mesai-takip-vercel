@@ -60,7 +60,7 @@ const userIsEligible = async (userId: string) => {
   const { data, error } = await db.auth.admin.getUserById(userId);
   if (error || !data.user || !data.user.email_confirmed_at || data.user.app_metadata?.role === "admin") return false;
   const { data: acks, error: ackError } = await db.from("account_access_acknowledgements")
-    .select("purpose,notice_version").eq("user_id", userId).eq("notice_version", "2026-12-27-v4");
+    .select("purpose,notice_version").eq("user_id", userId).eq("notice_version", "2026-12-27-v5");
   if (ackError) throw ackError;
   const purposes = new Set((acks || []).map((x: any) => x.purpose));
   return purposes.has("privacy_notice") && purposes.has("identity_email_use");
