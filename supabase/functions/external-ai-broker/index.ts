@@ -100,7 +100,9 @@ const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Numbe
 
 async function registerClient(req: Request) {
   if (!await rateLimit(req,"register",10,3600)) return limited();
-  const parsed = await readJsonBody(req, 16_384);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data;
+  const parsed = await readJsonBody(req, 16_384);
+  if (parsed.response return parsed.response;
+  const body = parsed.data;
   const name = String(body.client_name || "").trim().slice(0,100);
   const redirects = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
   if (!name || !redirects.length || redirects.length > 10 || !redirects.every((x: unknown) => typeof x === "string" && validHttps(x))) {
@@ -157,7 +159,9 @@ async function consentDetails(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
   if (!await rateLimit(req,"consent-details-user",20,300,user.id)) return limited();
-  const parsed = await readJsonBody(req, 4_096);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data;
+  const parsed = await readJsonBody(req, 4_096);
+  if (parsed.response return parsed.response;
+  const body = parsed.data;
   const { data: request, error } = await db.from("external_ai_oauth_requests").select("*")
     .eq("request_id", String(body.request_id || "")).eq("status","pending").gt("expires_at",new Date().toISOString()).maybeSingle();
   if (error) throw error;
@@ -176,7 +180,9 @@ async function consentDecision(req: Request, approve: boolean) {
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
   if (!await rateLimit(req,approve?"consent-approve-user":"consent-deny-user",10,300,user.id)) return limited();
-  const parsed = await readJsonBody(req, 4_096);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data;
+  const parsed = await readJsonBody(req, 4_096);
+  if (parsed.response return parsed.response;
+  const body = parsed.data;
   const requestId = String(body.request_id || "");
   const { data: request, error } = await db.from("external_ai_oauth_requests").select("*")
     .eq("request_id",requestId).eq("status","pending").gt("expires_at",new Date().toISOString()).maybeSingle();
@@ -234,7 +240,9 @@ async function revokeConnection(req: Request) {
   const user = await signedInUser(req);
   if (!user) return oauthError("login_or_account_approval_required",403);
   if (!await rateLimit(req,"connections-revoke-user",10,300,user.id)) return limited();
-  const parsed = await readJsonBody(req, 4_096);\n  if (parsed.response) return parsed.response;\n  const body = parsed.data, clientId=String(body.client_id||"");
+  const parsed = await readJsonBody(req, 4_096);
+  if (parsed.response return parsed.response;
+  const body = parsed.data, clientId=String(body.client_id||"");
   if(!clientId) return oauthError("invalid_request");
   const {data:client}=await db.from("external_ai_oauth_clients").select("client_id")
     .eq("client_id",clientId).maybeSingle();
@@ -262,7 +270,9 @@ async function issueTokens(clientId: string,userId: string,familyId = crypto.ran
 
 async function tokenEndpoint(req: Request) {
   if (!await rateLimit(req,"token",30,300)) return limited();
-  const parsed = await readFormBody(req);\n  if (parsed.response) return parsed.response;\n  const p=parsed.data!;
+  const parsed = await readFormBody(req);
+  if (parsed.response return parsed.response;
+  const p=parsed.data!;
   const grant=p.get("grant_type");
   const clientId=p.get("client_id")||"";
   if (!await rateLimit(req,"token-client",30,300,clientId)) return limited();
@@ -324,7 +334,9 @@ async function tokenEndpoint(req: Request) {
 
 async function revoke(req: Request) {
   if (!await rateLimit(req,"revoke",20,300)) return limited();
-  const parsed = await readFormBody(req);\n  if (parsed.response) return parsed.response;\n  const p=parsed.data!, raw=p.get("token")||"", tokenHash=await hash(raw);
+  const parsed = await readFormBody(req);
+  if (parsed.response return parsed.response;
+  const p=parsed.data!, raw=p.get("token")||"", tokenHash=await hash(raw);
   const {data:token}=await db.from("external_ai_oauth_tokens").select("family_id,client_id,user_id")
     .eq("token_hash",tokenHash).maybeSingle();
   if(token){
@@ -367,7 +379,9 @@ async function mcp(req: Request) {
   const auth=await authenticatedToken(req);
   if(!auth) return json({jsonrpc:"2.0",error:{code:-32001,message:"Unauthorized"},id:null},401,{"www-authenticate":'Bearer resource_metadata="'+EDGE+'/.well-known/oauth-protected-resource"'});
   if (!await rateLimit(req,"mcp-user",120,60,auth.user_id+":"+auth.client_id)) return limited();
-  const parsed = await readJsonBody(req, 32_768);\n  if (parsed.response) return parsed.response;\n  const body=parsed.data;
+  const parsed = await readJsonBody(req, 32_768);
+  if (parsed.response return parsed.response;
+  const body=parsed.data;
   if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string") return json({jsonrpc:"2.0",error:{code:-32600,message:"Invalid Request"},id:body?.id??null},400);
   if(body.method==="notifications/initialized"||body.method==="notifications/cancelled") return new Response(null,{status:202,headers:cors});
   if(body.method==="initialize") return json({jsonrpc:"2.0",id:body.id, result:{protocolVersion:"2025-03-26",capabilities:{tools:{}},serverInfo:{name:"mesai-takip",version:"1.0.0"}}});
