@@ -3,11 +3,11 @@
 Status: **BLOCKED — DO NOT DEPLOY.** This branch is isolated and not deployed. Production OAuth settings, RLS policies, signing keys, accounts, records, and the existing in-app Gemini assistant have not been changed. The Supabase OAuth token model has a separate Auth API privilege risk that RLS cannot contain; see the blocker below.
 
 ## Implemented in this branch
-- `supabase/functions/mcp/index.ts`: authenticated Streamable HTTP MCP endpoint using Supabase OAuth middleware.
-- `oauth/consent/index.html`: Turkish consent page that identifies the requesting app and asks the user to approve or deny access.
+- `supabase/functions/mcp/index.ts`: fail-closed placeholder that returns HTTP 503; it does not expose MCP tools or accept bearer tokens.
+- `oauth/consent/index.html`: Turkish disabled notice. It does not authenticate users or issue consent.
 - `build.sh`: copies the consent route into the Cloudflare Pages static output and fails the build if it is missing.
 - `supabase/config.toml`: adds the MCP function with gateway JWT verification disabled only because the MCP middleware must serve OAuth discovery and validate bearer tokens itself.
-- Read-only tools: `who_am_i`, `list_my_shift_days`, and `get_my_schedule_settings`.
+- The three read-only tool definitions from the earlier prototype are not active; they must be reimplemented behind the opaque-token broker.
 - Shift reads require a date range of at most 366 days and explicitly filter by the authenticated user ID.
 
 ## OAuth token isolation migration — prepared, not applied
@@ -49,7 +49,7 @@ Use a Mesai Takip-controlled OAuth 2.1 broker that issues opaque, short-lived, r
 - Any server-side database credential remains in a private Edge Function secret and is never returned to the MCP client. The data broker must derive `user_id` from the validated opaque token, not from tool input, and apply fixed query filters.
 - Before activation, test credential-change attempts, MFA endpoints, Storage access, RLS isolation, token theft/revocation, refresh replay, PKCE failures, and cross-user access in a disposable environment.
 
-The current branch's Supabase OAuth MCP implementation is retained only as a research prototype. The read-only table/Storage policies are defense in depth, not a solution to the Auth API issue.
+The current branch's Supabase OAuth MCP implementation has been disabled. The endpoint returns HTTP 503 and the consent route displays a disabled notice. The read-only table/Storage policies are defense in depth, not a solution to the Auth API issue.
 
 ## Mandatory pre-activation security gates
 1. **Do not proceed with Supabase-issued OAuth JWTs.** The active signing algorithm is also unverified, but resolving that alone would not address the Auth API privilege risk.
