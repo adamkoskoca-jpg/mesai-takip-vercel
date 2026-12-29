@@ -470,7 +470,7 @@
         const cutoff = new Date();
         cutoff.setDate(cutoff.getDate() - 30);
         const expired = objects
-          .filter((item) => /^\\d{4}-\\d{2}-\\d{2}\\.json$/.test(item.name) && new Date(item.name.slice(0, 10) + "T12:00:00").getTime() < cutoff.getTime())
+          .filter((item) => /^\d{4}-\d{2}-\d{2}\.json$/.test(item.name) && new Date(item.name.slice(0, 10) + "T12:00:00").getTime() < cutoff.getTime())
           .map((item) => user.id + "/" + item.name);
         if (expired.length) await db.storage.from(AUTO_BACKUP_BUCKET).remove(expired);
       }
@@ -480,6 +480,7 @@
       autoBackupStartedFor = null;
       if (cloudBackupStatusEl) cloudBackupStatusEl.textContent =
         "Otomatik bulut yedeği alınamadı: " + (err && err.message ? err.message : "Bağlantıyı kontrol edip tekrar deneyin.");
+      window.setTimeout(runAutomaticCloudBackup, 60000);
     }
   }
 
