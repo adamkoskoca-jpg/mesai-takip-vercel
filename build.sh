@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIST="$ROOT/dist"
 if ! command -v node >/dev/null 2>&1; then echo "Node.js is required to run schedule tests." >&2; exit 1; fi
 node "$ROOT/tests/schedule-engine.test.js"
-for script in schedule-engine.js annual-leave.js leave-manager.js overtime-calculator.js income-expense.js leave-management.js app-navigation.js ai-assistant.js theme-overrides.js weekly-reminder.js mesai-new.js; do
+for script in schedule-engine.js annual-leave.js leave-manager.js overtime-calculator.js income-expense.js leave-management.js app-navigation.js ai-assistant.js theme-overrides.js weekly-reminder.js notification-calendar.js mesai-new.js; do
   node --check "$ROOT/$script"
 done
 rm -rf "$DIST"
