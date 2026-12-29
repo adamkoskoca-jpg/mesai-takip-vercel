@@ -243,6 +243,9 @@ Deno.serve(async (req: Request) => {
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
         return Response.json({ error: "Geçerli bir hatırlatma saati seçin." }, { status: 400, headers: corsHeaders });
       }
+      if (workDate === addDays(localDateInIstanbul(), 1) && reminderTime <= localTimeInIstanbul()) {
+        return Response.json({ error: "Yarınki vardiya için bugünden ileri bir alarm saati seçin." }, { status: 400, headers: corsHeaders });
+      }
       const { error } = await admin.from("shift_reminder_days").upsert({
         user_id: userId,
         work_date: workDate,
