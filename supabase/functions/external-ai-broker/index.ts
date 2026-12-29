@@ -47,20 +47,24 @@ const validHttps = (value: string) => {
   try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password && u.hash === ""; }
   catch { return false; }
 };
-const userFromRequest = async (req: Request) => {
+const signedInUser = async (req: Request) => {
   const auth = req.headers.get("authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return null;
   const userClient = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await userClient.auth.getUser(token);
-  if (error || !data.user || !data.user.email_confirmed_at) return null;
-  if (data.user.app_metadata?.role === "admin") return null;
+  if (error || !data.user) return null;
+  return data.user;
+};
+const userFromRequest = async (req: Request) => {
+  const user = await signedInUser(req);
+  if (!user || !user.email_confirmed_at || user.app_metadata?.role === "admin") return null;
   const { data: acks, error: ackError } = await db.from("account_access_acknowledgements")
-    .select("purpose,notice_version").eq("user_id", data.user.id).eq("notice_version", "2026-12-27-v4");
+    .select("purpose,notice_version").eq("user_id", user.id).eq("notice_version", "2026-12-27-v4");
   if (ackError) throw ackError;
   const purposes = new Set((acks || []).map((x: any) => x.purpose));
   if (!purposes.has("privacy_notice") || !purposes.has("identity_email_use")) return null;
-  return data.user;
+  return user;
 };
 const clientById = async (clientId: string) => {
   const { data, error } = await db.from("external_ai_oauth_clients").select("*")
@@ -183,7 +187,7 @@ async function consentDecision(req: Request, approve: boolean) {
 
 async function listConnections(req: Request) {
   if (!await rateLimit(req,"connections-list",20,300)) return limited();
-  const user = await userFromRequest(req);
+  const user = await signedInUser(req);
   if (!user) return oauthError("login_or_account_approval_required",403);
   const {data:tokens,error}=await db.from("external_ai_oauth_tokens").select("client_id,expires_at")
     .eq("user_id",user.id).eq("token_type","refresh").is("revoked_at",null).gt("expires_at",new Date().toISOString());
@@ -201,7 +205,7 @@ async function listConnections(req: Request) {
 
 async function revokeConnection(req: Request) {
   if (!await rateLimit(req,"connections-revoke",10,300)) return limited();
-  const user = await userFromRequest(req);
+  const user = await signedInUser(req);
   if (!user) return oauthError("login_or_account_approval_required",403);
   const body=await req.json(), clientId=String(body.client_id||"");
   if(!clientId) return oauthError("invalid_request");
