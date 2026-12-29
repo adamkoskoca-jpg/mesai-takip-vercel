@@ -47,6 +47,30 @@ jobs:
           for migration in supabase/migrations/20261229000200_external_ai_opaque_oauth.sql supabase/migrations/20261229000300_external_ai_rate_limits.sql supabase/migrations/20261229000400_external_ai_audit_logs.sql; do
             psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -f "$migration"
           done
+          psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
+          DO $
+          BEGIN
+            IF has_table_privilege('anon','public.external_ai_oauth_tokens','SELECT')
+              OR has_table_privilege('authenticated','public.external_ai_oauth_tokens','SELECT') THEN
+              RAISE EXCEPTION 'OAuth token table is exposed to client roles';
+            END IF;
+            IF NOT has_table_privilege('service_role','public.external_ai_oauth_tokens','SELECT')
+              OR NOT has_table_privilege('service_role','public.external_ai_oauth_tokens','INSERT') THEN
+              RAISE EXCEPTION 'Broker service role lacks token table access';
+            END IF;
+            IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.external_ai_oauth_tokens'::regclass) THEN
+              RAISE EXCEPTION 'OAuth token table RLS is not enabled';
+            END IF;
+            IF has_function_privilege('anon','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE')
+              OR has_function_privilege('authenticated','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE') THEN
+              RAISE EXCEPTION 'Rate-limit RPC is exposed to client roles';
+            END IF;
+          END $;
+          SET ROLE service_role;
+          SELECT public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60);
+          SELECT CASE WHEN public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60) THEN 1/0 ELSE 1 END;
+          RESET ROLE;
+          SQL
       - name: Type-check opaque OAuth and MCP broker
         run: deno check supabase/functions/external-ai-broker/index.ts
       - name: Run existing schedule tests and production build validation
