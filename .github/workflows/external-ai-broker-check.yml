@@ -45,6 +45,10 @@ jobs:
             psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE FUNCTION pg_temp.assert_true(value boolean) RETURNS void
+          LANGUAGE plpgsql AS $assert$ BEGIN
+            IF value IS DISTINCT FROM TRUE THEN RAISE EXCEPTION 'assertion failed'; END IF;
+          END; $assert$;
           insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111');
           insert into public.external_ai_oauth_clients(client_id,client_name,redirect_uris)
             values ('ci-client','CI test client',array['https://client.example/callback']);
@@ -55,23 +59,27 @@ jobs:
             'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
             'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
             'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
-            now()+interval '15 minutes',now()+interval '30 days');
-          SELECT CASE WHEN outcome='replay' THEN 1 ELSE 1/0 END
+            now()+interval '15 minutes',now()+interval '30 days')));
+          SELECT pg_temp.assert_true((SELECT outcome='replay'
           FROM public.external_ai_rotate_refresh_token(
             'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
             'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
             'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-            now()+interval '15 minutes',now()+interval '30 days');
-          SELECT CASE WHEN count(*)=0 THEN 1 ELSE 1/0 END
+            now()+interval '15 minutes',now()+interval '30 days')));
+          SELECT pg_temp.assert_true((SELECT count(*)=0
           FROM public.external_ai_oauth_tokens
-          WHERE family_id='22222222-2222-4222-8222-222222222222' AND revoked_at IS NULL;
-          SELECT CASE WHEN
+          WHERE family_id='22222222-2222-4222-8222-222222222222' AND revoked_at IS NULL));
+          SELECT pg_temp.assert_true((
             NOT has_function_privilege('anon','public.external_ai_rotate_refresh_token(text,text,text,text,timestamptz,timestamptz)','execute')
             AND has_function_privilege('service_role','public.external_ai_rotate_refresh_token(text,text,text,text,timestamptz,timestamptz)','execute')
-            THEN 1 ELSE 1/0 END; 
+            ));
           SQL
           psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
-          SELECT CASE WHEN
+          CREATE FUNCTION pg_temp.assert_true(value boolean) RETURNS void
+          LANGUAGE plpgsql AS $assert$ BEGIN
+            IF value IS DISTINCT FROM TRUE THEN RAISE EXCEPTION 'assertion failed'; END IF;
+          END; $assert$;
+          SELECT pg_temp.assert_true((
             NOT has_table_privilege('anon','public.external_ai_oauth_tokens','SELECT')
             AND NOT has_table_privilege('authenticated','public.external_ai_oauth_tokens','SELECT')
             AND has_table_privilege('service_role','public.external_ai_oauth_tokens','SELECT')
@@ -79,12 +87,12 @@ jobs:
             AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.external_ai_oauth_tokens'::regclass)
             AND NOT has_function_privilege('anon','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE')
             AND NOT has_function_privilege('authenticated','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE')
-            THEN 1 ELSE 1/0 END;
+            ));
           SET ROLE service_role;
-          SELECT CASE WHEN
+          SELECT pg_temp.assert_true((
             public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60)
             AND NOT public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60)
-            THEN 1 ELSE 1/0 END;
+            ));
           RESET ROLE;
           SQL
       - name: Type-check opaque OAuth and MCP broker
