@@ -202,7 +202,7 @@ async function tokenEndpoint(req: Request) {
     const issued=await issueTokens(clientId,consumed.user_id);\n    await audit("authorization_code_exchanged","success",consumed.user_id,clientId,{scope:"mesai:read"});\n    return json(issued);
   }
   if(grant==="refresh_token"){
-    const old=p.get("refresh_token")||"", oldHash=await hash(old);
+    const resource=p.get("resource");\n    if(resource && resource!==EDGE+"/mcp") return oauthError("invalid_target");\n    const old=p.get("refresh_token")||"", oldHash=await hash(old);
     const {data:known,error:knownError}=await db.from("external_ai_oauth_tokens").select("*")
       .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).maybeSingle();
     if(knownError) throw knownError;
@@ -228,7 +228,7 @@ async function tokenEndpoint(req: Request) {
 
 async function revoke(req: Request) {
   const p=await form(req), raw=p.get("token")||"", tokenHash=await hash(raw);
-  const {data:token}=await db.from("external_ai_oauth_tokens").select("family_id,client_id")
+  const {data:token}=await db.from("external_ai_oauth_tokens").select("family_id,client_id,user_id")
     .eq("token_hash",tokenHash).maybeSingle();
   if(token){
     await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
