@@ -186,6 +186,15 @@ async function tokenEndpoint(req: Request) {
   }
   if(grant==="refresh_token"){
     const old=p.get("refresh_token")||"", oldHash=await hash(old);
+    const {data:known,error:knownError}=await db.from("external_ai_oauth_tokens").select("*")
+      .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).maybeSingle();
+    if(knownError) throw knownError;
+    if(!known || new Date(known.expires_at).getTime()<=Date.now()) return oauthError("invalid_grant");
+    if(known.revoked_at){
+      await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
+        .eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
+      return oauthError("invalid_grant");
+    }
     const {data:oldToken,error}=await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
       .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).is("revoked_at",null)
       .gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
@@ -266,7 +275,7 @@ async function mcp(req: Request) {
 
 Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
-  const url=new URL(req.url), path=url.pathname.split("/").slice(3).join("/");
+  const url=new URL(req.url), path=url.pathname.split("/").slice(4).join("/");
   try{
     if(path===".well-known/oauth-authorization-server") return json({
       issuer:EDGE,authorization_endpoint:EDGE+"/oauth/authorize",token_endpoint:EDGE+"/oauth/token",
