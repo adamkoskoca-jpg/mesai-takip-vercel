@@ -9,6 +9,8 @@
   const BACKUP_VERSION = 1;
   const BACKUP_FORMAT = "mesai-takip-yedek";
   const LAST_BACKUP_PREFIX = "mesai-yedek-son-tarih-v1:";
+  const AUTO_BACKUP_BUCKET = "mesai-auto-backups";
+  const AUTO_BACKUP_PREFIX = "mesai-otomatik-yedek-v1:";
   const MS_DAY = 86400000;
   const MAX_FILE_BYTES = 5 * 1024 * 1024;
   const PAGE_SIZE = 1000;
@@ -28,6 +30,8 @@
   let loadedFor = null;
 
   let lastBackupEl = null;
+  let cloudBackupStatusEl = null;
+  let autoBackupStartedFor = null;
   let backupBtn = null;
   let backupStatus = null;
 
@@ -420,6 +424,65 @@
     }
   }
 
+  function cloudBackupKey() {
+    return user ? AUTO_BACKUP_PREFIX + user.id : "";
+  }
+
+  async function runAutomaticCloudBackup() {
+    if (!user || autoBackupStartedFor === user.id || !navigator.onLine) return;
+    autoBackupStartedFor = user.id;
+    const today = iso(new Date());
+    try {
+      const savedDay = localStorage.getItem(cloudBackupKey()) || "";
+      if (savedDay === today) {
+        if (cloudBackupStatusEl) cloudBackupStatusEl.textContent = "Otomatik bulut yedeği bugün başarıyla alındı.";
+        return;
+      }
+      if (cloudBackupStatusEl) cloudBackupStatusEl.textContent = "Günlük bulut yedeği hazırlanıyor…";
+      const [settingsRow, shifts, leaves, finances] = await Promise.all([
+        fetchSettingsRow(), fetchShiftRows(), fetchLeaveRows(), fetchFinanceRows()
+      ]);
+      const goal = settingsRow.savings_goal === undefined || settingsRow.savings_goal === null ? null : Number(settingsRow.savings_goal);
+      const backup = {
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        createdAt: new Date().toISOString(),
+        data: {
+          settings: pickSettings(settingsRow),
+          savingsGoal: Number.isFinite(goal) ? goal : null,
+          shifts, leaves, finances
+        }
+      };
+      const blob = new Blob([JSON.stringify(backup)], { type: "application/json;charset=utf-8" });
+      const path = user.id + "/" + today + ".json";
+      const { error } = await db.storage.from(AUTO_BACKUP_BUCKET).upload(path, blob, {
+        contentType: "application/json",
+        upsert: true,
+        cacheControl: "0"
+      });
+      if (error) throw error;
+      try { localStorage.setItem(cloudBackupKey(), today); } catch (_) {}
+      const { data: objects, error: listError } = await db.storage.from(AUTO_BACKUP_BUCKET).list(user.id, {
+        limit: 100,
+        sortBy: { column: "name", order: "desc" }
+      });
+      if (!listError && Array.isArray(objects)) {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - 30);
+        const expired = objects
+          .filter((item) => /^\\d{4}-\\d{2}-\\d{2}\\.json$/.test(item.name) && new Date(item.name.slice(0, 10) + "T12:00:00").getTime() < cutoff.getTime())
+          .map((item) => user.id + "/" + item.name);
+        if (expired.length) await db.storage.from(AUTO_BACKUP_BUCKET).remove(expired);
+      }
+      if (cloudBackupStatusEl) cloudBackupStatusEl.textContent =
+        "Son otomatik bulut yedeği: " + new Date().toLocaleString("tr-TR") + ". Son 30 günlük yedek saklanır.";
+    } catch (err) {
+      autoBackupStartedFor = null;
+      if (cloudBackupStatusEl) cloudBackupStatusEl.textContent =
+        "Otomatik bulut yedeği alınamadı: " + (err && err.message ? err.message : "Bağlantıyı kontrol edip tekrar deneyin.");
+    }
+  }
+
   async function downloadBackup() {
     if (!user || busyBackup) return;
     busyBackup = true;
@@ -775,6 +838,12 @@
       )
     );
 
+    const cloudCard = el("section", "mt-card mt-backup-card mt-backup-download-card");
+    cloudCard.appendChild(el("h3", "", "Otomatik bulut yedeği"));
+    cloudCard.appendChild(el("p", "mt-backup-text", "Hesabını açtığında günde bir kez verilerin özel Supabase deposuna otomatik yedeklenir. Son 30 günlük günlük yedek saklanır; diğer kullanıcılar erişemez."));
+    cloudBackupStatusEl = el("p", "mt-backup-status", "Otomatik yedekleme bağlantı bekliyor…");
+    cloudCard.appendChild(cloudBackupStatusEl);
+
     const backupCard = el("section", "mt-card mt-backup-card mt-backup-download-card");
     backupCard.appendChild(el("h3", "", "Tam Yedek İndir"));
     backupCard.appendChild(
@@ -877,7 +946,7 @@
       el("p", "mt-backup-text", "Geri yükleme mevcut kayıtları silmez. Çakışan vardiyalarda varsayılan seçenek atlamaktır. Son yedek tarihi bu tarayıcıda saklanır.")
     );
 
-    root.append(head, backupCard, restoreCard, exportCard, infoCard);
+    root.append(head, cloudCard, backupCard, restoreCard, exportCard, infoCard);
     extra.appendChild(root);
     document.body.classList.add("mt-backup-dashboard-on");
     renderLastBackup();
@@ -940,6 +1009,7 @@
       pendingPreview = null;
     }
     ensureMounted();
+    if (changed) window.setTimeout(runAutomaticCloudBackup, 1200);
   }
 
   function scheduleMount() {
@@ -972,4 +1042,5 @@
   } catch (_) {}
 
   ensureMounted();
+  window.addEventListener("online", runAutomaticCloudBackup);
 })();
