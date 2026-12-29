@@ -1,9 +1,6 @@
 name: External AI broker safety checks
 
 on:
-  push:
-    branches:
-      - feature/external-ai-mcp-pilot
   pull_request:
     branches:
       - rebuild/mesai-takip-mavi-beyaz-15-madde
