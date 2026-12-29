@@ -46,7 +46,7 @@ The model cannot supply a user ID. Queries are always filtered by the user ID st
 
 ## Validation completed
 
-The earlier baseline run `52582822589` passed. The latest branch revision includes persistent refresh-token tests for Google Connected Apps and identity-based rate limits; CI is being rerun for the latest commit.
+The earlier baseline run `52582822589` passed. The latest branch revision (`316dd7f8c94e13919f87c6707ee07e3e9d6652d3`) passed the complete GitHub Actions safety workflow (run `52590912523`).
 - PostgreSQL 16 disposable database: all OAuth migrations applied successfully.
 - Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed. The latest CI run additionally tests persistent refresh behavior, revocation handling, and service-role-only refresh RPC grants.
 - `deno check` passed for the Edge Function.
@@ -59,8 +59,8 @@ These checks do not replace a real Supabase Edge Function deployment or end-to-e
 
 ## Remaining blockers before activation
 
-1. Complete the current revision CI run, including PostgreSQL migration/permission tests, Deno check, schedule tests, and static build.
-2. Apply the migrations to a disposable Supabase project and verify grants, RLS, Auth admin checks, and account-eligibility revocation behavior.
+1. CI passed for the latest revision: PostgreSQL migration/permission tests, Deno check, schedule tests, and static build.
+2. Verify grants, RLS, Auth admin checks, and account-eligibility revocation against a disposable Supabase project. No paid Supabase branch was created; production must not be used as a substitute.
 3. Deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
 4. Run OAuth interoperability tests with a real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, persistent refresh, revocation, and MCP initialize/tools calls.
 5. Test cross-user isolation, admin rejection, unconfirmed email, missing/outdated acknowledgements, expired codes, redirect mismatch, PKCE mismatch, rate limiting, malformed payloads, and that opaque tokens cannot call Auth account-management endpoints.
