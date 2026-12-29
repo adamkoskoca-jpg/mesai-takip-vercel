@@ -13,6 +13,7 @@ Production branch and live Supabase project have not been changed. No migration 
 - `supabase/migrations/20261229000200_external_ai_opaque_oauth.sql`: server-only OAuth client, request, one-time code, and hashed token tables.
 - `supabase/migrations/20261229000300_external_ai_rate_limits.sql`: atomic server-side rate limiting.
 - `supabase/migrations/20261229000400_external_ai_audit_logs.sql`: metadata-only audit trail; no raw tokens or shift payloads are logged.
+- `supabase/migrations/20261229000500_external_ai_atomic_refresh.sql`: transaction-safe refresh-token rotation; concurrent reuse revokes the complete token family.
 - `oauth/connections/index.html`: signed-in account page to list and revoke external AI connections.
 - `supabase/config.toml`: external broker has gateway JWT verification disabled because the broker validates its own opaque bearer tokens and independently verifies the Supabase browser session on consent endpoints.
 - `build.sh`: copies both consent and connected-app management routes to the static output.
