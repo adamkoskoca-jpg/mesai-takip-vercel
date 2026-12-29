@@ -15,7 +15,7 @@ const cors = {
   "vary": "Origin",
 };
 const json = (data: unknown, status = 200, headers: Record<string,string> = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { ...cors, "content-type": "application/json; charset=utf-8", ...headers } });
+  new Response(JSON.stringify(data), { status, headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "pragma": "no-cache", ...headers } });
 const oauthError = (error: string, status = 400) => json({ error }, status);
 const form = async (req: Request) => new URLSearchParams(await req.text());
 const randomToken = (bytes = 32) => {
@@ -122,7 +122,7 @@ async function authorize(req: Request, url: URL) {
   });
   if (error) throw error;
   await audit("authorization_requested","success",null,clientId,{scope});
-  return Response.redirect(SITE + "/oauth/consent/?request_id=" + encodeURIComponent(requestId), 302);
+  return new Response(null,{status:302,headers:{...cors,"location":SITE + "/oauth/consent/?request_id=" + encodeURIComponent(requestId),"cache-control":"no-store"}});
 }
 
 async function consentDetails(req: Request) {
