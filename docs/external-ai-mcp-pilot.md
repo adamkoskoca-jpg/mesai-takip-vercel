@@ -13,7 +13,8 @@ Production branch and live Supabase project have not been changed. No migration 
 - `supabase/migrations/20261229000200_external_ai_opaque_oauth.sql`: server-only OAuth client, request, one-time code, and hashed token tables.
 - `supabase/migrations/20261229000300_external_ai_rate_limits.sql`: atomic server-side rate limiting.
 - `supabase/migrations/20261229000400_external_ai_audit_logs.sql`: metadata-only audit trail; no raw tokens or shift payloads are logged.
-- `supabase/migrations/20261229000500_external_ai_atomic_refresh.sql`: transaction-safe refresh-token rotation; concurrent reuse revokes the complete token family.
+- `supabase/migrations/20261229000500_external_ai_atomic_refresh.sql`: initial refresh-token rotation function, superseded by the Google-compatible persistent refresh behavior below.
+- `supabase/migrations/20261229000600_external_ai_persistent_refresh.sql`: persistent refresh tokens with transactional row locking; the same refresh token is returned and its expiry is extended.
 - `oauth/connections/index.html`: signed-in account page to list and revoke external AI connections.
 - `supabase/config.toml`: external broker has gateway JWT verification disabled because the broker validates its own opaque bearer tokens and independently verifies the Supabase browser session on consent endpoints.
 - `build.sh`: copies both consent and connected-app management routes to the static output.
@@ -47,12 +48,12 @@ The model cannot supply a user ID. Queries are always filtered by the user ID st
 
 The earlier baseline run `52582822589` passed. The latest branch revision includes persistent refresh-token tests for Google Connected Apps and identity-based rate limits; CI is being rerun for the latest commit.
 - PostgreSQL 16 disposable database: all OAuth migrations applied successfully.
-- Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed. Latest pending CI additionally tests atomic refresh rotation, replay-family revocation, and refresh RPC grants.
+- Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed. The latest CI run additionally tests persistent refresh behavior, revocation handling, and service-role-only refresh RPC grants.
 - `deno check` passed for the Edge Function.
 - Existing schedule-engine assertions passed.
 - `bash build.sh` passed and prepared the static output, including both OAuth pages.
 
-A further revision added per-request eligibility rechecks, made user revocation available regardless of consent eligibility, aligned the required acknowledgement version with the app's current v5 gate, and added transaction-safe refresh rotation. The latest CI run validates that revision.
+A further revision added per-request eligibility rechecks, made user revocation available regardless of consent eligibility, aligned the required acknowledgement version with the app's current v5 gate, and added Google-compatible persistent refresh tokens with transaction-safe expiry extension. The latest CI run validates that revision.
 
 These checks do not replace a real Supabase Edge Function deployment or end-to-end OAuth/MCP client test.
 
@@ -61,7 +62,7 @@ These checks do not replace a real Supabase Edge Function deployment or end-to-e
 1. Complete the current revision CI run, including PostgreSQL migration/permission tests, Deno check, schedule tests, and static build.
 2. Apply the migrations to a disposable Supabase project and verify grants, RLS, Auth admin checks, and account-eligibility revocation behavior.
 3. Deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
-4. Run OAuth interoperability tests with a real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, refresh rotation/replay, revocation, and MCP initialize/tools calls.
+4. Run OAuth interoperability tests with a real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, persistent refresh, revocation, and MCP initialize/tools calls.
 5. Test cross-user isolation, admin rejection, unconfirmed email, missing/outdated acknowledgements, expired codes, redirect mismatch, PKCE mismatch, rate limiting, malformed payloads, and that opaque tokens cannot call Auth account-management endpoints.
 6. Verify the connected-apps page lists grants and revokes all access/refresh tokens, including for an account that no longer qualifies for new consent.
 7. Confirm that the selected Gemini client supports remote MCP and OAuth DCR in the user's region/account. Google's current consumer Gemini custom-app help says the feature requires a user located in the US, a personal Google Account, History enabled, and English. This is a current rollout limitation for this user in Türkiye; test Gemini Apps Developer Mode separately before choosing the final user-facing path. Do not assume consumer availability.
