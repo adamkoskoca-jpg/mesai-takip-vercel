@@ -861,6 +861,45 @@
     container.appendChild(card);
   }
 
+  function renderPdfButton(container, current, previous) {
+    const card = el("section", "mt-card mt-report-card mt-report-export-card");
+    card.appendChild(el("p", "mt-card-eyebrow", "RAPOR ÇIKTISI"));
+    card.appendChild(el("h2", "", "PDF raporu"));
+    card.appendChild(el("p", "mt-card-text", "Seçili maaş döneminin mesai, fazla mesai, yemek ve tahmini kazanç özetini PDF olarak kaydet."));
+    const exportButton = button("PDF olarak indir / yazdır", "mt-btn mt-btn-primary");
+    exportButton.addEventListener("click", () => {
+      const rows = [
+        ["Dönem", current.period.label],
+        ["Çalışılan gün", current.workedDays + " gün"],
+        ["Gündüz vardiyası", current.dayCount],
+        ["Gece vardiyası", current.nightCount],
+        ["Hafta sonu vardiyası", current.weekendCount],
+        ["İzin günü", current.leaveCount],
+        ["Çalışılan saat", hours(current.workHours)],
+        ["Ek vardiya saati", hours(current.extraHours)],
+        ["Toplam saat", hours(current.totalHours)],
+        ["Hedef saat", hours(current.target)],
+        ["Fazla mesai", hours(current.overtime)],
+        ["Kalan saat", hours(current.remaining)],
+        ["Tahmini maaş", current.estimatedSalary === null ? "Maaş bilgisi yok" : money(current.estimatedSalary)],
+        ["Yemek ücreti", money(current.mealTotal)],
+        ["Tahmini kazanç", current.totalEarnings === null ? "Hesaplanamadı" : money(current.totalEarnings)]
+      ];
+      const safe = (value) => String(value ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      const popup = window.open("", "_blank");
+      if (!popup) {
+        window.alert("PDF penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar deneyin.");
+        return;
+      }
+      const tableRows = rows.map((row) => "<tr><th>" + safe(row[0]) + "</th><td>" + safe(row[1]) + "</td></tr>").join("");
+      popup.document.open();
+      popup.document.write("<!doctype html><html lang='tr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Mesai Takip - " + safe(current.period.label) + "</title><style>body{font:15px/1.5 Arial,sans-serif;color:#172033;margin:32px}h1{font-size:22px;margin:0 0 6px}p{color:#526174;margin:0 0 22px}table{width:100%;border-collapse:collapse}th,td{padding:11px 12px;border-bottom:1px solid #dce3eb;text-align:left}th{width:55%;font-weight:600;background:#f7f9fc}@page{size:A4;margin:16mm}@media print{body{margin:0}}</style></head><body><h1>Mesai Takip - Maaş Dönemi Raporu</h1><p>" + safe(current.period.label) + " · Oluşturulma: " + safe(new Date().toLocaleString("tr-TR")) + "</p><table>" + tableRows + "</table><script>window.addEventListener('load',function(){setTimeout(function(){window.print()},250)})<\/script></body></html>");
+      popup.document.close();
+    });
+    card.appendChild(exportButton);
+    container.appendChild(card);
+  }
+
   function renderAll() {
     if (!root) return;
     const body = root.querySelector("#mt-rep-body");
@@ -899,6 +938,7 @@
     renderFilterCard(body);
     renderCalendarMonthCard(body);
     renderMonthlyCard(body, current, previous);
+    renderPdfButton(body, current, previous);
     if (current.hasData) renderComparisonCard(body, current, previous);
     renderYearSummary(body);
   }
