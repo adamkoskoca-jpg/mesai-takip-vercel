@@ -1,6 +1,6 @@
 # External AI connection (MCP) — pilot preparation
 
-Status: isolated feature branch only. Not deployed. Production OAuth settings, RLS policies, signing keys, accounts, records, and the existing in-app Gemini assistant have not been changed.
+Status: **BLOCKED — DO NOT DEPLOY.** This branch is isolated and not deployed. Production OAuth settings, RLS policies, signing keys, accounts, records, and the existing in-app Gemini assistant have not been changed. The Supabase OAuth token model has a separate Auth API privilege risk that RLS cannot contain; see the blocker below.
 
 ## Implemented in this branch
 - `supabase/functions/mcp/index.ts`: authenticated Streamable HTTP MCP endpoint using Supabase OAuth middleware.
@@ -16,7 +16,7 @@ File: `supabase/migrations/20261229000100_external_ai_client_isolation.sql`
 The migration implements a default-deny allowlist in the non-API `private` schema:
 - An OAuth client receives no database access until a `client_id + user_id` pair is explicitly enabled in `private.external_ai_client_allowlist`.
 - An approved client can read only that user's `shift_days` and `user_settings` rows.
-- OAuth-issued tokens cannot insert, update, or delete rows in any existing RLS-enabled public table.
+- OAuth-issued tokens cannot insert, update, or delete rows in any existing RLS-enabled public table.\n- OAuth-issued tokens are denied access to authenticated-accessible Storage tables, including the private automatic-backup bucket.
 - Restrictive policies are ANDed with existing policies, so an administrator's broad SELECT policies cannot widen the external client's access.
 - Administrator accounts are rejected by the read allowlist.
 - Three SECURITY DEFINER administrator RPCs explicitly reject OAuth-issued tokens.
@@ -32,9 +32,28 @@ Normal app sessions without a `client_id` claim retain the existing RLS policy b
 - OAuth scopes such as `openid`, `email`, and `profile` do not limit database table access. Database access is limited separately through RLS and the client allowlist.
 - The initial allowlist has no approved client entries. A client must be reviewed and explicitly enabled per user after registration; do not pre-approve unknown dynamic client IDs.
 
+## Critical blocker: Supabase OAuth user tokens are too powerful for this integration
+
+Supabase's own token-security guide says OAuth access tokens are standard Supabase user JWTs and that OAuth scopes do not restrict database/API access. A currently open Supabase Auth issue (#2877) reports that third-party OAuth tokens can call account-management endpoints such as `PUT /auth/v1/user` and `POST /auth/v1/factors`; the report includes password-change and MFA-enrollment behavior for accounts without a verified TOTP factor. RLS policies on Postgres tables and Storage cannot protect these Auth endpoints.
+
+Therefore this pilot's current Supabase OAuth approach is **not approved for production**, even with the RLS allowlist migration. Do not enable the Supabase OAuth server or give its user JWTs to Gemini, Copilot, or another external AI client.
+
+### Safer replacement architecture
+
+Use a Mesai Takip-controlled OAuth 2.1 broker that issues opaque, short-lived, revocable tokens rather than Supabase user JWTs:
+- The user signs into Mesai Takip normally; only the consent page sees the existing Supabase session.
+- The broker validates that session, displays the client name and redirect URI, and requires a deliberate approval.
+- The external AI receives only an opaque MCP access token and rotating refresh token. It never receives a Supabase access/refresh token, API secret, or database credential.
+- Store only hashes of opaque codes/tokens; enforce PKCE S256, exact redirect URI matching, short expiry, one-time authorization codes, refresh-token rotation, revocation, per-user/per-client scope, and audit logging.
+- The MCP data layer exposes only fixed read-only queries for the authenticated user's own `shift_days` and `user_settings`; no arbitrary SQL, generic RPC, Storage, Auth, or admin endpoints.
+- Any server-side database credential remains in a private Edge Function secret and is never returned to the MCP client. The data broker must derive `user_id` from the validated opaque token, not from tool input, and apply fixed query filters.
+- Before activation, test credential-change attempts, MFA endpoints, Storage access, RLS isolation, token theft/revocation, refresh replay, PKCE failures, and cross-user access in a disposable environment.
+
+The current branch's Supabase OAuth MCP implementation is retained only as a research prototype. The read-only table/Storage policies are defense in depth, not a solution to the Auth API issue.
+
 ## Mandatory pre-activation security gates
-1. Verify the project's active JWT signing algorithm is asymmetric (ES256 or RS256). Supabase's MCP middleware requires asymmetric signing keys; the project's current active algorithm has not yet been verified.
-2. Verify the OAuth 2.1 server and Dynamic Client Registration behavior for this project. Do not enable production OAuth settings until the consent route and database isolation have been tested in a non-production environment.
+1. **Do not proceed with Supabase-issued OAuth JWTs.** The active signing algorithm is also unverified, but resolving that alone would not address the Auth API privilege risk.
+2. Build and test the separate opaque-token OAuth broker described above. Do not enable the Supabase OAuth 2.1 server for external AI clients.
 3. Apply the migration in a disposable/non-production database and verify:
    - direct user sessions still retain existing behavior;
    - unapproved OAuth client IDs cannot read any public table;
