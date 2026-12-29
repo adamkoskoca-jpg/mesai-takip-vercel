@@ -273,27 +273,22 @@ async function tokenEndpoint(req: Request) {
       await audit("refresh_denied_account_ineligible","denied",known.user_id,clientId,{});
       return oauthError("invalid_grant");
     }
-    if(known.revoked_at){
-      await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
-        .eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
-      await audit("refresh_replay_detected","denied",known.user_id,clientId,{});
+    const access=randomToken(), refresh=randomToken();
+    const accessHash=await hash(access), refreshHash=await hash(refresh);
+    const now=Date.now();
+    const {data:rotation,error:rotationError}=await db.rpc("external_ai_rotate_refresh_token",{
+      p_old_hash:oldHash,p_client_id:clientId,p_access_hash:accessHash,p_refresh_hash:refreshHash,
+      p_access_expires_at:new Date(now+15*60_000).toISOString(),
+      p_refresh_expires_at:new Date(now+30*24*60*60_000).toISOString(),
+    });
+    if(rotationError) throw rotationError;
+    const result=Array.isArray(rotation)?rotation[0]:rotation;
+    if(!result||result.outcome!=="rotated"){
+      if(result?.outcome==="replay") await audit("refresh_replay_detected","denied",known.user_id,clientId,{});
       return oauthError("invalid_grant");
     }
-    const {data:oldToken,error}=await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
-      .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).is("revoked_at",null)
-      .gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
-    if(error) throw error;
-    if(!oldToken) {
-      await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()}).eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
-      await audit("refresh_replay_detected","denied",known.user_id,clientId,{});
-      return oauthError("invalid_grant");
-    }
-    const fresh=await issueTokens(clientId,oldToken.user_id,oldToken.family_id);
-    const {error:linkError}=await db.from("external_ai_oauth_tokens").update({replaced_by_hash:await hash(fresh.refresh_token)})
-      .eq("token_hash",oldHash);
-    if(linkError) throw linkError;
-    await audit("refresh_token_rotated","success",oldToken.user_id,clientId,{});
-    return json(fresh);
+    await audit("refresh_token_rotated","success",result.user_id,clientId,{});
+    return json({access_token:access,token_type:"Bearer",expires_in:900,refresh_token:refresh,scope:"mesai:read"});
   }
   return oauthError("unsupported_grant_type");
 }
@@ -326,12 +321,14 @@ async function authenticatedToken(req: Request) {
     await audit("access_denied_account_ineligible","denied",data.user_id,data.client_id,{});
     return null;
   }
+  const client = await clientById(data.client_id);
+  if (!client) return null;
   await db.from("external_ai_oauth_tokens").update({last_used_at:new Date().toISOString()}).eq("token_hash",tokenHash);
   return data;
 }
 
 const tools = [
-  {name:"who_am_i",description:"Return the connected Mesai Takip account's own identifier. No email or account secrets are exposed.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
+  {name:"who_am_i",description:"Confirm that this Mesai Takip connection is active and read-only. No account identifier or secret is exposed.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
   {name:"list_my_shift_days",description:"Read only your own shift records within a maximum 366-day date range.",inputSchema:{type:"object",properties:{start_date:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"},end_date:{type:"string",pattern:"^\\d{4}-\\d{2}-\\d{2}$"}},required:["start_date","end_date"],additionalProperties:false}},
   {name:"get_my_schedule_settings",description:"Read only your own shift schedule settings.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
 ];
