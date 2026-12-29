@@ -72,6 +72,7 @@ const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).rep
 const pkceChallenge = async (verifier: string) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
 
 async function registerClient(req: Request) {
+  if (!await rateLimit(req,"register",10,3600)) return limited();
   const body = await req.json();
   const name = String(body.client_name || "").trim().slice(0,100);
   const redirects = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
@@ -88,6 +89,7 @@ async function registerClient(req: Request) {
     token_endpoint_auth_method: "none",
   });
   if (error) throw error;
+  await audit("client_registered","success",null,clientId,{redirect_uri_count:redirects.length});
   return json({
     client_id: clientId, client_name: name, redirect_uris: redirects,
     grant_types: ["authorization_code","refresh_token"], response_types: ["code"],
@@ -95,7 +97,8 @@ async function registerClient(req: Request) {
   }, 201);
 }
 
-async function authorize(url: URL) {
+async function authorize(req: Request, url: URL) {
+  if (!await rateLimit(req,"authorize",30,300)) return limited();
   const clientId = url.searchParams.get("client_id") || "";
   const redirectUri = url.searchParams.get("redirect_uri") || "";
   const state = url.searchParams.get("state") || "";
@@ -115,10 +118,12 @@ async function authorize(url: URL) {
     expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
   });
   if (error) throw error;
+  await audit("authorization_requested","success",null,clientId,{scope});
   return Response.redirect(SITE + "/oauth/consent/?request_id=" + encodeURIComponent(requestId), 302);
 }
 
 async function consentDetails(req: Request) {
+  if (!await rateLimit(req,"consent-details",20,300)) return limited();
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
   const body = await req.json();
@@ -136,6 +141,7 @@ async function consentDetails(req: Request) {
 }
 
 async function consentDecision(req: Request, approve: boolean) {
+  if (!await rateLimit(req,approve?"consent-approve":"consent-deny",10,300)) return limited();
   const user = await userFromRequest(req);
   if (!user) return oauthError("login_or_account_approval_required", 403);
   const body = await req.json();
@@ -164,6 +170,7 @@ async function consentDecision(req: Request, approve: boolean) {
     if (code) await db.from("external_ai_oauth_codes").delete().eq("code_hash",await hash(code));
     return oauthError("authorization_request_already_used",409);
   }
+  await audit(approve?"consent_approved":"consent_denied",approve?"success":"denied",user.id,request.client_id,{scope:"mesai:read"});
   const target = new URL(request.redirect_uri);
   if (approve) target.searchParams.set("code",code!);
   else target.searchParams.set("error","access_denied");
@@ -220,6 +227,7 @@ async function issueTokens(clientId: string,userId: string,familyId = crypto.ran
 }
 
 async function tokenEndpoint(req: Request) {
+  if (!await rateLimit(req,"token",30,300)) return limited();
   const p=await form(req);
   const grant=p.get("grant_type");
   const clientId=p.get("client_id")||"";
@@ -234,10 +242,14 @@ async function tokenEndpoint(req: Request) {
       .gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
     if(error) throw error;
     if(!consumed||await pkceChallenge(verifier)!==consumed.code_challenge) return oauthError("invalid_grant");
-    const issued=await issueTokens(clientId,consumed.user_id);\n    await audit("authorization_code_exchanged","success",consumed.user_id,clientId,{scope:"mesai:read"});\n    return json(issued);
+    const issued=await issueTokens(clientId,consumed.user_id);
+    await audit("authorization_code_exchanged","success",consumed.user_id,clientId,{scope:"mesai:read"});
+    return json(issued);
   }
   if(grant==="refresh_token"){
-    const resource=p.get("resource");\n    if(resource && resource!==EDGE+"/mcp") return oauthError("invalid_target");\n    const old=p.get("refresh_token")||"", oldHash=await hash(old);
+    const resource=p.get("resource");
+    if(resource && resource!==EDGE+"/mcp") return oauthError("invalid_target");
+    const old=p.get("refresh_token")||"", oldHash=await hash(old);
     const {data:known,error:knownError}=await db.from("external_ai_oauth_tokens").select("*")
       .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).maybeSingle();
     if(knownError) throw knownError;
@@ -251,23 +263,30 @@ async function tokenEndpoint(req: Request) {
       .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).is("revoked_at",null)
       .gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
     if(error) throw error;
-    if(!oldToken) return oauthError("invalid_grant");
+    if(!oldToken) {
+      await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()}).eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
+      await audit("refresh_replay_detected","denied",known.user_id,clientId,{});
+      return oauthError("invalid_grant");
+    }
     const fresh=await issueTokens(clientId,oldToken.user_id,oldToken.family_id);
     const {error:linkError}=await db.from("external_ai_oauth_tokens").update({replaced_by_hash:await hash(fresh.refresh_token)})
       .eq("token_hash",oldHash);
     if(linkError) throw linkError;
+    await audit("refresh_token_rotated","success",oldToken.user_id,clientId,{});
     return json(fresh);
   }
   return oauthError("unsupported_grant_type");
 }
 
 async function revoke(req: Request) {
+  if (!await rateLimit(req,"revoke",20,300)) return limited();
   const p=await form(req), raw=p.get("token")||"", tokenHash=await hash(raw);
   const {data:token}=await db.from("external_ai_oauth_tokens").select("family_id,client_id,user_id")
     .eq("token_hash",tokenHash).maybeSingle();
   if(token){
     await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
       .eq("family_id",token.family_id).eq("client_id",token.client_id).is("revoked_at",null);
+    await audit("token_family_revoked","success",token.user_id,token.client_id,{});
   }
   return new Response(null,{status:200,headers:cors});
 }
@@ -292,6 +311,7 @@ const tools = [
 ];
 
 async function mcp(req: Request) {
+  if (!await rateLimit(req,"mcp",120,60)) return limited();
   const auth=await authenticatedToken(req);
   if(!auth) return json({jsonrpc:"2.0",error:{code:-32001,message:"Unauthorized"},id:null},401,{"www-authenticate":'Bearer resource_metadata="'+EDGE+'/.well-known/oauth-protected-resource"'});
   const body=await req.json();
@@ -304,7 +324,9 @@ async function mcp(req: Request) {
     const name=body.params?.name, args=body.params?.arguments||{};
     let result:any;
     if(name==="who_am_i"){
-      result={user_id:auth.user_id,access:"read-only"};\n      await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
+      result={user_id:auth.user_id,access:"read-only"};
+      await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
+      await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
     } else if(name==="list_my_shift_days"){
       const start=String(args.start_date||""),end=String(args.end_date||"");
       if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Geçersiz tarih aralığı."}]}});
@@ -312,11 +334,15 @@ async function mcp(req: Request) {
       if(!Number.isFinite(days)||days>365) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Tarih aralığı en fazla 366 gün olabilir."}]}});
       const {data,error}=await db.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,note,meal_allowance,attended,extra_shift_type,start_time,end_time,crosses_midnight,lunch_allowance,evening_allowance,night_allowance").eq("user_id",auth.user_id).gte("work_date",start).lte("work_date",end).order("work_date",{ascending:true}).limit(500);
       if(error) throw error;
-      result={records:data||[],count:(data||[]).length};\n      await audit("mcp_list_my_shift_days","success",auth.user_id,auth.client_id,{start_date:start,end_date:end,count:(data||[]).length});
+      result={records:data||[],count:(data||[]).length};
+      await audit("mcp_list_my_shift_days","success",auth.user_id,auth.client_id,{start_date:start,end_date:end,count:(data||[]).length});
+      await audit("mcp_list_my_shift_days","success",auth.user_id,auth.client_id,{start_date:start,end_date:end,count:(data||[]).length});
     } else if(name==="get_my_schedule_settings"){
       const {data,error}=await db.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes,payroll_end_day,work_period_start_day,work_period_end_day,meal_period_start_day,meal_period_end_day").eq("user_id",auth.user_id).maybeSingle();
       if(error) throw error;
-      result=data||{};\n      await audit("mcp_get_my_schedule_settings","success",auth.user_id,auth.client_id,{found:!!data});
+      result=data||{};
+      await audit("mcp_get_my_schedule_settings","success",auth.user_id,auth.client_id,{found:!!data});
+      await audit("mcp_get_my_schedule_settings","success",auth.user_id,auth.client_id,{found:!!data});
     } else {
       return json({jsonrpc:"2.0",id:body.id,error:{code:-32602,message:"Unknown tool"}});
     }
@@ -343,7 +369,9 @@ Deno.serve(async (req: Request) => {
     if(path==="oauth/authorize"&&req.method==="GET") return await authorize(req,url);
     if(path==="oauth/consent/details"&&req.method==="POST") return await consentDetails(req);
     if(path==="oauth/consent/approve"&&req.method==="POST") return await consentDecision(req,true);
-    if(path==="oauth/consent/deny"&&req.method==="POST") return await consentDecision(req,false);\n    if(path==="oauth/consent/connections"&&req.method==="POST") return await listConnections(req);\n    if(path==="oauth/consent/revoke-client"&&req.method==="POST") return await revokeConnection(req);
+    if(path==="oauth/consent/deny"&&req.method==="POST") return await consentDecision(req,false);
+    if(path==="oauth/consent/connections"&&req.method==="POST") return await listConnections(req);
+    if(path==="oauth/consent/revoke-client"&&req.method==="POST") return await revokeConnection(req);
     if(path==="oauth/token"&&req.method==="POST") return await tokenEndpoint(req);
     if(path==="oauth/revoke"&&req.method==="POST") return await revoke(req);
     if(path==="mcp"&&req.method==="POST") return await mcp(req);
