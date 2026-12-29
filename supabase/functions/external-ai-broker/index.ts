@@ -24,8 +24,11 @@ const readJsonBody = async (req: Request, maxBytes: number): Promise<{ data?: an
   if (declared > maxBytes) return { response: oauthError("request_too_large", 413) };
   const raw = await req.text();
   if (encoder.encode(raw).byteLength > maxBytes) return { response: oauthError("request_too_large", 413) };
-  try { return { data: JSON.parse(raw) }; }
-  catch { return { response: oauthError("invalid_json") }; }
+  try {
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object" || Array.isArray(data)) return { response: oauthError("invalid_request") };
+    return { data };
+  } catch { return { response: oauthError("invalid_json") }; }
 };
 const readFormBody = async (req: Request, maxBytes = 8192): Promise<{ data?: URLSearchParams; response?: Response }> => {
   const contentType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
