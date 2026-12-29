@@ -23,7 +23,7 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 
 - Dynamic Client Registration accepts only public clients with `token_endpoint_auth_method=none`, HTTPS redirect URIs, Authorization Code, and refresh token.
 - Authorization Code requires PKCE S256, exact registered redirect URI matching, state, a 10-minute pending request, and a 90-second one-time code.
-- Consent validates the Supabase session server-side, rejects admin accounts, requires confirmed email, and requires both current account acknowledgements for policy version `2026-12-27-v4`.
+- Consent validates the Supabase session server-side, rejects admin accounts, requires confirmed email, and requires both current account acknowledgements for policy version `2026-12-27-v5`.
 - Consent is explicit and displays the requesting client, callback URI, and allowed data categories.
 - Only SHA-256 hashes of authorization codes, access tokens, and refresh tokens are stored. Raw opaque credentials are returned only at issuance.
 - Access tokens expire in 15 minutes; refresh tokens expire in 30 days and rotate on use. Reuse of a revoked refresh token revokes the active token family.
@@ -51,7 +51,7 @@ GitHub Actions run `52582822589` completed successfully on the current feature b
 - Existing schedule-engine assertions passed.
 - `bash build.sh` passed and prepared the static output, including both OAuth pages.
 
-A further revision added per-request eligibility rechecks and made user revocation available regardless of consent eligibility. Its CI run is pending; do not treat the earlier green run as validating that latest revision.
+A further revision added per-request eligibility rechecks, made user revocation available regardless of consent eligibility, and aligned the required acknowledgement version with the app's current v5 gate. The next CI run validates that latest revision.
 
 These checks do not replace a real Supabase Edge Function deployment or end-to-end OAuth/MCP client test.
 
