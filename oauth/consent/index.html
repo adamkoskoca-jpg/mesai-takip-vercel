@@ -24,9 +24,9 @@ button:disabled{opacity:.5;cursor:wait}.allow{background:#0f766e;color:white}.de
 <dl><dt>Uygulama</dt><dd id="client">Yükleniyor…</dd><dt>Geri dönüş adresi</dt><dd id="redirect">—</dd><dt>Erişim</dt><dd id="scope">—</dd></dl>
 <div class="notice"><strong>Yalnızca okuma izni.</strong><br>Yalnızca kendi vardiya kayıtların ve vardiya ayarların. Kayıt ekleme, değiştirme, silme; başka kullanıcıların verileri; yedekler, finans, bildirimler ve yönetici verileri kapsam dışıdır. Mesai Takip parolan ve Supabase oturum anahtarların harici AI uygulamasına verilmez.</div>
 <div class="actions"><button class="deny" id="deny" disabled>Reddet</button><button class="allow" id="approve" disabled>İzin ver</button></div>
-<p id="status" role="status">Bağlantı isteği doğrulanıyor…</p>
+<p id="status" role="status">Bağlantı isteği doğrulanıyor…</p><p style="font-size:13px"><a href="https://mesaitakip.net.tr" target="_blank" rel="noopener">Mesai Takip'e giriş yap</a> (giriş yaptıktan sonra bu sayfayı yenile).</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async()=>{
  const URL="https://dtimfuvwzfuidyggnuxu.supabase.co";
