@@ -315,22 +315,20 @@ async function tokenEndpoint(req: Request) {
       await audit("refresh_denied_account_ineligible","denied",known.user_id,clientId,{});
       return oauthError("invalid_grant");
     }
-    const access=randomToken(), refresh=randomToken();
-    const accessHash=await hash(access), refreshHash=await hash(refresh);
+    const access=randomToken();
+    const accessHash=await hash(access);
     const now=Date.now();
-    const {data:rotation,error:rotationError}=await db.rpc("external_ai_rotate_refresh_token",{
-      p_old_hash:oldHash,p_client_id:clientId,p_access_hash:accessHash,p_refresh_hash:refreshHash,
+    const {data:refreshResult,error:refreshError}=await db.rpc("external_ai_persist_refresh_token",{
+      p_refresh_hash:oldHash,p_client_id:clientId,p_access_hash:accessHash,
       p_access_expires_at:new Date(now+15*60_000).toISOString(),
       p_refresh_expires_at:new Date(now+30*24*60*60_000).toISOString(),
     });
-    if(rotationError) throw rotationError;
-    const result=Array.isArray(rotation)?rotation[0]:rotation;
-    if(!result||result.outcome!=="rotated"){
-      if(result?.outcome==="replay") await audit("refresh_replay_detected","denied",known.user_id,clientId,{});
-      return oauthError("invalid_grant");
-    }
-    await audit("refresh_token_rotated","success",result.user_id,clientId,{});
-    return json({access_token:access,token_type:"Bearer",expires_in:900,refresh_token:refresh,scope:"mesai:read"});
+    if(refreshError) throw refreshError;
+    const result=Array.isArray(refreshResult)?refreshResult[0]:refreshResult;
+    if(!result||result.outcome!=="refreshed") return oauthError("invalid_grant");
+    await audit("refresh_token_persisted","success",result.user_id,clientId,{});
+    // Google Connected Apps requires the exact same refresh token on refresh.
+    return json({access_token:access,token_type:"Bearer",expires_in:900,refresh_token:old,scope:"mesai:read"});
   }
   return oauthError("unsupported_grant_type");
 }
