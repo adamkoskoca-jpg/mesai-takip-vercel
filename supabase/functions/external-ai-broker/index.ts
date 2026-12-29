@@ -423,7 +423,7 @@ async function mcp(req: Request) {
 
 Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
-  const url=new URL(req.url), path=url.pathname.split("/").slice(4).join("/");
+  const url=new URL(req.url); const marker="/external-ai-broker"; const markerAt=url.pathname.indexOf(marker); const rawPath=markerAt>=0?url.pathname.slice(markerAt+marker.length):url.pathname; const path=rawPath.startsWith("/")?rawPath.slice(1):rawPath;
   try{
     if(path===".well-known/oauth-authorization-server") return json({
       issuer:EDGE,authorization_endpoint:EDGE+"/oauth/authorize",token_endpoint:EDGE+"/oauth/token",
