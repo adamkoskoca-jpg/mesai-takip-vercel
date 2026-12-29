@@ -17,5 +17,3 @@ verify_jwt = false
 
 [functions.admin-dashboard]
 verify_jwt = false
-
-verify_jwt = false
