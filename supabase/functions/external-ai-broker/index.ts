@@ -56,14 +56,18 @@ const signedInUser = async (req: Request) => {
   if (error || !data.user) return null;
   return data.user;
 };
-const userFromRequest = async (req: Request) => {
-  const user = await signedInUser(req);
-  if (!user || !user.email_confirmed_at || user.app_metadata?.role === "admin") return null;
+const userIsEligible = async (userId: string) => {
+  const { data, error } = await db.auth.admin.getUserById(userId);
+  if (error || !data.user || !data.user.email_confirmed_at || data.user.app_metadata?.role === "admin") return false;
   const { data: acks, error: ackError } = await db.from("account_access_acknowledgements")
-    .select("purpose,notice_version").eq("user_id", user.id).eq("notice_version", "2026-12-27-v4");
+    .select("purpose,notice_version").eq("user_id", userId).eq("notice_version", "2026-12-27-v4");
   if (ackError) throw ackError;
   const purposes = new Set((acks || []).map((x: any) => x.purpose));
-  if (!purposes.has("privacy_notice") || !purposes.has("identity_email_use")) return null;
+  return purposes.has("privacy_notice") && purposes.has("identity_email_use");
+};
+const userFromRequest = async (req: Request) => {
+  const user = await signedInUser(req);
+  if (!user || !await userIsEligible(user.id)) return null;
   return user;
 };
 const clientById = async (clientId: string) => {
@@ -263,6 +267,12 @@ async function tokenEndpoint(req: Request) {
       .eq("token_hash",oldHash).eq("token_type","refresh").eq("client_id",clientId).maybeSingle();
     if(knownError) throw knownError;
     if(!known || new Date(known.expires_at).getTime()<=Date.now()) return oauthError("invalid_grant");
+    if(!await userIsEligible(known.user_id)){
+      await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
+        .eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
+      await audit("refresh_denied_account_ineligible","denied",known.user_id,clientId,{});
+      return oauthError("invalid_grant");
+    }
     if(known.revoked_at){
       await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
         .eq("family_id",known.family_id).eq("client_id",clientId).is("revoked_at",null);
@@ -310,6 +320,12 @@ async function authenticatedToken(req: Request) {
     .gt("expires_at",new Date().toISOString()).maybeSingle();
   if(error) throw error;
   if(!data) return null;
+  if(!await userIsEligible(data.user_id)){
+    await db.from("external_ai_oauth_tokens").update({revoked_at:new Date().toISOString()})
+      .eq("family_id",data.family_id).eq("client_id",data.client_id).is("revoked_at",null);
+    await audit("access_denied_account_ineligible","denied",data.user_id,data.client_id,{});
+    return null;
+  }
   await db.from("external_ai_oauth_tokens").update({last_used_at:new Date().toISOString()}).eq("token_hash",tokenHash);
   return data;
 }
