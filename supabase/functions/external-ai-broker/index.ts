@@ -26,6 +26,17 @@ const hash = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2,"0")).join("");
 };
+async function rateLimit(req: Request, bucket: string, limit: number, seconds: number) {
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const key = await hash(bucket + ":" + ip);
+  const { data, error } = await db.rpc("external_ai_consume_rate_limit", {
+    p_bucket_key: key, p_limit: limit, p_window_seconds: seconds,
+  });
+  if (error) throw error;
+  return data === true;
+}
+const limited = () => json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+
 const validHttps = (value: string) => {
   try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password && u.hash === ""; }
   catch { return false; }
@@ -288,7 +299,7 @@ Deno.serve(async (req: Request) => {
       resource:EDGE+"/mcp",authorization_servers:[EDGE],scopes_supported:["mesai:read"],bearer_methods_supported:["header"],
     });
     if(path==="oauth/register"&&req.method==="POST") return await registerClient(req);
-    if(path==="oauth/authorize"&&req.method==="GET") return await authorize(url);
+    if(path==="oauth/authorize"&&req.method==="GET") return await authorize(req,url);
     if(path==="oauth/consent/details"&&req.method==="POST") return await consentDetails(req);
     if(path==="oauth/consent/approve"&&req.method==="POST") return await consentDecision(req,true);
     if(path==="oauth/consent/deny"&&req.method==="POST") return await consentDecision(req,false);
