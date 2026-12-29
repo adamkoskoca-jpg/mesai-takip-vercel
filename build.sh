@@ -2,6 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIST="$ROOT/dist"
+if [[ -f "$ROOT/_headers" ]]; then cp "$ROOT/_headers" "$DIST/_headers" 2>/dev/null || true; fi
 if ! command -v node >/dev/null 2>&1; then echo "Node.js is required to run schedule tests." >&2; exit 1; fi
 node "$ROOT/tests/schedule-engine.test.js"
 for script in schedule-engine.js annual-leave.js leave-manager.js overtime-calculator.js income-expense.js leave-management.js app-navigation.js ai-assistant.js theme-overrides.js weekly-reminder.js notification-calendar.js backup-dashboard.js report-dashboard.js mesai-new.js; do
@@ -9,6 +10,7 @@ for script in schedule-engine.js annual-leave.js leave-manager.js overtime-calcu
 done
 rm -rf "$DIST"
 mkdir -p "$DIST"
+if [[ -f "$ROOT/_headers" ]]; then cp "$ROOT/_headers" "$DIST/_headers"; fi
 # Deploy the exact committed application, not a stale upstream snapshot.
 cp -a "$ROOT/assets" "$DIST/assets"
 for file in index.html yonetim.html privacy.html open-consent.html mesai-new.css mesai-new.js admin.html robots.txt sitemap.xml announcements.js ai-assistant.js annual-leave.js app-shell.js assistant-dashboard.js backup-dashboard.js calendar-extras.js csv-export.js dashboard-tools.js finance-dashboard.js home-dashboard.js income-expense.js leave-management.js app-navigation.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js notification-dashboard.js notification-calendar.js report-dashboard.js shift-dashboard.js shift-settings.js schedule-engine.js weekly-reminder.js theme-overrides.js; do
