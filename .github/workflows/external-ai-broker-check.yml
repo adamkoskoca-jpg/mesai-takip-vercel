@@ -44,7 +44,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY);"
-          for migration in supabase/migrations/20261229000200_external_ai_opaque_oauth.sql supabase/migrations/20261229000300_external_ai_rate_limits.sql supabase/migrations/20261229000400_external_ai_audit_logs.sql; do
+          for migration in supabase/migrations/20261229000200_external_ai_opaque_oauth.sql supabase/migrations/20261229000300_external_ai_rate_limits.sql supabase/migrations/20261229000400_external_ai_audit_logs.sql supabase/migrations/20261229000500_external_ai_atomic_refresh.sql; do
             psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
