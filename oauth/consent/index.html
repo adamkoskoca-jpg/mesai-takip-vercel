@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>Mesai Takip — Güvenli bağlantı izni</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}
+body{margin:0;background:#f5f7f8;color:#17212b;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(100%,480px);background:#fff;border:1px solid #e2e8ec;border-radius:20px;padding:26px;box-shadow:0 12px 36px #17212b12}
+h1{font-size:22px;margin:0 0 8px}p{line-height:1.55;color:#52616b}.muted{font-size:13px;color:#667780}
+.panel{background:#f7faf9;border:1px solid #e2e9e7;border-radius:13px;padding:14px;margin:18px 0}
+button{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
+.allow{background:#0f766e;color:#fff}.deny{background:#eef2f3;color:#24313a}button:disabled{opacity:.55;cursor:wait}
+#status{white-space:pre-wrap;font-size:14px;color:#9a3412}
+</style></head>
+<body><main>
+<h1>Mesai Takip bağlantı izni</h1>
+<p>Bir yapay zekâ uygulaması Mesai Takip hesabına bağlanmak istiyor. İzin vermeden önce isteyen uygulamayı ve erişim kapsamını kontrol et.</p>
+<section class="panel">
+<p><strong>İsteyen uygulama:</strong> <span id="client">Kontrol ediliyor…</span></p>
+<p><strong>İstenen kapsam:</strong> <span id="scopes">Kontrol ediliyor…</span></p>
+<p class="muted">İlk pilot yalnızca kendi vardiya kayıtlarını ve vardiya ayarlarını okur. Bu izin tek başına kayıt ekleme, değiştirme veya silme yetkisi vermez.</p>
+</section>
+<p id="status" role="status"></p>
+<button class="allow" id="approve" disabled>İzin ver ve bağlan</button>
+<button class="deny" id="deny" disabled>Reddet</button>
+<p class="muted">Bu sayfada Mesai Takip hesabın açık olmalı. Giriş yapmadıysan ana uygulamayı açıp giriş yaptıktan sonra bağlantı adımını yeniden başlat.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+  const SUPABASE_URL="https://dtimfuvwzfuidyggnuxu.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY="sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide";
+  const client=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  const authorizationId=new URLSearchParams(location.search).get("authorization_id");
+  const status=document.getElementById("status"), approve=document.getElementById("approve"), deny=document.getElementById("deny");
+  let busy=false;
+  function setBusy(value){busy=value;approve.disabled=value;deny.disabled=value;}
+  if(!authorizationId){status.textContent="Bağlantı isteği bulunamadı. Lütfen yapay zekâ uygulamasından yeniden bağlanmayı dene.";return;}
+  try{
+    const {data:userData,error:userError}=await client.auth.getUser();
+    if(userError||!userData.user){status.textContent="Önce Mesai Takip hesabına giriş yapmalısın. Ana uygulamaya giriş yaptıktan sonra bağlantıyı yeniden başlat.";return;}
+    const {data,error}=await client.auth.oauth.getAuthorizationDetails(authorizationId);
+    if(error||!data)throw error||new Error("Authorization details unavailable");
+    if(!("authorization_id" in data)&&data.redirect_url){location.assign(data.redirect_url);return;}
+    document.getElementById("client").textContent=data.client?.name||"Bilinmeyen uygulama";
+    const scope=(data.scope||"").trim();
+    document.getElementById("scopes").textContent=scope?scope.split(/\s+/).join(", "):"Uygulama erişimi";
+    approve.disabled=false;deny.disabled=false;
+    approve.addEventListener("click",async()=>{
+      if(busy)return;setBusy(true);status.textContent="İzin kaydediliyor…";
+      const result=await client.auth.oauth.approveAuthorization(authorizationId);
+      if(result.error){status.textContent="İzin verilemedi: "+result.error.message;setBusy(false);return;}
+      location.assign(result.data.redirect_url);
+    });
+    deny.addEventListener("click",async()=>{
+      if(busy)return;setBusy(true);status.textContent="İstek reddediliyor…";
+      const result=await client.auth.oauth.denyAuthorization(authorizationId);
+      if(result.error){status.textContent="İstek reddedilemedi: "+result.error.message;setBusy(false);return;}
+      location.assign(result.data.redirect_url);
+    });
+  }catch(_error){status.textContent="Güvenli bağlantı doğrulanamadı. İşlem durduruldu.";}
+})();
+</script></body></html>
