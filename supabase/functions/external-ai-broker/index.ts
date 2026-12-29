@@ -26,6 +26,12 @@ const hash = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2,"0")).join("");
 };
+async function audit(action: string, outcome: "success" | "denied" | "error", userId: string | null, clientId: string | null, metadata: Record<string,unknown> = {}) {
+  const { error } = await db.from("external_ai_audit_logs").insert({
+    action, outcome, user_id: userId, client_id: clientId, metadata,
+  });
+  if (error) throw error;
+}
 async function rateLimit(req: Request, bucket: string, limit: number, seconds: number) {
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   const key = await hash(bucket + ":" + ip);
@@ -193,7 +199,7 @@ async function tokenEndpoint(req: Request) {
       .gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
     if(error) throw error;
     if(!consumed||await pkceChallenge(verifier)!==consumed.code_challenge) return oauthError("invalid_grant");
-    return json(await issueTokens(clientId,consumed.user_id));
+    const issued=await issueTokens(clientId,consumed.user_id);\n    await audit("authorization_code_exchanged","success",consumed.user_id,clientId,{scope:"mesai:read"});\n    return json(issued);
   }
   if(grant==="refresh_token"){
     const old=p.get("refresh_token")||"", oldHash=await hash(old);
@@ -263,7 +269,7 @@ async function mcp(req: Request) {
     const name=body.params?.name, args=body.params?.arguments||{};
     let result:any;
     if(name==="who_am_i"){
-      result={user_id:auth.user_id,access:"read-only"};
+      result={user_id:auth.user_id,access:"read-only"};\n      await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
     } else if(name==="list_my_shift_days"){
       const start=String(args.start_date||""),end=String(args.end_date||"");
       if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Geçersiz tarih aralığı."}]}});
@@ -271,11 +277,11 @@ async function mcp(req: Request) {
       if(!Number.isFinite(days)||days>365) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Tarih aralığı en fazla 366 gün olabilir."}]}});
       const {data,error}=await db.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,note,meal_allowance,attended,extra_shift_type,start_time,end_time,crosses_midnight,lunch_allowance,evening_allowance,night_allowance").eq("user_id",auth.user_id).gte("work_date",start).lte("work_date",end).order("work_date",{ascending:true}).limit(500);
       if(error) throw error;
-      result={records:data||[],count:(data||[]).length};
+      result={records:data||[],count:(data||[]).length};\n      await audit("mcp_list_my_shift_days","success",auth.user_id,auth.client_id,{start_date:start,end_date:end,count:(data||[]).length});
     } else if(name==="get_my_schedule_settings"){
       const {data,error}=await db.from("user_settings").select("cycle_anchor_date,cycle_anchor_shift,payroll_start_day,monthly_target_hours,default_work_hours,schedule_model,schedule_pattern,schedule_start_date,day_shift_start,day_shift_end,night_shift_start,night_shift_end,schedule_workdays,schedule_break_minutes,payroll_end_day,work_period_start_day,work_period_end_day,meal_period_start_day,meal_period_end_day").eq("user_id",auth.user_id).maybeSingle();
       if(error) throw error;
-      result=data||{};
+      result=data||{};\n      await audit("mcp_get_my_schedule_settings","success",auth.user_id,auth.client_id,{found:!!data});
     } else {
       return json({jsonrpc:"2.0",id:body.id,error:{code:-32602,message:"Unknown tool"}});
     }
