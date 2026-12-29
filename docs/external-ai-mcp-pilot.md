@@ -74,3 +74,16 @@ These checks do not replace a real Supabase Edge Function deployment or end-to-e
 - Do not deploy to `mesaitakip.net.tr` or apply migrations to production until every blocker is resolved and the user explicitly approves activation.
 - Do not change the existing in-app Gemini assistant or its data/write approval workflow.
 - Initial external integration remains read-only. Any future write capability requires a separate design with preview, explicit confirmation, short-lived single-use nonce, idempotency, audit trail, and a separate approval.
+
+
+## Antigravity Android client compatibility (2026-12-29)
+
+The user's current client is Antigravity Mobile on Android. Google's current documentation distinguishes the mobile plugin marketplace from custom MCP configuration:
+
+- Antigravity Mobile's Settings > Manage plugins manages Marketplace integrations scoped to Remote or a paired Remote Control computer.
+- Manual installation of local plugin directories and local stdio MCP servers is managed through the desktop Antigravity App or Antigravity CLI.
+- The documented custom remote MCP setup flow (Plugins > Installed > MCP Servers > Add MCP Server > + Custom) is for the Antigravity App; the Knowledge Work layout hides MCP Servers until Settings > General > Interface Layout is changed to Software Engineering.
+- Therefore, do not ask the user to paste a server URL into the mobile Marketplace or Network Permissions screen. The mobile Marketplace's Network Permissions is not an MCP server registration form. If the user has no paired remote computer and no desktop/CLI access, direct custom MCP registration from the Android-only surface is not currently documented as supported.
+- Antigravity remote MCP servers must use Streamable HTTP. The broker's /mcp endpoint is designed for this transport and OAuth DCR/PKCE, but still requires deployment and real client interoperability testing before use.
+
+References: https://antigravity.google/docs/plugins/ and https://antigravity.google/docs/mcp/ .
