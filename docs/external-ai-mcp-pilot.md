@@ -27,9 +27,9 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 - Consent validates the Supabase session server-side, rejects admin accounts, requires confirmed email, and requires both current account acknowledgements for policy version `2026-12-27-v5`.
 - Consent is explicit and displays the requesting client, callback URI, and allowed data categories.
 - Only SHA-256 hashes of authorization codes, access tokens, and refresh tokens are stored. Raw opaque credentials are returned only at issuance.
-- Access tokens expire in 15 minutes; refresh tokens expire in 30 days and rotate on use. Reuse of a revoked refresh token revokes the active token family.
+- Access tokens expire in 15 minutes; refresh tokens expire in 30 days and rotate atomically in one database transaction. Concurrent reuse of a revoked refresh token revokes the complete active token family.
 - Revocation invalidates the token family.
-- Per-IP route rate limits use an atomic database function.
+- Atomic rate limits are applied by IP for unauthenticated routes and by account/client identity for authenticated operations, so spoofed forwarding headers cannot bypass authenticated quotas.
 - OAuth lifecycle and MCP read actions are recorded in a service-role-only audit table; shift contents and bearer credentials are never logged.
 - The signed-in account owner can revoke all tokens for a client from `/oauth/connections/`; this remains available even if the account no longer qualifies for a new OAuth consent.
 - The external client never receives a Supabase access token, refresh token, publishable key, service-role key, or database credential. Current email confirmation, admin status, and the same privacy acknowledgements are rechecked on every MCP request and refresh; ineligible accounts have their token family revoked.
@@ -45,14 +45,14 @@ The model cannot supply a user ID. Queries are always filtered by the user ID st
 
 ## Validation completed
 
-GitHub Actions run `52582822589` completed successfully on the current feature branch revision:
-- PostgreSQL 16 disposable database: all three migrations applied successfully.
-- Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed.
+The earlier baseline run `52582822589` passed. The latest branch revision includes atomic refresh replay tests and identity-based rate limits; its CI run is pending.
+- PostgreSQL 16 disposable database: all OAuth migrations applied successfully.
+- Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed. Latest pending CI additionally tests atomic refresh rotation, replay-family revocation, and refresh RPC grants.
 - `deno check` passed for the Edge Function.
 - Existing schedule-engine assertions passed.
 - `bash build.sh` passed and prepared the static output, including both OAuth pages.
 
-A further revision added per-request eligibility rechecks, made user revocation available regardless of consent eligibility, and aligned the required acknowledgement version with the app's current v5 gate. The next CI run validates that latest revision.
+A further revision added per-request eligibility rechecks, made user revocation available regardless of consent eligibility, aligned the required acknowledgement version with the app's current v5 gate, and added transaction-safe refresh rotation. The latest CI run validates that revision.
 
 These checks do not replace a real Supabase Edge Function deployment or end-to-end OAuth/MCP client test.
 
