@@ -13,3 +13,5 @@ alter table public.external_ai_audit_logs enable row level security;
 revoke all on public.external_ai_audit_logs from anon, authenticated;
 grant all on public.external_ai_audit_logs to service_role;
 comment on table public.external_ai_audit_logs is 'Metadata-only audit trail for external AI OAuth and MCP actions. Never store bearer tokens or shift payloads.';
+
+grant usage, select on sequence public.external_ai_audit_logs_id_seq to service_role;
