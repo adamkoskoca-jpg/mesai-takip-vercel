@@ -48,7 +48,7 @@ jobs:
             psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $block$
           BEGIN
             IF has_table_privilege('anon','public.external_ai_oauth_tokens','SELECT')
               OR has_table_privilege('authenticated','public.external_ai_oauth_tokens','SELECT') THEN
@@ -65,9 +65,9 @@ jobs:
               OR has_function_privilege('authenticated','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE') THEN
               RAISE EXCEPTION 'Rate-limit RPC is exposed to client roles';
             END IF;
-          END $;
+          END $block$;
           SET ROLE service_role;
-          DO $
+          DO $block$
           DECLARE first_call boolean; second_call boolean;
           BEGIN
             first_call := public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60);
@@ -75,7 +75,7 @@ jobs:
             IF NOT first_call OR second_call THEN
               RAISE EXCEPTION 'Atomic rate limit behavior is incorrect';
             END IF;
-          END $;
+          END $block$;
           RESET ROLE;
           SQL
       - name: Type-check opaque OAuth and MCP broker
