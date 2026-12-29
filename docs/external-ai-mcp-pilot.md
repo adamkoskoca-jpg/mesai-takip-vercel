@@ -15,7 +15,7 @@ Production branch and live Supabase project have not been changed. No migration 
 - `supabase/migrations/20261229000400_external_ai_audit_logs.sql`: metadata-only audit trail; no raw tokens or shift payloads are logged.
 - `oauth/connections/index.html`: signed-in account page to list and revoke external AI connections.
 - `supabase/config.toml`: external broker has gateway JWT verification disabled because the broker validates its own opaque bearer tokens and independently verifies the Supabase browser session on consent endpoints.
-- `build.sh`: copies the consent route to `dist/oauth/consent/index.html`.
+- `build.sh`: copies both consent and connected-app management routes to the static output.
 
 The earlier broad RLS experiment and legacy MCP placeholder were removed. No production RLS policy migration is included in this current implementation.
 
@@ -30,13 +30,13 @@ The earlier broad RLS experiment and legacy MCP placeholder were removed. No pro
 - Revocation invalidates the token family.
 - Per-IP route rate limits use an atomic database function.
 - OAuth lifecycle and MCP read actions are recorded in a service-role-only audit table; shift contents and bearer credentials are never logged.
-- The account owner can revoke all tokens for a client from `/oauth/connections/`.
-- The external client never receives a Supabase access token, refresh token, publishable key, service-role key, or database credential.
+- The signed-in account owner can revoke all tokens for a client from `/oauth/connections/`; this remains available even if the account no longer qualifies for a new OAuth consent.
+- The external client never receives a Supabase access token, refresh token, publishable key, service-role key, or database credential. Current email confirmation, admin status, and the same privacy acknowledgements are rechecked on every MCP request and refresh; ineligible accounts have their token family revoked.
 - The server-side service-role key is used only inside the Edge Function. The MCP endpoint has no generic SQL, table, RPC, Storage, Auth, admin, or write interface.
 
 ## MCP tools — read-only
 
-1. `who_am_i`: returns the connected account's user ID only.
+1. `who_am_i`: confirms the connection is active and read-only; it does not expose the internal user UUID.
 2. `list_my_shift_days(start_date, end_date)`: fixed field list, maximum 366-day inclusive range, maximum 500 records, user ID derived from the validated opaque token.
 3. `get_my_schedule_settings()`: fixed field list and token-derived user ID.
 
@@ -44,23 +44,25 @@ The model cannot supply a user ID. Queries are always filtered by the user ID st
 
 ## Validation completed
 
-GitHub Actions run `52580811144` completed successfully on the current feature branch:
+GitHub Actions run `52582822589` completed successfully on the current feature branch revision:
 - PostgreSQL 16 disposable database: all three migrations applied successfully.
 - Database assertions: OAuth token tables are not readable by `anon` or `authenticated`; service role has the required access; RLS is enabled; rate-limit RPC is not executable by client roles; atomic rate-limit first/second-call behavior passed.
 - `deno check` passed for the Edge Function.
 - Existing schedule-engine assertions passed.
 - `bash build.sh` passed and prepared the static output, including both OAuth pages.
 
+A further revision added per-request eligibility rechecks and made user revocation available regardless of consent eligibility. Its CI run is pending; do not treat the earlier green run as validating that latest revision.
+
 These checks do not replace a real Supabase Edge Function deployment or end-to-end OAuth/MCP client test.
 
 ## Remaining blockers before activation
 
-1. Run static type checking and linting with the Supabase/Deno toolchain.
-2. Apply both migrations to a disposable Supabase project and verify table grants, RLS bypass behavior for service role, rate-limit RPC permissions, and cleanup behavior.
-3. Run the static build and deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
-4. Run OAuth interoperability tests with at least one real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, refresh rotation/replay, revocation, and MCP initialize/tools calls.
-5. Test cross-user isolation, admin rejection, unconfirmed email, missing/outdated acknowledgements, expired codes, redirect mismatch, PKCE mismatch, rate limiting, malformed payloads, and Auth API credential-change attempts using the opaque token.
-6. Verify the connected-apps page lists grants and revokes all access/refresh tokens for the selected client.
+1. Complete the current revision CI run, including the PostgreSQL migration/permission tests, Deno check, schedule tests, and static build.
+2. Apply the migrations to a disposable Supabase project and verify grants, RLS, Auth admin checks, and account-eligibility revocation behavior.
+3. Deploy the Edge Function only to a disposable project with the required built-in Supabase secrets.
+4. Run OAuth interoperability tests with a real MCP client: DCR, metadata discovery, PKCE, consent, code exchange, refresh rotation/replay, revocation, and MCP initialize/tools calls.
+5. Test cross-user isolation, admin rejection, unconfirmed email, missing/outdated acknowledgements, expired codes, redirect mismatch, PKCE mismatch, rate limiting, malformed payloads, and that opaque tokens cannot call Auth account-management endpoints.
+6. Verify the connected-apps page lists grants and revokes all access/refresh tokens, including for an account that no longer qualifies for new consent.
 7. Confirm that the selected Gemini/Copilot client supports remote MCP and OAuth DCR in the user's region/account. Consumer app support must not be assumed.
 8. Obtain explicit approval before production migration, secret/config changes, or deployment.
 
