@@ -99,6 +99,9 @@
   function renderCalendar() {
     if (!panel) return;
     panel.querySelector("#mt-reminder-month").textContent = monthLabel(month);
+    const now = new Date();
+    const prevButton = panel.querySelector("#mt-reminder-prev");
+    prevButton.disabled = month.getFullYear() === now.getFullYear() && month.getMonth() <= now.getMonth();
     const grid = panel.querySelector("#mt-reminder-grid");
     grid.replaceChildren();
     DAYS.forEach(day => grid.appendChild(node("div", "mt-reminder-weekday", day)));
@@ -183,7 +186,7 @@
       if (event.target.value) {
         selectedDate = event.target.value;
         month = new Date(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)) - 1, 1);
-        renderCalendar();
+        loadMonth();
       }
     });
     panel.querySelector("#mt-reminder-save").addEventListener("click", async () => {
