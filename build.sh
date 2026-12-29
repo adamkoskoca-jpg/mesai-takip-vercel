@@ -14,6 +14,12 @@ cp -a "$ROOT/assets" "$DIST/assets"
 for file in index.html yonetim.html privacy.html open-consent.html mesai-new.css mesai-new.js admin.html robots.txt sitemap.xml announcements.js ai-assistant.js annual-leave.js app-shell.js assistant-dashboard.js backup-dashboard.js calendar-extras.js csv-export.js dashboard-tools.js finance-dashboard.js home-dashboard.js income-expense.js leave-management.js app-navigation.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js notification-dashboard.js notification-calendar.js report-dashboard.js shift-dashboard.js shift-settings.js schedule-engine.js weekly-reminder.js theme-overrides.js; do
   if [[ -f "$ROOT/$file" ]]; then cp "$ROOT/$file" "$DIST/$file"; fi
 done
+# Include the external-agent OAuth consent route in the static Pages output.
+if [[ -f "$ROOT/oauth/consent/index.html" ]]; then
+  mkdir -p "$DIST/oauth/consent"
+  cp "$ROOT/oauth/consent/index.html" "$DIST/oauth/consent/index.html"
+fi
+if [[ ! -f "$DIST/oauth/consent/index.html" ]]; then echo "OAuth consent route is missing from dist/oauth/consent/index.html" >&2; exit 1; fi
 if [[ ! -f "$DIST/open-consent.html" ]]; then echo "Required consent notice is missing from dist/open-consent.html" >&2; exit 1; fi
 python3 - "$DIST" <<'PY'
 from pathlib import Path
