@@ -1,6 +1,6 @@
 # External AI connection (MCP) — pilot preparation
 
-Status: code prepared on an isolated feature branch only. Not deployed. Production OAuth settings, RLS policies, signing keys, accounts, records, and the existing in-app Gemini assistant have not been changed.
+Status: isolated feature branch only. Not deployed. Production OAuth settings, RLS policies, signing keys, accounts, records, and the existing in-app Gemini assistant have not been changed.
 
 ## Implemented in this branch
 - `supabase/functions/mcp/index.ts`: authenticated Streamable HTTP MCP endpoint using Supabase OAuth middleware.
@@ -10,19 +10,40 @@ Status: code prepared on an isolated feature branch only. Not deployed. Producti
 - Read-only tools: `who_am_i`, `list_my_shift_days`, and `get_my_schedule_settings`.
 - Shift reads require a date range of at most 366 days and explicitly filter by the authenticated user ID.
 
+## OAuth token isolation migration — prepared, not applied
+File: `supabase/migrations/20261229000100_external_ai_client_isolation.sql`
+
+The migration implements a default-deny allowlist in the non-API `private` schema:
+- An OAuth client receives no database access until a `client_id + user_id` pair is explicitly enabled in `private.external_ai_client_allowlist`.
+- An approved client can read only that user's `shift_days` and `user_settings` rows.
+- OAuth-issued tokens cannot insert, update, or delete rows in any existing RLS-enabled public table.
+- Restrictive policies are ANDed with existing policies, so an administrator's broad SELECT policies cannot widen the external client's access.
+- Administrator accounts are rejected by the read allowlist.
+- Three SECURITY DEFINER administrator RPCs explicitly reject OAuth-issued tokens.
+- The allowlist defaults to disabled and is not exposed through the public Data API.
+
+Normal app sessions without a `client_id` claim retain the existing RLS policy behavior. The migration has only been committed to this feature branch; it has not been run against production or any live database.
+
 ## Security decisions
 - The MCP function uses `withSupabase({ auth: "user" })`; database calls run under the signed-in user's RLS identity.
 - It does not use the service-role key and exposes no SQL, arbitrary table, admin, or RPC tools.
-- The shift query explicitly filters `user_id` even though RLS is enabled. This is deliberate because the existing database also has an admin SELECT policy on `shift_days`; relying on RLS alone could return other users' rows for an administrator account.
+- The shift query explicitly filters `user_id` even though RLS is enabled. This is deliberate because the existing database also has an admin SELECT policy on `shift_days`.
 - No write or delete tools exist in the pilot.
-- The consent page displays the requesting client and scopes before allowing or denying access.
+- OAuth scopes such as `openid`, `email`, and `profile` do not limit database table access. Database access is limited separately through RLS and the client allowlist.
+- The initial allowlist has no approved client entries. A client must be reviewed and explicitly enabled per user after registration; do not pre-approve unknown dynamic client IDs.
 
 ## Mandatory pre-activation security gates
-1. Verify the project's active JWT signing algorithm is asymmetric (ES256 or RS256). Supabase's `withSupabase` MCP middleware rejects legacy HS256 user tokens.
-2. Enable Supabase Auth OAuth 2.1 and Dynamic Client Registration only after the authorization consent route is live and tested. These production Auth settings are not enabled by this branch.
-3. Review all exposed Data API tables and RPC functions for OAuth client access. The security advisor flags three SECURITY DEFINER admin RPC functions as executable by the authenticated role; inspection confirmed each checks `public.is_admin()` before returning data. This is not an unauthenticated data leak, but an administrator's OAuth token could still invoke them directly. OAuth access tokens can be used against Supabase APIs, not only through MCP tools. Before connecting an administrator account, add and test client_id/scope restrictions or otherwise ensure the external client cannot invoke unrelated tables or privileged RPCs.
-4. Test the consent flow, token issuance, token refresh, RLS, account-approval gate, and cross-user isolation in a non-production environment.
-5. Confirm the external AI client supports remote Streamable HTTP MCP and OAuth 2.1 dynamic registration. A personal Google or Hotmail account alone does not guarantee availability in the consumer Gemini or Copilot mobile apps.
+1. Verify the project's active JWT signing algorithm is asymmetric (ES256 or RS256). Supabase's MCP middleware requires asymmetric signing keys; the project's current active algorithm has not yet been verified.
+2. Verify the OAuth 2.1 server and Dynamic Client Registration behavior for this project. Do not enable production OAuth settings until the consent route and database isolation have been tested in a non-production environment.
+3. Apply the migration in a disposable/non-production database and verify:
+   - direct user sessions still retain existing behavior;
+   - unapproved OAuth client IDs cannot read any public table;
+   - approved client/user pairs can read only their own `shift_days` and `user_settings`;
+   - administrator OAuth tokens cannot read shift data or call the three admin overview RPCs;
+   - all OAuth insert/update/delete attempts are denied;
+   - account-approval restrictive policies continue to apply.
+4. Test consent, token issuance, token refresh, revocation, and cross-user isolation with a real MCP client.
+5. Confirm the selected external AI client supports remote Streamable HTTP MCP and OAuth 2.1 dynamic registration. A personal Google or Hotmail account alone does not guarantee availability in the consumer Gemini or Copilot mobile apps.
 
 ## Future write phase — disabled
 - First return a preview only.
@@ -31,5 +52,5 @@ Status: code prepared on an isolated feature branch only. Not deployed. Producti
 - No delete tool in the initial integration. Any later edit/delete capability requires separate explicit approval and audit logging.
 
 ## Production safety
-- Do not deploy this branch or change production OAuth settings, JWT signing keys, RLS policies, existing Edge Functions, frontend, or Cloudflare configuration until all mandatory gates pass.
+- Do not deploy this branch or apply the migration/change production OAuth settings, JWT signing keys, RLS policies, existing Edge Functions, frontend, or Cloudflare configuration until all mandatory gates pass and the user explicitly approves production activation.
 - Preserve all existing accounts, records, business rules, notifications, backup features, and the in-app Gemini assistant.
