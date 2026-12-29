@@ -256,11 +256,16 @@ async function tokenEndpoint(req: Request) {
     if(resource && resource!==EDGE+"/mcp") return oauthError("invalid_target");
     if(verifier.length<43||verifier.length>128||!client.redirect_uris.includes(redirect)) return oauthError("invalid_grant");
     const codeHash=await hash(code);
+    const {data:candidate,error:candidateError}=await db.from("external_ai_oauth_codes").select("*")
+      .eq("code_hash",codeHash).eq("client_id",clientId).eq("redirect_uri",redirect).is("used_at",null)
+      .gt("expires_at",new Date().toISOString()).maybeSingle();
+    if(candidateError) throw candidateError;
+    if(!candidate||await pkceChallenge(verifier)!==candidate.code_challenge) return oauthError("invalid_grant");
     const {data:consumed,error}=await db.from("external_ai_oauth_codes").update({used_at:new Date().toISOString()})
       .eq("code_hash",codeHash).eq("client_id",clientId).eq("redirect_uri",redirect).is("used_at",null)
       .gt("expires_at",new Date().toISOString()).select("*").maybeSingle();
     if(error) throw error;
-    if(!consumed||await pkceChallenge(verifier)!==consumed.code_challenge) return oauthError("invalid_grant");
+    if(!consumed) return oauthError("invalid_grant");
     const issued=await issueTokens(clientId,consumed.user_id);
     await audit("authorization_code_exchanged","success",consumed.user_id,clientId,{scope:"mesai:read"});
     return json(issued);
