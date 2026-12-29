@@ -70,7 +70,7 @@ const clientById = async (clientId: string) => {
 };
 const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const pkceChallenge = async (verifier: string) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
-const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z")) && new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
+const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z")) && new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
 
 async function registerClient(req: Request) {
   if (!await rateLimit(req,"register",10,3600)) return limited();
@@ -334,7 +334,7 @@ async function mcp(req: Request) {
       await audit("mcp_who_am_i","success",auth.user_id,auth.client_id,{});
     } else if(name==="list_my_shift_days"){
       const start=String(args.start_date||""),end=String(args.end_date||"");
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Geçersiz tarih aralığı."}]}});
+      if(!validDate(start)||!validDate(end)||start>end) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Geçersiz tarih aralığı."}]}});
       const days=(Date.parse(end+"T00:00:00Z")-Date.parse(start+"T00:00:00Z"))/86400000;
       if(!Number.isFinite(days)||days>365) return json({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:"Tarih aralığı en fazla 366 gün olabilir."}]}});
       const {data,error}=await db.from("shift_days").select("work_date,shift_type,work_duration_hours,extra_shift_hours,note,meal_allowance,attended,extra_shift_type,start_time,end_time,crosses_midnight,lunch_allowance,evening_allowance,night_allowance").eq("user_id",auth.user_id).gte("work_date",start).lte("work_date",end).order("work_date",{ascending:true}).limit(500);
