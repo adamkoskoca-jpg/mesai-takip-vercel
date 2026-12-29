@@ -96,3 +96,8 @@ A free, separate Supabase project `mesai-takip-mcp-test` (Frankfurt; ref `wgdvmo
 The Edge Function was deployed to this test project only. Initial discovery requests exposed a route-path parsing defect; the handler was corrected to robustly strip the function slug, committed as `24b1021c3998c57fbe63a7209772ce5d26ee18ed`, and redeployed as function version 2. Both OAuth authorization-server metadata and protected-resource metadata now return valid JSON from the isolated endpoint.
 
 Still not completed: DCR POST, PKCE authorization/consent, code exchange, refresh/revocation, authenticated MCP tool calls, cross-user isolation with synthetic Auth users, and Joey MCP Client Lite interoperability. The static consent/connection pages are not deployed to the live site because that would require a production Pages release. Do not provide the test endpoint to the user as a ready-to-connect server until these remaining checks and client compatibility are complete.
+
+
+### Native MCP client redirect compatibility
+
+Dynamic client registration accepts HTTPS redirect URIs and native-app loopback HTTP redirect URIs restricted to `localhost`, `127.0.0.1`, and `[::1]`. All redirects remain matched exactly against the registered URI at authorization time. Arbitrary HTTP hosts and non-HTTP(S) custom schemes remain rejected. This supports common desktop/mobile native OAuth callback patterns without opening arbitrary redirect destinations.
