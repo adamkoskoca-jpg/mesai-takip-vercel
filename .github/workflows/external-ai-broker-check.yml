@@ -67,8 +67,15 @@ jobs:
             END IF;
           END $;
           SET ROLE service_role;
-          SELECT public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60);
-          SELECT CASE WHEN public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60) THEN 1/0 ELSE 1 END;
+          DO $
+          DECLARE first_call boolean; second_call boolean;
+          BEGIN
+            first_call := public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60);
+            second_call := public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60);
+            IF NOT first_call OR second_call THEN
+              RAISE EXCEPTION 'Atomic rate limit behavior is incorrect';
+            END IF;
+          END $;
           RESET ROLE;
           SQL
       - name: Type-check opaque OAuth and MCP broker
