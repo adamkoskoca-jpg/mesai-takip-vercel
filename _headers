@@ -1,0 +1,13 @@
+/oauth/consent/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src https://dtimfuvwzfuidyggnuxu.supabase.co; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+
+/oauth/connections/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src https://dtimfuvwzfuidyggnuxu.supabase.co; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
