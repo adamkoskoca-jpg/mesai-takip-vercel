@@ -841,7 +841,7 @@
 
     const cloudCard = el("section", "mt-card mt-backup-card mt-backup-download-card");
     cloudCard.appendChild(el("h3", "", "Otomatik bulut yedeği"));
-    cloudCard.appendChild(el("p", "mt-backup-text", "Hesabını açtığında günde bir kez verilerin özel Supabase deposuna otomatik yedeklenir. Son 30 günlük günlük yedek saklanır; diğer kullanıcılar erişemez."));
+    cloudCard.appendChild(el("p", "mt-backup-text", "Sunucu her gün saat 05:00’te (Türkiye saati) tüm hesap verilerini özel Supabase deposuna otomatik yedekler. Son 30 günlük yedek saklanır; diğer kullanıcılar erişemez."));
     cloudBackupStatusEl = el("p", "mt-backup-status", "Otomatik yedekleme bağlantı bekliyor…");
     cloudCard.appendChild(cloudBackupStatusEl);
 
