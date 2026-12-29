@@ -252,9 +252,36 @@ status.textContent='Bu cihaz bildirimlere kaydedildi. Vardiyandan 1 gün önce h
 finally{btn.disabled=false;btn.textContent='Bu cihazda bildirimleri etkinleştir';}
 };
 }
+const AI_VOICE_PREF_KEY='mesai-ai-voice-preference-v1';
+function getAIVoicePreference(){
+ try{const value=localStorage.getItem(AI_VOICE_PREF_KEY);return value==='male'?'male':'female';}catch(_){return 'female';}
+}
+function setAIVoicePreference(value){
+ const clean=value==='male'?'male':'female';
+ try{localStorage.setItem(AI_VOICE_PREF_KEY,clean);}catch(_){}
+ return clean;
+}
+function getTurkishAIVoice(gender){
+ if(!('speechSynthesis' in window))return null;
+ const voices=window.speechSynthesis.getVoices()||[];
+ const tr=voices.filter(v=>/^tr([_-]|$)/i.test(String(v.lang||'')));
+ if(!tr.length)return null;
+ const pattern=gender==='male'?/(male|man|erkek|murat|ahmet|mehmet)/i:/(female|woman|kadın|filiz|yelda|emel|aylin)/i;
+ return tr.find(v=>pattern.test(String(v.name||'')+' '+String(v.voiceURI||'')))||tr.find(v=>v.default)||tr[0];
+}
 function setupAIVoice(){
  const mic=$('#aiMic'),input=$('#aiInput');
  if(!mic||!input)return;
+ const head=$('#aiPanel .assistant-head'),close=$('#aiClose');
+ if(head&&close&&!$('#aiVoiceChoice')){
+  const choice=document.createElement('select');choice.id='aiVoiceChoice';choice.setAttribute('aria-label','Asistan sesi');
+  choice.innerHTML='<option value="female">Kadın sesi</option><option value="male">Erkek sesi</option>';
+  choice.value=getAIVoicePreference();
+  choice.style.cssText='max-width:112px;min-width:94px;height:36px;margin-left:auto;margin-right:10px;padding:0 7px;border:1px solid #ffffff88;border-radius:9px;background:#ffffff18;color:#fff;font:600 12px system-ui;flex:0 0 auto';
+  choice.addEventListener('change',()=>{setAIVoicePreference(choice.value);speakAI(choice.value==='male'?'Merhaba, ben Mesai Takip asistanın. Nasıl yardımcı olayım?':'Merhaba, ben Mesai Takip asistanın. Nasıl yardımcı olayım?');});
+  head.insertBefore(choice,close);
+  if('speechSynthesis' in window)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{getTurkishAIVoice(getAIVoicePreference());});
+ }
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Recognition){mic.disabled=true;mic.title='Bu tarayıcı sesli yazmayı desteklemiyor. Chrome veya desteklenen bir tarayıcı kullanabilirsin.';mic.style.opacity='.5';return;}
  const recognition=new Recognition();recognition.lang='tr-TR';recognition.interimResults=false;recognition.maxAlternatives=1;
@@ -265,7 +292,12 @@ function setupAIVoice(){
 }
 function speakAI(text){
  if(!('speechSynthesis' in window))return toast('Bu cihaz sesli okumayı desteklemiyor.');
- window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||''));u.lang='tr-TR';u.rate=1;window.speechSynthesis.speak(u);
+ const gender=getAIVoicePreference(),voices=window.speechSynthesis;
+ voices.cancel();
+ const u=new SpeechSynthesisUtterance(String(text||''));
+ u.lang='tr-TR';u.rate=0.96;u.pitch=gender==='male'?0.92:1.08;u.volume=1;
+ const voice=getTurkishAIVoice(gender);if(voice)u.voice=voice;
+ voices.speak(u);
 }
 async function sendAI(e){
  e.preventDefault();if(!state.aiConsent)return toast('Gemini iznin bulunmuyor. Ayarlar bölümünden izin verebilirsin.');
