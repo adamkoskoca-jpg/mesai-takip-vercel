@@ -343,6 +343,7 @@ async function mcp(req: Request) {
   if (!await rateLimit(req,"mcp",120,60)) return limited();
   const auth=await authenticatedToken(req);
   if(!auth) return json({jsonrpc:"2.0",error:{code:-32001,message:"Unauthorized"},id:null},401,{"www-authenticate":'Bearer resource_metadata="'+EDGE+'/.well-known/oauth-protected-resource"'});
+  if (!await rateLimit(req,"mcp-user",120,60,auth.user_id+":"+auth.client_id)) return limited();
   const body=await req.json();
   if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string") return json({jsonrpc:"2.0",error:{code:-32600,message:"Invalid Request"},id:body?.id??null},400);
   if(body.method==="notifications/initialized"||body.method==="notifications/cancelled") return new Response(null,{status:202,headers:cors});
