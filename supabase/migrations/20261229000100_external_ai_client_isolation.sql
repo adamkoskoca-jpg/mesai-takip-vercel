@@ -258,3 +258,42 @@ $function$;
 
 comment on table private.external_ai_client_allowlist is
   'Manual allowlist for external AI OAuth clients. Empty/disabled by default; only own shift_days and user_settings may be read.';
+
+
+-- Called only after the user explicitly presses the OAuth consent button.
+-- It grants this user and this exact OAuth client ID read access to the two
+-- approved tables. It cannot approve another user's account or an admin account.
+create or replace function public.approve_external_ai_client(p_client_id text)
+returns void
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+begin
+  if auth.uid() is null then
+    raise exception 'authentication_required' using errcode = '42501';
+  end if;
+  if auth.jwt() ->> 'client_id' is not null then
+    raise exception 'oauth_token_cannot_grant_oauth_access' using errcode = '42501';
+  end if;
+  if coalesce(public.is_admin(), false) then
+    raise exception 'administrator_accounts_are_not_supported' using errcode = '42501';
+  end if;
+  if p_client_id is null or p_client_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception 'invalid_oauth_client_id' using errcode = '22023';
+  end if;
+
+  insert into private.external_ai_client_allowlist
+    (client_id, user_id, enabled, read_tables, approved_at, approved_by)
+  values
+    (p_client_id, auth.uid(), true, array['shift_days', 'user_settings']::text[], now(), auth.uid())
+  on conflict (client_id, user_id) do update
+    set enabled = true,
+        read_tables = array['shift_days', 'user_settings']::text[],
+        approved_at = now(),
+        approved_by = auth.uid();
+end;
+$function$;
+
+revoke all on function public.approve_external_ai_client(text) from public, anon;
+grant execute on function public.approve_external_ai_client(text) to authenticated;
