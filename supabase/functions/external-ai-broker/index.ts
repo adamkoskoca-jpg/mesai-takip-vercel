@@ -70,6 +70,7 @@ const clientById = async (clientId: string) => {
 };
 const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const pkceChallenge = async (verifier: string) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
+const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+"T00:00:00Z")) && new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
 
 async function registerClient(req: Request) {
   if (!await rateLimit(req,"register",10,3600)) return limited();
