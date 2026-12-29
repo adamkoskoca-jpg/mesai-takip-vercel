@@ -83,10 +83,11 @@ function cleanAction(raw: any) {
     return { type, payload: { id:p.id } };
   }
   if (type === "work_rule_update") {
-    const allowed = ["weeklyHours","monthlyTargetHours","payrollStartDay","breakMinutes","salaryType","monthlySalary","hourlyDivisor","divisorMode","overtimeRate","contractExtraRate","averagingEnabled","averagingMonths","sector","nightStart","nightEnd","nightLimit","nightException","monthlyThresholdEnabled","monthlyThresholdHours"];
+    const allowed = ["weeklyHours","monthlyTargetHours","payrollStartDay","breakMinutes","salaryType","monthlySalary","hourlyDivisor","divisorMode","overtimeRate","contractExtraRate","averagingEnabled","averagingMonths","sector","nightStart","nightEnd","nightLimit","nightException","monthlyThresholdEnabled","monthlyThresholdHours","assistantMemory"];
     const patch: Record<string, unknown> = {};
     for (const key of allowed) if (Object.prototype.hasOwnProperty.call(p,key)) patch[key] = p[key];
     if (!Object.keys(patch).length) return null;
+    if (patch.assistantMemory !== undefined && (typeof patch.assistantMemory !== "string" || patch.assistantMemory.length > 3500)) return null;
     if (patch.weeklyHours !== undefined && !validNumber(patch.weeklyHours,1,90)) return null;
     if (patch.monthlyTargetHours !== undefined && !validNumber(patch.monthlyTargetHours,0,744)) return null;
     if (patch.payrollStartDay !== undefined && !validNumber(patch.payrollStartDay,1,28)) return null;
@@ -300,6 +301,7 @@ Deno.serve(async (req: Request) => {
       today_istanbul: today,
       user_settings: settingsR.data || {},
       work_rule_profile: rulesR.data?.profile || {},
+      legal_knowledge: LEGAL_KNOWLEDGE,
       shift_records: shiftsR.data || [],
       leave_records: leavesR.data || [],
       income_expense_records: moneyR.data || [],

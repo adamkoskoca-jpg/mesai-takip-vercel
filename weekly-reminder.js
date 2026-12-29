@@ -206,7 +206,7 @@
             button.setAttribute("aria-pressed", "true");
             try {
               await ensurePush();
-              status.textContent = "Kaydedildi. Bu vardiyadan bir gün önce saat 09.00'da telefonuna “Bugün vardiyanız var” bildirimi gelecek.";
+              status.textContent = "Ek takvim hatırlatması kaydedildi. Otomatik vardiya ve yıllık izin hatırlatmaları da açık.";
             } catch (pushError) {
               status.textContent = "Gün kaydedildi; bildirim kurulamadı: " + pushError.message;
             }
@@ -225,7 +225,7 @@
     if (mounted || !document.body || document.getElementById(BOX_ID)) return;
     const anchor = findAnchor();
     if (!anchor) return;
-    anchor.textContent = "Haftalık takvimde işaretlediğin vardiya için bir gün önce saat 09.00’da telefonuna bildirim gönderilir.";
+    anchor.textContent = "Bildirimleri açtığında kayıtlı vardiya düzenine göre bir gün önce saat 09.00’da “Yarın vardiyan var” bildirimi gelir. Yıllık iznin başlamadan bir gün önce de ayrıca hatırlatılırsın. Takvimden ek hatırlatma günü de seçebilirsin.";
     const nativeCard = anchor.closest("section");
     const nativeTitle = nativeCard && nativeCard.querySelector("h2");
     if (nativeTitle) nativeTitle.textContent = "Bildirim Yönetimi";
