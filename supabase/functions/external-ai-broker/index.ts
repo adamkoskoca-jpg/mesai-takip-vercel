@@ -34,7 +34,7 @@ async function audit(action: string, outcome: "success" | "denied" | "error", us
 }
 async function rateLimit(req: Request, bucket: string, limit: number, seconds: number, subject = "") {
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  const key = await hash(bucket + ":" + ip + ":" + subject);
+  const key = await hash(bucket + ":" + (subject || ip));
   const { data, error } = await db.rpc("external_ai_consume_rate_limit", {
     p_bucket_key: key, p_limit: limit, p_window_seconds: seconds,
   });
