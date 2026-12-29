@@ -17,3 +17,7 @@ verify_jwt = false
 
 [functions.admin-dashboard]
 verify_jwt = false
+
+# OAuth discovery is handled by MCP middleware; bearer tokens are validated there.
+[functions.mcp]
+verify_jwt = false
