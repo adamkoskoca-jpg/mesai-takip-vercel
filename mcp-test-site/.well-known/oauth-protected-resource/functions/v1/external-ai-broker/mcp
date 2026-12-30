@@ -1,0 +1,12 @@
+{
+  "resource": "https://wgdvmozuxupsiuzjhdwk.supabase.co/functions/v1/external-ai-broker/mcp",
+  "authorization_servers": [
+    "https://mcp-test.mesaitakip.net.tr"
+  ],
+  "scopes_supported": [
+    "mesai:read"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ]
+}
