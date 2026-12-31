@@ -73,6 +73,21 @@ const dateMatches = (text: string, todayValue?: string) => {
   }
   return found;
 };
+function parseTimeRange(question: string, context: any) {
+  const clean = question.replace(/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})\b/g, " ");
+  const matches = [...clean.matchAll(/\b(\d{1,2})[:.](\d{2})\b/g)];
+  if (matches.length < 2) return null;
+  const sh = Number(matches[0][1]), sm = Number(matches[0][2]);
+  const eh = Number(matches[1][1]), em = Number(matches[1][2]);
+  if (sh > 23 || eh > 23 || sm > 59 || em > 59) return null;
+  const start = sh * 60 + sm, end = eh * 60 + em;
+  const elapsed = (end - start + 1440) % 1440;
+  if (elapsed <= 0 || elapsed > 20 * 60) return null;
+  const configured = Number(context?.user_settings?.schedule_break_minutes ?? 60);
+  const breakMinutes = Number.isFinite(configured) && configured >= 0 && configured <= 240 ? configured : 60;
+  const time = (h:number,m:number) => String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+  return {start_time:time(sh,sm),end_time:time(eh,em),crosses_midnight:end<=start,elapsed_minutes:elapsed,break_minutes,work_duration_hours:Math.round(Math.max(0,elapsed-breakMinutes)/60*100)/100};
+}
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s + "T00:00:00Z")) && new Date(s + "T00:00:00Z").toISOString().slice(0,10) === s;
 const moneyFrom = (text: string) => {
   const withoutDates = text.replace(/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})\b/g, " ");
@@ -100,6 +115,13 @@ function payPeriodFor(date: string, preference: any, settings: any) {
 
 function selectedRange(context: any, question: string) {
   const today = String(context?.today_istanbul || new Date().toISOString().slice(0,10));
+  const monthNames = ["ocak","subat","mart","nisan","mayis","haziran","temmuz","agustos","eylul","ekim","kasim","aralik"];
+  const explicitMonth = fold(question).match(/\b(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)\s+(20\d{2})\b/);
+  if (explicitMonth) {
+    const month = monthNames.indexOf(explicitMonth[1]);
+    const year = Number(explicitMonth[2]);
+    return { start: new Date(Date.UTC(year, month, 1)).toISOString().slice(0,10), end: new Date(Date.UTC(year, month + 1, 0)).toISOString().slice(0,10) };
+  }
   if (fold(question).includes("bu ay")) {
     const d = new Date(today + "T00:00:00Z");
     return { start: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString().slice(0,10), end: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).toISOString().slice(0,10) };
@@ -110,27 +132,27 @@ function selectedRange(context: any, question: string) {
 }
 
 function auditText(audit: any) {
-  const out: string[] = ["Kayıt denetimi — ön inceleme"];
-  const weeks = audit?.weekly_work_review || [];
+  const out: string[] = ["Genel sistem ve kayıt kontrolü — ön inceleme"];
+  if (!audit) return "Kontrol verileri alınamadı. Lütfen tekrar deneyin.";
+  out.push("\nKayıt özeti: " + Number(audit.shift_record_count || 0) + " vardiya, " + Number(audit.confirmed_attendance_count || 0) + " işe gidildi teyidi, " + Number(audit.leave_record_count || 0) + " izin ve " + Number(audit.finance_record_count || 0) + " gelir/gider kaydı bulundu.");
+  if (!audit.user_settings_configured) out.push("\nKontrol: Kişisel vardiya/hesaplama ayarları bulunamadı veya varsayılanlar kullanılıyor. Ayarlar bölümünden döngü, başlangıç tarihi ve hedef saati doğrulayın.");
+  if (!audit.work_rule_profile_configured) out.push("\nKontrol: Ayrıntılı çalışma kuralı profili kayıtlı değil. Haftalık sözleşme süresi, mola ve varsa denkleştirme bilgileri eksik olabilir.");
+  const weeks = audit.weekly_work_review || [];
   const flags = weeks.filter((w: any) => Number(w.hours_over_45 || 0) > 0 || Number(w.contract_hours_overrun || 0) > 0);
   if (flags.length) {
-    out.push("\nHaftalık çalışma:");
-    for (const w of flags.slice(-8)) {
-      out.push("• " + w.week_start + "–" + w.week_end + ": " + w.recorded_hours + " saat kayıtlı; sözleşme üstü " + w.contract_hours_overrun + " saat, 45 saat üstü " + w.hours_over_45 + " saat. " + (w.legal_overtime_status || ""));
-    }
-  } else out.push("\nTamamlanmış haftalarda kayıtlı 45 saat aşımı tespit edilmedi.");
-  const unconfirmed = audit?.attendance_needs_confirmation || [];
+    out.push("\nHaftalık çalışma ön kontrolü:");
+    for (const w of flags.slice(-8)) out.push("• " + w.week_start + "–" + w.week_end + ": " + w.recorded_hours + " saat kayıtlı; sözleşme üstü " + w.contract_hours_overrun + " saat, 45 saat üstü " + w.hours_over_45 + " saat. " + (w.legal_overtime_status || ""));
+  } else out.push("\nİşe gidildiği işaretli tamamlanmış haftalarda kayıtlı 45 saat aşımı görünmüyor.");
+  const unconfirmed = audit.attendance_needs_confirmation || [];
   if (unconfirmed.length) out.push("\nKatılım teyidi gereken geçmiş vardiyalar (" + unconfirmed.length + "): " + unconfirmed.slice(0,10).map((x:any)=>x.date + " (" + x.shift + ")").join(", ") + ". Bunlar devamsızlık sayılmaz; işe gidip gitmediğinizi işaretleyin.");
-  const daily = audit?.daily_over_11_hours || [];
-  if (daily.length) out.push("\nGünlük 11 saat sınırı kontrolü: " + daily.map((x:any)=>x.date + " (" + x.hours + " saat)").join(", "));
-  const overlap = audit?.attended_during_recorded_leave || [];
-  if (overlap.length) out.push("\nİzinle çakışan işe gittim kayıtları: " + overlap.map((x:any)=>x.date).join(", ") + ". İzin veya katılım kaydının doğruluğunu kontrol edin.");
-  out.push("\nİşyeri aylık hedefi: " + (audit?.employer_monthly_target_hours || "tanımlı değil") + " saat. Bu hedef tek başına kanuni fazla mesai ölçütü değildir.");
-  if (audit?.averaging_enabled) out.push("Denkleştirme ayarı açık görünüyor; geçerli anlaşma ve dönem ortalaması doğrulanmadan kesin fazla mesai sonucu çıkarılamaz.");
-  out.push("\nSınır: Bu sonuç yalnızca kayıtlı ve işe gidildiği işaretlenmiş vardiyalara dayanır. Giriş/çıkış saatleri bulunmadığı için vardiyalar arası 11 saat dinlenme, kesintisiz 24 saat hafta tatili ve gerçek gece çalışma süresi kesin hesaplanamaz.");
+  if ((audit.invalid_duration_dates || []).length) out.push("\nÇalışma süresi eksik/geçersiz görünen tarihler: " + audit.invalid_duration_dates.slice(0,10).join(", ") + ".");
+  if ((audit.daily_over_11_hours || []).length) out.push("\nGünlük 11 saat sınırı için ayrıca incelenmesi gereken kayıtlar: " + audit.daily_over_11_hours.map((x:any)=>x.date + " (" + x.hours + " saat)").join(", "));
+  if ((audit.attended_during_recorded_leave || []).length) out.push("\nİzinle çakışan işe gidildi kayıtları: " + audit.attended_during_recorded_leave.map((x:any)=>x.date).join(", ") + ". Kayıtların doğruluğunu kontrol edin.");
+  out.push("\nAylık işyeri hedefi: " + (audit.employer_monthly_target_hours || "tanımlı değil") + " saat. Bu hedef tek başına kanuni fazla mesai ölçütü değildir.");
+  if (audit.averaging_enabled) out.push("Denkleştirme ayarı açık görünüyor; geçerli anlaşma ve dönem ortalaması doğrulanmadan kesin fazla mesai sonucu çıkarılamaz.");
+  out.push("\nSınırlar: Bu inceleme yalnızca uygulamada bulunan kayıtları kapsar. Katılımı teyit edilmemiş vardiyalar çalışılmış saat toplamına dahil edilmedi. Gerçek giriş-çıkış ve mola saatleri yoksa dinlenme süreleri ve gece çalışması kesin hesaplanamaz. Kayıt yokluğu, gerçekte çalışma/izin olmadığı anlamına gelmez.");
   return out.join("\n");
 }
-
 const legal = [
   { keys:["fazla mesai","fazla calisma","45 saat","fazla surelerle"], answer:"4857 sayılı İş Kanunu kapsamındaki işçilerde genel ölçüt haftalık 45 saattir. Geçerli denkleştirme yoksa 45 saati aşan çalışma kural olarak %50 zamlı (1,5 kat) fazla çalışmadır. Sözleşmen 45 saatin altındaysa sözleşme süresini aşan ve 45 saate kadar olan bölüm %25 zamlı (1,25 kat) fazla sürelerle çalışmadır. Aylık 180 saat hedefi tek başına kanuni fazla mesai sınırı değildir. Kesin hesap için haftalık fiili saatler, sözleşme ve varsa denkleştirme anlaşması gerekir." },
   { keys:["gece calisma","gece vardiyasi","7.5 saat"], answer:"Genel gece dönemi 20:00–06:00 arasıdır. Gece çalışması kural olarak 7,5 saati aşamaz; turizm, özel güvenlik, sağlık ve petrol faaliyetleri gibi kanuni istisnalar özel şartlara bağlıdır. Sadece 'gece vardiyası' etiketi gerçek gece çalışma süresini kanıtlamaz; giriş-çıkış saatleri ve sektör bilgisi gerekir." },
@@ -244,24 +266,28 @@ function makeAction(question: string, context: any) {
     if (!type) return { answer:"İzin türünü belirt: normal izin mi, yıllık izin mi, mazeret izni mi, ücretsiz izin mi?", action:null };
     return { answer:"İzin kaydını "+dateTR(date)+" – "+dateTR(dates[1]||date)+" / "+type+" olarak hazırladım. Onaylamadan kaydedilmeyecek.", action:{type:"leave_create",payload:{start_date:date,end_date:dates[1]||date,leave_type:type,note:null}} };
   }
-  if (/ise gittim|ise gitmedim|katilim/.test(q) && date) {
+  if (/(ise gittim|ise gitmedim|katilim|vardiyaya gittim|vardiyasina gittim|vardiyada calistim|vardiyasinda calistim)/.test(q) && date) {
     const attended = !/gitmedim|gitmedigim|gitmedigin/.test(q);
     const existing = (context?.shift_records || []).find((s:any) => s.work_date === date);
-    let shiftType = existing?.shift_type;
+    let shiftType = /gece/.test(q) ? "night" : /gunduz/.test(q) ? "day" : existing?.shift_type;
     if (!shiftType) {
       const planned = shiftOnDate(context, date);
       if (planned.error) return { answer:"Bu tarihin planlı vardiyasını belirleyemedim. Önce vardiya döngüsü ayarlarını kontrol edin. "+planned.error, action:null };
       shiftType = planned.shift;
     }
-    const duration = Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
-    return { answer:dateTR(date)+" tarihli "+shiftLabel(shiftType)+" vardiyasını "+(attended?"işe gittim":"işe gitmedim")+" olarak işaretlemek üzere hazırladım.", action:{type:"attendance_update",payload:{work_date:date,attended,shift_type:shiftType,work_duration_hours:duration}} };
+    const times = attended ? parseTimeRange(question,context) : null;
+    const duration = times ? times.work_duration_hours : Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
+    const timeText = times ? " Saat aralığı "+times.start_time+"–"+times.end_time+"; geçen süre "+(times.elapsed_minutes/60)+" saat, kayıtlı mola "+times.break_minutes+" dakika düşülerek "+duration+" saat çalışma hesaplandı." : "";
+    const timePayload = times ? {start_time:times.start_time,end_time:times.end_time,crosses_midnight:times.crosses_midnight} : {};
+    return { answer:dateTR(date)+" tarihli "+shiftLabel(shiftType)+" vardiyasını "+(attended?"işe gidildi":"işe gidilmedi")+" olarak işaretlemek üzere hazırladım."+timeText+" Onaylamadan kaydedilmeyecek.", action:{type:"attendance_update",payload:{work_date:date,attended,shift_type:shiftType,work_duration_hours:duration,...timePayload}} };
   }
   // Generic "mesai" with a duration means the user's worked shift, not overtime.
   // Overtime is recorded only when the user explicitly says "fazla mesai" / "ek mesai".
   if (/(mesai|calistim|calisma surem)/.test(q) && explicitAdd && !/(fazla mesai|ek mesai|fazla calisma)/.test(q)) {
     if (!date) return {answer:"Çalışma kaydı için tarih belirtin (ör. bugün, dün veya 22.12.2026).",action:null};
     const h = question.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:saat|sa)\\b/i);
-    const duration = h ? Number(h[1].replace(",", ".")) : 11;
+    const times = parseTimeRange(question,context);
+    const duration = times ? times.work_duration_hours : (h ? Number(h[1].replace(",", ".")) : 11);
     if (!Number.isFinite(duration) || duration <= 0 || duration > 24) return {answer:"Çalışma süresini 24 saati aşmayacak şekilde belirtin.",action:null};
     const existing = (context?.shift_records || []).find((item:any) => item.work_date === date);
     let shiftType = existing?.shift_type;
@@ -270,7 +296,9 @@ function makeAction(question: string, context: any) {
       if (planned.error) return {answer:"Bu tarihin vardiyasını belirleyemedim. "+planned.error,action:null};
       shiftType = planned.shift;
     }
-    return {answer:dateTR(date)+" tarihine "+duration+" saat fiili çalışma ve işe katılım kaydı hazırladım. Bu fazla mesai değil, normal çalışma süresi kaydıdır. Onayınızdan önce kaydedilmeyecek.",action:{type:"attendance_update",payload:{work_date:date,attended:true,shift_type:shiftType,work_duration_hours:duration}}};
+    const timeText = times ? " Saat aralığı "+times.start_time+"–"+times.end_time+"; "+(times.elapsed_minutes/60)+" saat geçen süreden "+times.break_minutes+" dakika kayıtlı mola düşüldü." : "";
+    const timePayload = times ? {start_time:times.start_time,end_time:times.end_time,crosses_midnight:times.crosses_midnight} : {};
+    return {answer:dateTR(date)+" tarihine "+duration+" saat fiili çalışma ve işe katılım kaydı hazırladım."+timeText+" Bu fazla mesai değil, normal çalışma süresi kaydıdır. Onayınızdan önce kaydedilmeyecek.",action:{type:"attendance_update",payload:{work_date:date,attended:true,shift_type:shiftType,work_duration_hours:duration,...timePayload}}};
   }
   if (/(ek mesai|fazla mesai|fazla calisma|mesai ekle)/.test(q) && explicitAdd) {
     if (!date) return {answer:"Fazla mesai taslağı için tarihi yazın (ör. 15.01.2027).",action:null};
@@ -289,15 +317,18 @@ function makeAction(question: string, context: any) {
     const baseHours = Number(existing?.work_duration_hours ?? (shiftType === "off" ? 0 : 11));
     return {answer:dateTR(date)+" tarihine "+hours+" saat fazla mesai eklemek üzere taslak hazırladım. Mevcut ek mesai: "+currentExtra+" saat; işlem sonrası toplam: "+totalExtra+" saat. Normal vardiya süresi korunacak. Onayınızdan önce kaydedilmeyecek.",action:{type:"overtime_add",payload:{work_date:date,hours,shift_type:shiftType,work_duration_hours:baseHours}}};
   }
-  if (/vardiya/.test(q) && explicitAdd) {
-    if (!date) return {answer:"Vardiya eklemek için tarihi yazın (ör. 25.12.2026).",action:null};
+  if (/vardiya/.test(q) && (explicitAdd || /vardiyaya gittim|vardiyasina gittim|vardiyada calistim|vardiyasinda calistim/.test(q))) {
+    if (!date) return {answer:"Vardiya kaydı için tarihi belirtin (ör. bugün veya 29.12.2026).",action:null};
     const shift = /gece/.test(q) ? "night" : /gunduz/.test(q) ? "day" : /izin|bos gun|tatil/.test(q) ? "off" : null;
     if (!shift) return {answer:"Vardiya türünü belirtin: gündüz, gece veya izin.",action:null};
     const h = question.match(/(\d+(?:[.,]\d+)?)\s*saat/);
+    const times = parseTimeRange(question,context);
     const configuredHours = Number(context?.user_settings?.default_work_hours ?? context?.work_rule_profile?.defaultWorkHours ?? 8);
-    const duration = shift==="off" ? 0 : (h ? Number(h[1].replace(",",".")) : (Number.isFinite(configuredHours) && configuredHours > 0 ? configuredHours : 8));
-    const attended = /ise gittim|calistim/.test(q);
-    return {answer:date+" için "+({day:"gündüz",night:"gece",off:"izin"} as any)[shift]+" vardiyasını "+duration+" saat olarak hazırladım. Katılım: "+(attended?"işe gittim":"henüz teyit edilmedi")+".",action:{type:"shift_upsert",payload:{work_date:date,shift_type:shift,work_duration_hours:duration,extra_shift_hours:0,extra_shift_type:null,attended,note:null}}};
+    const duration = shift==="off" ? 0 : (times ? times.work_duration_hours : (h ? Number(h[1].replace(",",".")) : (Number.isFinite(configuredHours) && configuredHours > 0 ? configuredHours : 8)));
+    const attended = /ise gittim|calistim|vardiyaya gittim|vardiyasina gittim|vardiyada calistim|vardiyasinda calistim/.test(q);
+    const timeText = times ? " Saat aralığı "+times.start_time+"–"+times.end_time+"; "+(times.elapsed_minutes/60)+" saat geçen süreden "+times.break_minutes+" dakika kayıtlı mola düşüldü." : "";
+    const timePayload = times ? {start_time:times.start_time,end_time:times.end_time,crosses_midnight:times.crosses_midnight} : {};
+    return {answer:date+" için "+({day:"gündüz",night:"gece",off:"izin"} as any)[shift]+" vardiyasını "+duration+" saat olarak hazırladım."+timeText+" Katılım: "+(attended?"işe gittim":"henüz teyit edilmedi")+".",action:{type:"shift_upsert",payload:{work_date:date,shift_type:shift,work_duration_hours:duration,extra_shift_hours:0,extra_shift_type:null,attended,note:null,...timePayload}}};
   }
   if (/(yemek|yemegi|yemegini|ogle yemegi|oglen yemegi)/.test(q) && explicitAdd) {
     if (!date) return {answer:"Yemek kaydı için tarihi yazın.",action:null};
@@ -344,7 +375,38 @@ export function buildDeterministicReply(question: string, context: any, history:
   }
   if(action) return action;
   if (/vardiya dongu|vardiya takvim|vardiya plan|vardiya.*hesapla|14 gunluk.*vardiya|hangi vardiya|vardiyam ne|calisma dongu|nobet dongu/.test(q)) return {answer:cycleAnswer(question,context),action:null};
-  if (/denetle|incele|kontrol et|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
+  if (/(vardiya|mesai|calisma).*(ozet|ayrintili)|ayrintili.*(ozet|vardiya|mesai)|yemek.*(hakedi|toplam)|hakedi.*yemek/.test(q)) {
+    const range = selectedRange(context, question);
+    const records = (context?.shift_records || []).filter((s:any) => s.work_date >= range.start && s.work_date <= range.end);
+    const storedHours = records.reduce((sum:number,s:any) => sum + Number(s.work_duration_hours || 0), 0);
+    const actualHours = records.filter((s:any) => s.attended === true).reduce((sum:number,s:any) => sum + Number(s.work_duration_hours || 0), 0);
+    const extraHours = records.reduce((sum:number,s:any) => sum + Number(s.extra_shift_hours || 0), 0);
+    const mealTotal = records.reduce((sum:number,s:any) => sum + Number(s.meal_allowance || 0), 0);
+    const lunchTotal = records.reduce((sum:number,s:any) => sum + Number(s.lunch_allowance || 0), 0);
+    const eveningTotal = records.reduce((sum:number,s:any) => sum + Number(s.evening_allowance || 0), 0);
+    const nightTotal = records.reduce((sum:number,s:any) => sum + Number(s.night_allowance || 0), 0);
+    const present = new Set(records.map((s:any) => s.work_date));
+    const missing: string[] = [];
+    for (let t = Date.parse(range.start + "T00:00:00Z"), end = Date.parse(range.end + "T00:00:00Z"); t <= end; t += 86400000) {
+      const date = new Date(t).toISOString().slice(0,10);
+      if (!present.has(date)) missing.push(dateTR(date));
+    }
+    const unconfirmed = records.filter((s:any) => s.attended !== true).map((s:any) => dateTR(s.work_date) + " (" + (s.shift_type === "day" ? "gündüz" : s.shift_type === "night" ? "gece" : "izin") + ")");
+    const money = (n:number) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(n);
+    const lines = [
+      range.start + " – " + range.end + " dönemi özeti:",
+      "• Kayıtlı çalışma: " + hours(storedHours) + " saat.",
+      "• Fiilî çalışma (yalnızca attended=true): " + hours(actualHours) + " saat.",
+      "• Fazla mesai: " + hours(extraHours) + " saat.",
+      "• Yemek hakedişi: " + money(mealTotal) + " TL (öğle " + money(lunchTotal) + " TL, akşam " + money(eveningTotal) + " TL, gece " + money(nightTotal) + " TL).",
+      "• Kayıtlı vardiya sayısı: " + records.length + "."
+    ];
+    if (unconfirmed.length) lines.push("• Katılımı doğrulanmamış kayıtlar: " + unconfirmed.join(", ") + ". Fiilî çalışma toplamına dahil edilmedi.");
+    if (missing.length) lines.push("• Eksik tarihler: " + missing.join(", ") + ". Bu tarihler için vardiya türü tahmin edilmedi.");
+    else lines.push("• Eksik tarih yok.");
+    return { answer: lines.join("\n"), action: null };
+  }
+  if (/denetle|incele|kontrol et|kontrol edebilir misin|kontrol eder misin|veri.{0,24}kontrol|kontrol.{0,24}veri|verilerimi|verileri incele|kayitlarimi|eksik kayit|mesai ve kayit/.test(q)) return {answer:auditText(context?.proactive_audit||{}),action:null};
   if (/\b(kaç|kac) saat|toplam mesai|bu ay.*calis/.test(q)) {
     const range=selectedRange(context,question);
     const shifts=(context?.shift_records||[]).filter((s:any)=>s.attended===true && s.work_date>=range.start && s.work_date<=range.end);
