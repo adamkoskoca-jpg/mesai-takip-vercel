@@ -8,7 +8,7 @@ test("MCP consent UI renders the exact requested scopes and access restrictions"
   assert.match(html, /id="requested-scope"/);
   assert.match(html, /id="requested-access"/);
   assert.match(html, /id="requested-restrictions"/);
-  assert.match(html, /d\.scope/);
+  assert.match(html, /d\?\.scope/);
   assert.match(html, /d\.data_access/);
   assert.match(html, /d\.restrictions/);
 });
