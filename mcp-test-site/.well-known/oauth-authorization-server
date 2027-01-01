@@ -18,7 +18,8 @@
     "none"
   ],
   "scopes_supported": [
-    "mesai:read"
+    "mesai:read",
+    "mesai:write"
   ],
   "resource_parameter_supported": true,
   "service_documentation": "https://wgdvmozuxupsiuzjhdwk.supabase.co/functions/v1/external-ai-broker/oauth/docs"
