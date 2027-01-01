@@ -4,7 +4,8 @@
     "https://mcp-test.mesaitakip.net.tr"
   ],
   "scopes_supported": [
-    "mesai:read"
+    "mesai:read",
+    "mesai:write"
   ],
   "bearer_methods_supported": [
     "header"
