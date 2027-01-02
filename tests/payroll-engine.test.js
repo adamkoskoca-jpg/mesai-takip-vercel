@@ -1,0 +1,55 @@
+const assert = require("node:assert/strict");
+const { progressiveTax, calculateMonthlyPayroll } = require("../payroll-engine.js");
+
+const bands = [
+  { upTo: 100000, rate: 0.10 },
+  { upTo: 200000, rate: 0.20 },
+  { upTo: null, rate: 0.30 }
+];
+assert.equal(progressiveTax(50000, bands), 5000);
+assert.equal(progressiveTax(150000, bands), 20000);
+assert.equal(progressiveTax(250000, bands), 45000);
+
+const rules = {
+  employeeSgkRate: 0.14,
+  employeeUnemploymentRate: 0.01,
+  stampTaxRate: 0.00759,
+  monthlySgkBaseCap: 300000,
+  incomeTaxBrackets: bands
+};
+const baseInput = {
+  rules,
+  employee: {
+    grossMonthlySalary: 50000,
+    previousCumulativeTaxBase: 0,
+    disabilityReliefMonthly: 0
+  },
+  company: { overtimeMultiplier: 1.5 },
+  earnings: { overtimeGross: 0, holidayGross: 0, bonusGross: 0, mealGross: 0 },
+  exemptions: { incomeTaxExemption: 0, stampTaxExemptionBase: 0 }
+};
+const standard = calculateMonthlyPayroll(baseInput);
+assert.equal(standard.sgk, 7000);
+assert.equal(standard.unemployment, 500);
+assert.equal(standard.currentCumulativeTaxBase, 42500);
+assert.equal(standard.incomeTax, 4250);
+assert.equal(standard.netPay, 37750);
+
+const disabled = calculateMonthlyPayroll({
+  ...baseInput,
+  employee: { ...baseInput.employee, disabilityReliefMonthly: 10000 }
+});
+assert.equal(disabled.currentCumulativeTaxBase, 32500);
+assert.ok(disabled.incomeTax < standard.incomeTax);
+
+const nextMonth = calculateMonthlyPayroll({
+  ...baseInput,
+  employee: { ...baseInput.employee, previousCumulativeTaxBase: 90000 }
+});
+assert.equal(nextMonth.currentCumulativeTaxBase, 132500);
+assert.equal(nextMonth.incomeTax, 8500);
+
+assert.throws(() => calculateMonthlyPayroll({
+  ...baseInput, rules: { ...rules, incomeTaxBrackets: [] }
+}));
+console.log("payroll-engine: all assertions passed");
