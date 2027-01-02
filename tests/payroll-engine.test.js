@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateMinimumWageTaxExemption } = require("../payroll-engine.js");
+const { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateOvertimeTiersGross, calculateMinimumWageTaxExemption } = require("../payroll-engine.js");
 const legal2027 = require("../payroll-tax-rules-2027.json");
 
 const bands = [
@@ -12,6 +12,9 @@ assert.equal(progressiveTax(150000, bands), 20000);
 assert.equal(progressiveTax(250000, bands), 45000);
 assert.equal(calculateOvertimeGross(72821, 40, 1.5), 19418.93);
 assert.equal(calculateOvertimeGross(72821, 40, 1.5, 225), 19418.93);
+assert.equal(calculateOvertimeTiersGross(72821, [
+  { hours: 20, multiplier: 1.5 }, { hours: 5, multiplier: 2 }, { hours: 2, multiplier: 2.5 }
+]), 14902.96);
 
 // Historical Datassist regression sample: 72,821 TL gross salary, 40 hours at 1.5x.
 const datassistOvertime = calculateMonthlyPayroll({
@@ -56,7 +59,7 @@ const overtimeExample = calculateMonthlyPayroll({
   ...baseInput,
   employee: { ...baseInput.employee, grossMonthlySalary: 72821 },
   company: { overtimeMultiplier: 1.5, hourlyWageDivisor: 225 },
-  earnings: { overtimeHours: 40 }
+  earnings: { overtimeTiers: [{ hours: 40, multiplier: 1.5 }] }
 });
 assert.equal(overtimeExample.taxableGross, 92239.93);
 
