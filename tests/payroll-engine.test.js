@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const { progressiveTax, calculateMonthlyPayroll } = require("../payroll-engine.js");
+const legal2027 = require("../payroll-tax-rules-2027.json");
 
 const bands = [
   { upTo: 100000, rate: 0.10 },
@@ -48,6 +49,21 @@ const nextMonth = calculateMonthlyPayroll({
 });
 assert.equal(nextMonth.currentCumulativeTaxBase, 132500);
 assert.equal(nextMonth.incomeTax, 7500);
+
+assert.equal(progressiveTax(1500000, legal2027.incomeTaxBrackets.wage), 358000);
+assert.equal(progressiveTax(1500000, legal2027.incomeTaxBrackets.other), 295900);
+assert.equal(legal2027.exemptions.dailyMealIncomeTaxBase, 380);
+assert.equal(legal2027.exemptions.dailyTransportIncomeTaxBase, 200);
+
+const mealResult = calculateMonthlyPayroll({
+  ...baseInput,
+  company: { mealIncludedInIncomeTax: true, mealIncludedInSgkBase: false },
+  earnings: { ...baseInput.earnings, mealGross: 1000 },
+  exemptions: { ...baseInput.exemptions, mealIncomeTaxExemptBase: 380 }
+});
+assert.equal(mealResult.mealTaxableBase, 620);
+assert.equal(mealResult.taxableGross, 50620);
+assert.equal(mealResult.sgkGrossBeforeCap, 50000);
 
 assert.throws(() => calculateMonthlyPayroll({
   ...baseInput, rules: { ...rules, incomeTaxBrackets: [] }
