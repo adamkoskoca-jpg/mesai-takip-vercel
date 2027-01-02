@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { progressiveTax, calculateMonthlyPayroll } = require("../payroll-engine.js");
+const { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross } = require("../payroll-engine.js");
 const legal2027 = require("../payroll-tax-rules-2027.json");
 
 const bands = [
@@ -10,6 +10,8 @@ const bands = [
 assert.equal(progressiveTax(50000, bands), 5000);
 assert.equal(progressiveTax(150000, bands), 20000);
 assert.equal(progressiveTax(250000, bands), 45000);
+assert.equal(calculateOvertimeGross(72821, 40, 1.5), 19418.93);
+assert.equal(calculateOvertimeGross(72821, 40, 1.5, 225), 19418.93);
 
 const rules = {
   employeeSgkRate: 0.14,
@@ -35,6 +37,14 @@ assert.equal(standard.unemployment, 500);
 assert.equal(standard.currentCumulativeTaxBase, 42500);
 assert.equal(standard.incomeTax, 4250);
 assert.equal(standard.netPay, 37870.5);
+
+const overtimeExample = calculateMonthlyPayroll({
+  ...baseInput,
+  employee: { ...baseInput.employee, grossMonthlySalary: 72821 },
+  company: { overtimeMultiplier: 1.5, hourlyWageDivisor: 225 },
+  earnings: { overtimeHours: 40 }
+});
+assert.equal(overtimeExample.taxableGross, 92239.93);
 
 const disabled = calculateMonthlyPayroll({
   ...baseInput,
