@@ -11,7 +11,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const defaults=()=>({
   grossMonthlySalary:0,previousCumulativeTaxBase:0,disabilityDegree:0,otherMonthlyTaxBaseRelief:0,
   employmentStartMonth:1,company:{
-    overtimeMultiplier:1.5,hourlyWageDivisor:225,
+    overtimeMultiplier:1.5,hourlyWageDivisor:225,applyMinimumWageExemption:true,
     mealIncludedInIncomeTax:true,mealIncludedInSgkBase:false,mealIncludedInStampBase:false,
     transportIncludedInIncomeTax:true,transportIncludedInSgkBase:false,transportIncludedInStampBase:false
   }
@@ -45,7 +45,7 @@ function mount(){
  const month=currentMonth(),year=currentYear();
  const degreeOptions=[[0,"Yok"],[1,"1. derece"],[2,"2. derece"],[3,"3. derece"]];
  section.innerHTML='<div class="pfe-head"><div><h3>Gelecek Ay Maaş Tahmini</h3><p class="muted">Brüt ücret, kümülatif vergi matrahı ve şirket bordro kurallarıyla hesaplanır.</p></div><span class="pfe-year">'+year+'</span></div>'+
- '<div class="pfe-privacy">🔒 Bordro ayarların yalnızca kendi hesabına kaydedilir. Diğer kullanıcıların erişimi RLS ile engellenir.</div>'+
+ '<div class="pfe-privacy">🔒 Bordro ayarların kullanıcı hesabına bağlı özel kayıttır; diğer kullanıcıların erişimi satır düzeyinde güvenlikle engellenir.</div>'+
  '<div class="pfe-grid">'+
  field("pfe-gross","Aylık brüt ücret (₺)",p.grossMonthlySalary,"number",'min="0" step="0.01"')+
  field("pfe-cumulative","Önceki ay sonu kümülatif GV matrahı (₺)",p.previousCumulativeTaxBase,"number",'min="0" step="0.01"')+
@@ -63,7 +63,7 @@ function mount(){
  field("pfe-other-deductions","Diğer net kesintiler (₺)",0,"number",'min="0" step="0.01"')+
  '</div><details class="pfe-company"><summary>Şirketin yemek ve yol bordro uygulaması</summary><div class="pfe-toggle-grid">'+
  '<div><b>Yemek ödemesi</b>'+toggle("pfe-meal-income","Gelir vergisi matrahına dahil",p.company.mealIncludedInIncomeTax)+toggle("pfe-meal-sgk","SGK matrahına dahil",p.company.mealIncludedInSgkBase)+toggle("pfe-meal-stamp","Damga vergisi matrahına dahil",p.company.mealIncludedInStampBase)+'</div>'+
- '<div><b>Yol ödemesi</b>'+toggle("pfe-transport-income","Gelir vergisi matrahına dahil",p.company.transportIncludedInIncomeTax)+toggle("pfe-transport-sgk","SGK matrahına dahil",p.company.transportIncludedInSgkBase)+toggle("pfe-transport-stamp","Damga vergisi matrahına dahil",p.company.transportIncludedInStampBase)+'</div></div></details>'+
+ '<div><b>Yol ödemesi</b>'+toggle("pfe-transport-income","Gelir vergisi matrahına dahil",p.company.transportIncludedInIncomeTax)+toggle("pfe-transport-sgk","SGK matrahına dahil",p.company.transportIncludedInSgkBase)+toggle("pfe-transport-stamp","Damga vergisi matrahına dahil",p.company.transportIncludedInStampBase)+'</div></div>'+toggle("pfe-apply-exemption","Bu işyerinde asgari ücret gelir ve damga vergisi istisnası uygulanıyor",p.company.applyMinimumWageExemption)+'</details>'+
  '<div class="pfe-actions"><button class="btn light" id="pfe-save" type="button">Bordro ayarlarımı kaydet</button><button class="btn" id="pfe-calc" type="button">Gelecek ayı hesapla</button></div>'+
  '<div id="pfe-result" class="pfe-result" aria-live="polite">Brüt ücretini ve önceki kümülatif vergi matrahını girerek tahmin oluştur.</div>'+
  '<p class="muted pfe-foot">Bu sonuç tahmindir; şirket bordrosundaki istisna, yan hak, SGK kapsamı ve özel kesintiler farklılık gösterebilir. 2027 kuralları yüklüdür; başka yıl için o yılın resmî parametreleri gerekir.</p>';
@@ -106,7 +106,7 @@ function calculate(){
    rules:legal,employee:{grossMonthlySalary:p.grossMonthlySalary,previousCumulativeTaxBase:p.previousCumulativeTaxBase,disabilityReliefMonthly:relief},
    company:p.company,period:{month,employmentStartMonth:p.employmentStartMonth},
    earnings:{overtimeHours:num($("#pfe-overtime-hours")?.value),holidayGross:num($("#pfe-holiday")?.value),bonusGross:num($("#pfe-bonus")?.value),otherTaxableGross:num($("#pfe-other-taxable")?.value),mealGross:meal,transportGross:transport},
-   exemptions:{mealIncomeTaxExemptBase:Math.min(meal,mealDays*rules.exemptions.dailyMealIncomeTaxBase),transportIncomeTaxExemptBase:Math.min(transport,transportDays*rules.exemptions.dailyTransportIncomeTaxBase)},
+   exemptions:{mealIncomeTaxExemptBase:Math.min(meal,mealDays*rules.exemptions.dailyMealIncomeTaxBase),transportIncomeTaxExemptBase:Math.min(transport,transportDays*rules.exemptions.dailyTransportIncomeTaxBase),...(p.company.applyMinimumWageExemption?{}:{incomeTaxExemption:0,stampTaxExemptionBase:0})},
    deductions:{otherDeductions:num($("#pfe-other-deductions")?.value)}
   });
   const lines=[["Brüt toplam",result.gross],["SGK işçi payı",result.sgk],["İşsizlik işçi payı",result.unemployment],["Gelir vergisi (istisna öncesi)",result.incomeTaxBeforeExemption],["Asgari ücret gelir vergisi istisnası",-result.incomeTaxExemption],["Ödenecek gelir vergisi",result.incomeTax],["Damga vergisi",result.stampTax],["Diğer kesintiler",result.otherDeductions],["Toplam kesinti",result.totalDeductions]];
@@ -124,7 +124,7 @@ async function onUser(next){
 function start(){
  if(observer)return;
  observer=new MutationObserver(()=>{if(!loading)mount();});
- const content=$("#content")||document.body;observer.observe(content,{childList:true,subtree:true});
+ observer.observe(document.body,{childList:true,subtree:true});
  db.auth.getSession().then(({data})=>onUser(data.session?.user||null)).catch(()=>{});
  db.auth.onAuthStateChange((_event,session)=>{const next=session?.user||null;if(next?.id!==user?.id)onUser(next);else mount();});
 }
