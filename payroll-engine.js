@@ -78,7 +78,9 @@ function calculateMonthlyPayroll(input) {
   const grossSalary = money(employee.grossMonthlySalary);
   const grossOvertime = input.earnings?.overtimeGross != null
     ? money(input.earnings.overtimeGross)
-    : calculateOvertimeGross(grossSalary, input.earnings?.overtimeHours, company.overtimeMultiplier, company.hourlyWageDivisor ?? 225);
+    : (Array.isArray(input.earnings?.overtimeTiers)
+      ? calculateOvertimeTiersGross(grossSalary, input.earnings.overtimeTiers, company.hourlyWageDivisor ?? 225)
+      : calculateOvertimeGross(grossSalary, input.earnings?.overtimeHours, company.overtimeMultiplier, company.hourlyWageDivisor ?? 225));
   const grossHoliday = money(input.earnings?.holidayGross);
   const grossBonus = money(input.earnings?.bonusGross);
   const grossOther = money(input.earnings?.otherTaxableGross);
