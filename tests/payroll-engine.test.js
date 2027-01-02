@@ -16,7 +16,7 @@ assert.equal(calculateOvertimeTiersGross(72821, [
   { hours: 20, multiplier: 1.5 }, { hours: 5, multiplier: 2 }, { hours: 2, multiplier: 2.5 }
 ]), 14564.2);
 
-// Historical Datassist regression sample: 72,821 TL gross salary, 40 hours at 1.5x.
+// Mixed premium-tier calculations are covered above.\n// Historical Datassist regression sample: 72,821 TL gross salary, 40 hours at 1.5x.
 const datassistOvertime = calculateMonthlyPayroll({
   rules: { employeeSgkRate: 0.14, employeeUnemploymentRate: 0.01, stampTaxRate: 0.00759, incomeTaxBrackets: [{ upTo: null, rate: 0.27 }] },
   employee: { grossMonthlySalary: 0, previousCumulativeTaxBase: 0 },
