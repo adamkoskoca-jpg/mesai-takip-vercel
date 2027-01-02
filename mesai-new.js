@@ -307,17 +307,12 @@ async function sendAI(e){
  try{
   const session=await db.auth.getSession(),token=session.data?.session?.access_token;if(!token)throw new Error('Oturum süresi dolmuş. Yeniden giriş yap.');
   state.aiHistory.push({role:'user',content:msg});state.aiHistory=state.aiHistory.slice(-8);
-  const response=await fetch(URL+'/functions/v1/ai-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+token},body:JSON.stringify({messages:state.aiHistory})});
+  const response=await fetch(URL+'/functions/v1/external-ai-broker/assistant/chat',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+token},body:JSON.stringify({message:msg})});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Asistan şu anda yanıt veremiyor.');
-  const answer=String(data.answer||'Şu anda yanıt oluşturamadım.');pending.replaceChildren(document.createTextNode(answer));
+  const answer=String(data.reply||data.message||'Şu anda yanıt oluşturamadım.');pending.replaceChildren(document.createTextNode(answer));
   state.aiHistory.push({role:'assistant',content:answer});state.aiHistory=state.aiHistory.slice(-8);
   const read=document.createElement('button');read.type='button';read.className='btn ghost';read.textContent='🔊 Dinle';read.style.cssText='display:block;margin-top:8px;padding:5px 9px;font-size:12px';read.onclick=()=>speakAI(answer);pending.append(read);
-  if(data.pendingAction){
-   const p=data.pendingAction,box=document.createElement('div');box.className='bubble';const detail=document.createElement('p');detail.textContent=(p.description||'İşlem ayrıntısı')+' — Henüz kaydedilmedi. Onay verirsen işlenecek.';
-   const approve=document.createElement('button');approve.className='btn';approve.textContent='Onayla ve kaydet';const cancel=document.createElement('button');cancel.className='btn ghost';cancel.textContent='İptal';
-   const finish=async(action)=>{approve.disabled=cancel.disabled=true;const r=await fetch(URL+'/functions/v1/ai-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+token},body:JSON.stringify({action,pendingId:p.id})});const d=await r.json().catch(()=>({}));if(!r.ok){approve.disabled=cancel.disabled=false;throw new Error(d.error||'İşlem tamamlanamadı.')}const result=String(d.answer||(action==='confirm'?'İşlem kaydedildi.':'İşlem iptal edildi.'));detail.textContent=result;state.aiHistory.push({role:'assistant',content:result});state.aiHistory=state.aiHistory.slice(-8);approve.remove();cancel.remove();await load();};
-   approve.onclick=()=>finish('confirm').catch(err=>toast(err.message));cancel.onclick=()=>finish('cancel').catch(err=>toast(err.message));box.append(detail,approve,cancel);body.append(box);
-  }
+
  }catch(err){pending.textContent='Asistan yanıt veremedi: '+(err.message||'bağlantı hatası');}
  body.scrollTop=body.scrollHeight;
 }
