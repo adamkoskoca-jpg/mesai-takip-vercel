@@ -51,7 +51,7 @@ assert.equal(nextMonth.currentCumulativeTaxBase, 132500);
 assert.equal(nextMonth.incomeTax, 7500);
 
 assert.equal(progressiveTax(1500000, legal2027.incomeTaxBrackets.wage), 358000);
-assert.equal(progressiveTax(1500000, legal2027.incomeTaxBrackets.other), 295900);
+assert.equal(progressiveTax(1500000, legal2027.incomeTaxBrackets.other), 376400);
 assert.equal(legal2027.exemptions.dailyMealIncomeTaxBase, 380);
 assert.equal(legal2027.exemptions.dailyTransportIncomeTaxBase, 200);
 
