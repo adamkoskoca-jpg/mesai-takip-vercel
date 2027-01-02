@@ -2,7 +2,7 @@ name: Verify Mesai Takip build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/maas-tahmin-2027-01-02]
   pull_request:
     branches: [main]
   workflow_dispatch:
