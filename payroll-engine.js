@@ -1,0 +1,124 @@
+"use strict";
+
+/**
+ * Company-configurable monthly payroll estimator.
+ * Legal rates, tax brackets, caps and exemptions MUST be supplied from
+ * the applicable official year rules; this module intentionally hardcodes none.
+ */
+
+function roundMoney(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+function progressiveTax(base, brackets) {
+  if (!Array.isArray(brackets) || brackets.length === 0) {
+    throw new TypeError("Vergi dilimleri tanımlanmalıdır.");
+  }
+  const amount = Math.max(0, Number(base) || 0);
+  let previousLimit = 0;
+  let total = 0;
+  for (const bracket of brackets) {
+    const upper = bracket.upTo == null ? Infinity : Number(bracket.upTo);
+    const rate = Number(bracket.rate);
+    if (!(upper > previousLimit) || !(rate >= 0 && rate <= 1)) {
+      throw new TypeError("Vergi dilimleri artan sınırlar ve 0-1 arası oranlar içermelidir.");
+    }
+    total += Math.max(0, Math.min(amount, upper) - previousLimit) * rate;
+    previousLimit = upper;
+    if (amount <= upper) break;
+  }
+  if (amount > previousLimit && brackets[brackets.length - 1].upTo != null) {
+    throw new TypeError("Vergi dilimleri tüm matrahı kapsamıyor.");
+  }
+  return roundMoney(total);
+}
+
+function calculateMonthlyPayroll(input) {
+  if (!input || !input.rules || !input.employee || !input.company) {
+    throw new TypeError("rules, employee ve company ayarları gereklidir.");
+  }
+  const { rules, employee, company } = input;
+  const money = (v) => Math.max(0, Number(v) || 0);
+  const grossSalary = money(employee.grossMonthlySalary);
+  const grossOvertime = money(input.earnings?.overtimeGross);
+  const grossHoliday = money(input.earnings?.holidayGross);
+  const grossBonus = money(input.earnings?.bonusGross);
+  const grossOther = money(input.earnings?.otherTaxableGross);
+  const mealGross = money(input.earnings?.mealGross);
+  const transportGross = money(input.earnings?.transportGross);
+  const taxableGross = grossSalary + grossOvertime + grossHoliday + grossBonus + grossOther;
+  const grossTotal = taxableGross + mealGross + transportGross;
+
+  const sgkRate = Number(rules.employeeSgkRate);
+  const unemploymentRate = Number(rules.employeeUnemploymentRate);
+  const stampRate = Number(rules.stampTaxRate);
+  if (![sgkRate, unemploymentRate, stampRate].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) {
+    throw new TypeError("Yasal kesinti oranları yıl bazlı kurallarda tanımlanmalıdır.");
+  }
+
+  const sgkCap = rules.monthlySgkBaseCap == null ? Infinity : money(rules.monthlySgkBaseCap);
+  const sgkBase = Math.min(taxableGross, sgkCap);
+  const sgk = roundMoney(sgkBase * sgkRate);
+  const unemployment = roundMoney(sgkBase * unemploymentRate);
+
+  const taxableBaseBeforePersonalRelief = Math.max(0, taxableGross - sgk - unemployment);
+  const disabilityRelief = employee.disabilityReliefMonthly > 0
+    ? money(employee.disabilityReliefMonthly) : 0;
+  const otherTaxBaseRelief = money(employee.otherMonthlyTaxBaseRelief);
+  const currentTaxBase = Math.max(0,
+    taxableBaseBeforePersonalRelief - disabilityRelief - otherTaxBaseRelief);
+
+  const previousCumulativeBase = money(employee.previousCumulativeTaxBase);
+  const taxBeforeCurrentMonth = progressiveTax(previousCumulativeBase, rules.incomeTaxBrackets);
+  const taxAfterCurrentMonth = progressiveTax(previousCumulativeBase + currentTaxBase, rules.incomeTaxBrackets);
+  const grossIncomeTax = roundMoney(Math.max(0, taxAfterCurrentMonth - taxBeforeCurrentMonth));
+
+  const minimumWageTaxExemption = Math.min(grossIncomeTax,
+    money(input.exemptions?.incomeTaxExemption));
+  const incomeTax = roundMoney(Math.max(0, grossIncomeTax - minimumWageTaxExemption));
+
+  const stampExemption = Math.min(grossTotal, money(input.exemptions?.stampTaxExemptionBase));
+  const stampTax = roundMoney(Math.max(0, grossTotal - stampExemption) * stampRate);
+
+  const mealExemptBase = Math.min(mealGross, money(input.exemptions?.mealIncomeTaxExemptBase));
+  const mealTaxable = Math.max(0, mealGross - mealExemptBase);
+  const transportExemptBase = Math.min(transportGross, money(input.exemptions?.transportIncomeTaxExemptBase));
+  const transportTaxable = Math.max(0, transportGross - transportExemptBase);
+
+  // Payroll tax base treatment for taxable benefits is company/accounting-specific;
+  // callers should include taxable benefit amounts in otherTaxableGross where required.
+  const deductions = roundMoney(sgk + unemployment + incomeTax + stampTax +
+    money(input.deductions?.otherDeductions));
+  const netPay = roundMoney(grossTotal - deductions);
+
+  return {
+    currency: "TRY",
+    gross: roundMoney(grossTotal),
+    taxableGross: roundMoney(taxableGross),
+    sgkBase: roundMoney(sgkBase),
+    taxBaseBeforeReliefs: roundMoney(taxableBaseBeforePersonalRelief),
+    disabilityRelief: roundMoney(disabilityRelief),
+    otherTaxBaseRelief: roundMoney(otherTaxBaseRelief),
+    currentCumulativeTaxBase: roundMoney(previousCumulativeBase + currentTaxBase),
+    incomeTax: roundMoney(incomeTax),
+    incomeTaxBeforeExemption: grossIncomeTax,
+    incomeTaxExemption: roundMoney(minimumWageTaxExemption),
+    stampTax: roundMoney(stampTax),
+    sgk: roundMoney(sgk),
+    unemployment: roundMoney(unemployment),
+    mealIncomeTaxExemptBase: roundMoney(mealExemptBase),
+    mealTaxableBase: roundMoney(mealTaxable),
+    transportIncomeTaxExemptBase: roundMoney(transportExemptBase),
+    transportTaxableBase: roundMoney(transportTaxable),
+    otherDeductions: roundMoney(money(input.deductions?.otherDeductions)),
+    totalDeductions: deductions,
+    netPay
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { progressiveTax, calculateMonthlyPayroll, roundMoney };
+}
+if (typeof window !== "undefined") {
+  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, roundMoney };
+}
