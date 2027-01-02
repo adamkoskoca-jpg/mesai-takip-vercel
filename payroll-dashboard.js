@@ -79,6 +79,7 @@ function readForm(){
  p.disabilityDegree=Number(v("pfe-disability"))||0;
  p.company.overtimeMultiplier=Number(v("pfe-overtime-rate"))||1.5;
  p.company.hourlyWageDivisor=225;
+ p.company.applyMinimumWageExemption=!!$("#pfe-apply-exemption")?.checked;
  for(const [key,id] of [["mealIncludedInIncomeTax","pfe-meal-income"],["mealIncludedInSgkBase","pfe-meal-sgk"],["mealIncludedInStampBase","pfe-meal-stamp"],["transportIncludedInIncomeTax","pfe-transport-income"],["transportIncludedInSgkBase","pfe-transport-sgk"],["transportIncludedInStampBase","pfe-transport-stamp"]])p.company[key]=!!$("#"+id)?.checked;
  return p;
 }
