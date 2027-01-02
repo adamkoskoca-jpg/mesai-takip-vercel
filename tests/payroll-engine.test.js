@@ -14,7 +14,7 @@ assert.equal(calculateOvertimeGross(72821, 40, 1.5), 19418.93);
 assert.equal(calculateOvertimeGross(72821, 40, 1.5, 225), 19418.93);
 assert.equal(calculateOvertimeTiersGross(72821, [
   { hours: 20, multiplier: 1.5 }, { hours: 5, multiplier: 2 }, { hours: 2, multiplier: 2.5 }
-]), 14902.96);
+]), 14564.2);
 
 // Historical Datassist regression sample: 72,821 TL gross salary, 40 hours at 1.5x.
 const datassistOvertime = calculateMonthlyPayroll({
