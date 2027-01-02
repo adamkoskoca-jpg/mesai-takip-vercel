@@ -24,7 +24,7 @@ config = {
     "supabaseKey": os.environ.get("MESAI_SUPABASE_KEY", ""),
 }
 with open(sys.argv[1], "w", encoding="utf-8") as f:
-    f.write("window.MESAI_CONFIG=Object.freeze(" + json.dumps(config) + ");\\n")
+    f.write("window.MESAI_CONFIG=Object.freeze(" + json.dumps(config) + ");\n")
 PYCFG
 if [[ ! -f "$DIST/open-consent.html" ]]; then echo "Required consent notice is missing from dist/open-consent.html" >&2; exit 1; fi
 python3 - "$DIST" <<'PY'
