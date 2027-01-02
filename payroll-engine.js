@@ -46,8 +46,17 @@ function calculateMonthlyPayroll(input) {
   const grossOther = money(input.earnings?.otherTaxableGross);
   const mealGross = money(input.earnings?.mealGross);
   const transportGross = money(input.earnings?.transportGross);
-  const taxableGross = grossSalary + grossOvertime + grossHoliday + grossBonus + grossOther;
-  const grossTotal = taxableGross + mealGross + transportGross;
+  const mealExemptBase = Math.min(mealGross, money(input.exemptions?.mealIncomeTaxExemptBase));
+  const mealTaxable = Math.max(0, mealGross - mealExemptBase);
+  const transportExemptBase = Math.min(transportGross, money(input.exemptions?.transportIncomeTaxExemptBase));
+  const transportTaxable = Math.max(0, transportGross - transportExemptBase);
+  const taxableBenefits = (company.mealIncludedInIncomeTax === false ? 0 : mealTaxable) +
+    (company.transportIncludedInIncomeTax === false ? 0 : transportTaxable);
+  const taxableGross = grossSalary + grossOvertime + grossHoliday + grossBonus + grossOther + taxableBenefits;
+  const sgkGross = grossSalary + grossOvertime + grossHoliday + grossBonus + grossOther +
+    (company.mealIncludedInSgkBase ? mealGross : 0) +
+    (company.transportIncludedInSgkBase ? transportGross : 0);
+  const grossTotal = grossSalary + grossOvertime + grossHoliday + grossBonus + grossOther + mealGross + transportGross;
 
   const sgkRate = Number(rules.employeeSgkRate);
   const unemploymentRate = Number(rules.employeeUnemploymentRate);
@@ -57,7 +66,7 @@ function calculateMonthlyPayroll(input) {
   }
 
   const sgkCap = rules.monthlySgkBaseCap == null ? Infinity : money(rules.monthlySgkBaseCap);
-  const sgkBase = Math.min(taxableGross, sgkCap);
+  const sgkBase = Math.min(sgkGross, sgkCap);
   const sgk = roundMoney(sgkBase * sgkRate);
   const unemployment = roundMoney(sgkBase * unemploymentRate);
 
@@ -80,13 +89,6 @@ function calculateMonthlyPayroll(input) {
   const stampExemption = Math.min(grossTotal, money(input.exemptions?.stampTaxExemptionBase));
   const stampTax = roundMoney(Math.max(0, grossTotal - stampExemption) * stampRate);
 
-  const mealExemptBase = Math.min(mealGross, money(input.exemptions?.mealIncomeTaxExemptBase));
-  const mealTaxable = Math.max(0, mealGross - mealExemptBase);
-  const transportExemptBase = Math.min(transportGross, money(input.exemptions?.transportIncomeTaxExemptBase));
-  const transportTaxable = Math.max(0, transportGross - transportExemptBase);
-
-  // Payroll tax base treatment for taxable benefits is company/accounting-specific;
-  // callers should include taxable benefit amounts in otherTaxableGross where required.
   const deductions = roundMoney(sgk + unemployment + incomeTax + stampTax +
     money(input.deductions?.otherDeductions));
   const netPay = roundMoney(grossTotal - deductions);
@@ -96,6 +98,7 @@ function calculateMonthlyPayroll(input) {
     gross: roundMoney(grossTotal),
     taxableGross: roundMoney(taxableGross),
     sgkBase: roundMoney(sgkBase),
+    sgkGrossBeforeCap: roundMoney(sgkGross),
     taxBaseBeforeReliefs: roundMoney(taxableBaseBeforePersonalRelief),
     disabilityRelief: roundMoney(disabilityRelief),
     otherTaxBaseRelief: roundMoney(otherTaxBaseRelief),
