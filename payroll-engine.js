@@ -43,6 +43,20 @@ function progressiveTax(base, brackets) {
   return roundMoney(total);
 }
 
+function calculateMinimumWageTaxExemption(rules, month, employmentStartMonth = 1) {
+  const m = Number(month), start = Number(employmentStartMonth);
+  if (!Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(start) || start < 1 || start > m) {
+    throw new TypeError("Vergi yılı ayları geçersiz.");
+  }
+  const base = Number(rules?.minimumWage?.monthlyIncomeTaxBase);
+  if (!(base > 0) || !Array.isArray(rules.incomeTaxBrackets)) {
+    throw new TypeError("Asgari ücret istisnası için yıl kuralları eksik.");
+  }
+  const monthsElapsed = m - start;
+  return roundMoney(progressiveTax((monthsElapsed + 1) * base, rules.incomeTaxBrackets) -
+    progressiveTax(monthsElapsed * base, rules.incomeTaxBrackets));
+}
+
 function calculateMonthlyPayroll(input) {
   if (!input || !input.rules || !input.employee || !input.company) {
     throw new TypeError("rules, employee ve company ayarları gereklidir.");
@@ -94,11 +108,16 @@ function calculateMonthlyPayroll(input) {
   const taxAfterCurrentMonth = progressiveTax(previousCumulativeBase + currentTaxBase, rules.incomeTaxBrackets);
   const grossIncomeTax = roundMoney(Math.max(0, taxAfterCurrentMonth - taxBeforeCurrentMonth));
 
-  const minimumWageTaxExemption = Math.min(grossIncomeTax,
-    money(input.exemptions?.incomeTaxExemption));
+  const calculatedMinimumWageExemption = input.exemptions?.incomeTaxExemption != null
+    ? money(input.exemptions.incomeTaxExemption)
+    : (input.period?.month ? calculateMinimumWageTaxExemption(rules, input.period.month, input.period.employmentStartMonth ?? 1) : 0);
+  const minimumWageTaxExemption = Math.min(grossIncomeTax, calculatedMinimumWageExemption);
   const incomeTax = roundMoney(Math.max(0, grossIncomeTax - minimumWageTaxExemption));
 
-  const stampExemption = Math.min(grossTotal, money(input.exemptions?.stampTaxExemptionBase));
+  const statutoryStampExemption = input.exemptions?.stampTaxExemptionBase != null
+    ? money(input.exemptions.stampTaxExemptionBase)
+    : money(rules.minimumWage?.monthlyStampTaxExemptionBase);
+  const stampExemption = Math.min(grossTotal, statutoryStampExemption);
   const stampTax = roundMoney(Math.max(0, grossTotal - stampExemption) * stampRate);
 
   const deductions = roundMoney(sgk + unemployment + incomeTax + stampTax +
@@ -132,8 +151,8 @@ function calculateMonthlyPayroll(input) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, roundMoney };
+  module.exports = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateMinimumWageTaxExemption, roundMoney };
 }
 if (typeof window !== "undefined") {
-  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, roundMoney };
+  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateMinimumWageTaxExemption, roundMoney };
 }
