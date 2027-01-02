@@ -114,11 +114,14 @@ function calculateMonthlyPayroll(input) {
   const minimumWageTaxExemption = Math.min(grossIncomeTax, calculatedMinimumWageExemption);
   const incomeTax = roundMoney(Math.max(0, grossIncomeTax - minimumWageTaxExemption));
 
+  const stampTaxGross = grossSalary + grossOvertime + grossHoliday + grossBonus + grossOther +
+    (company.mealIncludedInStampBase ? mealGross : 0) +
+    (company.transportIncludedInStampBase ? transportGross : 0);
   const statutoryStampExemption = input.exemptions?.stampTaxExemptionBase != null
     ? money(input.exemptions.stampTaxExemptionBase)
     : money(rules.minimumWage?.monthlyStampTaxExemptionBase);
-  const stampExemption = Math.min(grossTotal, statutoryStampExemption);
-  const stampTax = roundMoney(Math.max(0, grossTotal - stampExemption) * stampRate);
+  const stampExemption = Math.min(stampTaxGross, statutoryStampExemption);
+  const stampTax = roundMoney(Math.max(0, stampTaxGross - stampExemption) * stampRate);
 
   const deductions = roundMoney(sgk + unemployment + incomeTax + stampTax +
     money(input.deductions?.otherDeductions));
@@ -130,6 +133,7 @@ function calculateMonthlyPayroll(input) {
     taxableGross: roundMoney(taxableGross),
     sgkBase: roundMoney(sgkBase),
     sgkGrossBeforeCap: roundMoney(sgkGross),
+    stampTaxBase: roundMoney(stampTaxGross),
     taxBaseBeforeReliefs: roundMoney(taxableBaseBeforePersonalRelief),
     disabilityRelief: roundMoney(disabilityRelief),
     otherTaxBaseRelief: roundMoney(otherTaxBaseRelief),
