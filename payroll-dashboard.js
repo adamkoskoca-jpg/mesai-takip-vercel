@@ -1,6 +1,7 @@
 (()=>{"use strict";
-const DB_URL="https://dtimfuvwzfuidyggnuxu.supabase.co";
-const DB_KEY="sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide";
+const CONFIG=window.MESAI_CONFIG||{};
+const DB_URL=CONFIG.supabaseUrl||"https://dtimfuvwzfuidyggnuxu.supabase.co";
+const DB_KEY=CONFIG.supabaseKey||"sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide";
 if(!window.supabase?.createClient||!window.MesaiPayrollEngine)return;
 const db=window.supabase.createClient(DB_URL,DB_KEY);
 let user=null, profile=null, rules=null, loading=false, observer=null, mountedFor=null;
