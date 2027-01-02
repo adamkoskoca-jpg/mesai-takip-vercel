@@ -1,5 +1,6 @@
 (()=>{'use strict';
-const URL='https://dtimfuvwzfuidyggnuxu.supabase.co',KEY='sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide';
+const CONFIG=window.MESAI_CONFIG||{};
+const URL=CONFIG.supabaseUrl||'https://dtimfuvwzfuidyggnuxu.supabase.co',KEY=CONFIG.supabaseKey||'sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide';
 const db=window.supabase.createClient(URL,KEY),$=s=>document.querySelector(s),app=$('#app');
 const state={user:null,page:'home',adminRows:[],settings:{cycle_anchor_date:'2026-11-10',cycle_anchor_shift:1,monthly_target_hours:180,default_work_hours:11},shifts:[],leaves:[],finance:[],holidays:[],announcements:[],mealStart:'',mealEnd:'',workStart:'',workEnd:'',month:new Date(),recovery:false,aiConsent:false,aiHistory:[],deletionRequests:[]};
 const fmt=n=>(Number(n)||0).toLocaleString('tr-TR',{maximumFractionDigits:2}),money=n=>fmt(n)+' ₺',iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},dateLabel=s=>new Date(s+'T12:00:00').toLocaleDateString('tr-TR'),today=iso(new Date());
