@@ -56,6 +56,8 @@ function mount(){
  field("pfe-holiday","Bayram / hafta tatili brüt ödemesi (₺)",0,"number",'min="0" step="0.01"')+
  field("pfe-bonus","Prim / ikramiye brüt (₺)",0,"number",'min="0" step="0.01"')+
  field("pfe-other-taxable","Diğer vergiye tabi brüt ödemeler (₺)",0,"number",'min="0" step="0.01"')+
+ field("pfe-other-relief","Diğer aylık vergi matrahı indirimi (₺)",p.otherMonthlyTaxBaseRelief||0,"number",'min="0" step="0.01"')+
+ field("pfe-actual-net","Gerçek bordrodaki net tutar (karşılaştırma için)",0,"number",'min="0" step="0.01"')+
  field("pfe-meal","Aylık yemek ödemesi (₺)",0,"number",'min="0" step="0.01"')+
  field("pfe-meal-days","Yemek istisnası uygulanacak gün",0,"number",'min="0" max="31" step="1"')+
  field("pfe-transport","Aylık yol ödemesi (₺)",0,"number",'min="0" step="0.01"')+
@@ -77,6 +79,7 @@ function readForm(){
  p.previousCumulativeTaxBase=num(v("pfe-cumulative"));
  p.employmentStartMonth=Number(v("pfe-start-month"))||1;
  p.disabilityDegree=Number(v("pfe-disability"))||0;
+ p.otherMonthlyTaxBaseRelief=num(v("pfe-other-relief"));
  p.company.overtimeMultiplier=Number(v("pfe-overtime-rate"))||1.5;
  p.company.hourlyWageDivisor=225;
  p.company.applyMinimumWageExemption=!!$("#pfe-apply-exemption")?.checked;
@@ -104,14 +107,15 @@ function calculate(){
   const meal=num($("#pfe-meal")?.value),mealDays=Math.min(31,num($("#pfe-meal-days")?.value)),transport=num($("#pfe-transport")?.value),transportDays=Math.min(31,num($("#pfe-transport-days")?.value));
   const month=currentMonth();
   const result=window.MesaiPayrollEngine.calculateMonthlyPayroll({
-   rules:legal,employee:{grossMonthlySalary:p.grossMonthlySalary,previousCumulativeTaxBase:p.previousCumulativeTaxBase,disabilityReliefMonthly:relief},
+   rules:legal,employee:{grossMonthlySalary:p.grossMonthlySalary,previousCumulativeTaxBase:p.previousCumulativeTaxBase,disabilityReliefMonthly:relief,otherMonthlyTaxBaseRelief:p.otherMonthlyTaxBaseRelief},
    company:p.company,period:{month,employmentStartMonth:p.employmentStartMonth},
    earnings:{overtimeHours:num($("#pfe-overtime-hours")?.value),holidayGross:num($("#pfe-holiday")?.value),bonusGross:num($("#pfe-bonus")?.value),otherTaxableGross:num($("#pfe-other-taxable")?.value),mealGross:meal,transportGross:transport},
    exemptions:{mealIncomeTaxExemptBase:Math.min(meal,mealDays*rules.exemptions.dailyMealIncomeTaxBase),transportIncomeTaxExemptBase:Math.min(transport,transportDays*rules.exemptions.dailyTransportIncomeTaxBase),...(p.company.applyMinimumWageExemption?{}:{incomeTaxExemption:0,stampTaxExemptionBase:0})},
    deductions:{otherDeductions:num($("#pfe-other-deductions")?.value)}
   });
   const lines=[["Brüt toplam",result.gross],["SGK işçi payı",result.sgk],["İşsizlik işçi payı",result.unemployment],["Gelir vergisi (istisna öncesi)",result.incomeTaxBeforeExemption],["Asgari ücret gelir vergisi istisnası",-result.incomeTaxExemption],["Ödenecek gelir vergisi",result.incomeTax],["Damga vergisi",result.stampTax],["Diğer kesintiler",result.otherDeductions],["Toplam kesinti",result.totalDeductions]];
-  out.innerHTML='<div class="pfe-net"><span>Tahmini net ödeme</span><strong>'+money(result.netPay)+'</strong></div><div class="pfe-breakdown">'+lines.map(x=>'<div><span>'+x[0]+'</span><b>'+((x[1]<0?"− ":"")+money(Math.abs(x[1])))+'</b></div>').join("")+'</div><p class="pfe-meta">Yeni kümülatif GV matrahı: <b>'+money(result.currentCumulativeTaxBase)+'</b> · '+month+'/2027</p>';
+  const actualNet=num($("#pfe-actual-net")?.value),comparison=actualNet>0?'<p class="pfe-meta">Gerçek bordro ile fark: <b>'+money(actualNet-result.netPay)+'</b></p>':'';
+  out.innerHTML='<div class="pfe-net"><span>Tahmini net ödeme</span><strong>'+money(result.netPay)+'</strong></div><div class="pfe-breakdown">'+lines.map(x=>'<div><span>'+x[0]+'</span><b>'+((x[1]<0?"− ":"")+money(Math.abs(x[1])))+'</b></div>').join("")+'</div><p class="pfe-meta">Yeni kümülatif GV matrahı: <b>'+money(result.currentCumulativeTaxBase)+'</b> · '+month+'/2027</p>'+comparison;
  }catch(e){out.textContent="Hesaplama yapılamadı: "+(e?.message||"Girdi değerlerini kontrol et.");}
 }
 async function onUser(next){
