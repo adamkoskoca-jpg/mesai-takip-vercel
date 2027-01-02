@@ -15,6 +15,17 @@ cp -a "$ROOT/assets" "$DIST/assets"
 for file in index.html yonetim.html privacy.html open-consent.html mcp-consent.html mesai-new.css mesai-new.js admin.html robots.txt sitemap.xml announcements.js ai-assistant.js annual-leave.js app-shell.js assistant-dashboard.js backup-dashboard.js calendar-extras.js csv-export.js dashboard-tools.js finance-dashboard.js home-dashboard.js income-expense.js leave-management.js app-navigation.js leave-manager.js mesai-reminder-sw.js overtime-calculator.js pwa-install.js notification-dashboard.js notification-calendar.js report-dashboard.js shift-dashboard.js shift-settings.js schedule-engine.js payroll-engine.js payroll-dashboard.js payroll-tax-rules-2027.json weekly-reminder.js theme-overrides.js; do
   if [[ -f "$ROOT/$file" ]]; then cp "$ROOT/$file" "$DIST/$file"; fi
 done
+# Keep Supabase credentials environment-specific. The production project has no overrides,
+# so its existing published configuration remains the default in the application scripts.
+python3 - "$DIST/runtime-config.js" <<'PYCFG'
+import json, os, sys
+config = {
+    "supabaseUrl": os.environ.get("MESAI_SUPABASE_URL", ""),
+    "supabaseKey": os.environ.get("MESAI_SUPABASE_KEY", ""),
+}
+with open(sys.argv[1], "w", encoding="utf-8") as f:
+    f.write("window.MESAI_CONFIG=Object.freeze(" + json.dumps(config) + ");\\n")
+PYCFG
 if [[ ! -f "$DIST/open-consent.html" ]]; then echo "Required consent notice is missing from dist/open-consent.html" >&2; exit 1; fi
 python3 - "$DIST" <<'PY'
 from pathlib import Path
