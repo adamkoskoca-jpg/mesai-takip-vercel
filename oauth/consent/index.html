@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src https://dtimfuvwzfuidyggnuxu.supabase.co; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<title>Mesai Takip — Harici AI izin onayı</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#f5f7f8;color:#17212b}
+main{width:min(100%,500px);padding:26px;border:1px solid #e2e8ec;border-radius:18px;background:#fff;box-shadow:0 12px 36px #17212b12}
+h1{font-size:22px;margin:0 0 10px}p{line-height:1.55;color:#52616b}
+dl{display:grid;grid-template-columns:112px 1fr;gap:10px;margin:20px 0}
+dt{font-weight:700;color:#334155}dd{margin:0;overflow-wrap:anywhere}
+.notice{padding:13px;border-radius:12px;background:#f0fdfa;color:#115e59;font-size:14px}
+.actions{display:flex;gap:10px;margin-top:22px}
+button{flex:1;border:0;border-radius:10px;padding:12px 10px;font-weight:700;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.allow{background:#0f766e;color:white}.deny{background:#e5e7eb;color:#334155}
+#status{min-height:24px;margin-top:14px;font-size:14px}
+</style>
+</head>
+<body><main>
+<h1>Mesai Takip bağlantı izni</h1>
+<p>Bu harici uygulamanın aşağıda belirtilen Mesai Takip verilerini okumasına izin vermek üzeresin.</p>
+<dl><dt>Uygulama</dt><dd id="client">Yükleniyor…</dd><dt>Geri dönüş adresi</dt><dd id="redirect">—</dd><dt>Erişim</dt><dd id="scope">—</dd></dl>
+<div class="notice"><strong>Yalnızca okuma izni.</strong><br>Yalnızca kendi vardiya kayıtların ve vardiya ayarların. Kayıt ekleme, değiştirme, silme; başka kullanıcıların verileri; yedekler, finans, bildirimler ve yönetici verileri kapsam dışıdır. Mesai Takip parolan ve Supabase oturum anahtarların harici AI uygulamasına verilmez.</div>
+<div class="actions"><button class="deny" id="deny" disabled>Reddet</button><button class="allow" id="approve" disabled>İzin ver</button></div>
+<p id="status" role="status">Bağlantı isteği doğrulanıyor…</p><p style="font-size:13px"><a href="https://mesaitakip.net.tr" target="_blank" rel="noopener">Mesai Takip'e giriş yap</a> (giriş yaptıktan sonra bu sayfayı yenile).</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ const URL="https://dtimfuvwzfuidyggnuxu.supabase.co";
+ const KEY="sb_publishable_3JRmUu8drzRij8ld9HUB4w_GdMyUide";
+ const API=URL+"/functions/v1/external-ai-broker";
+ const client=window.supabase.createClient(URL,KEY);
+ const requestId=new URLSearchParams(location.search).get("request_id");
+ const status=document.getElementById("status"),approve=document.getElementById("approve"),deny=document.getElementById("deny");
+ let accessToken="",busy=false;
+ const setBusy=v=>{busy=v;approve.disabled=v;deny.disabled=v};
+ async function call(path){
+   const response=await fetch(API+path,{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+accessToken},body:JSON.stringify({request_id:requestId})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"İstek doğrulanamadı.");
+   return data;
+ }
+ try{
+   if(!requestId)throw new Error("Bağlantı isteği bulunamadı. AI uygulamasından yeniden bağlan.");
+   const {data,error}=await client.auth.getSession();
+   if(error||!data.session)throw new Error("Önce Mesai Takip hesabına giriş yapmalısın. Giriş yaptıktan sonra bağlantıyı yeniden başlat.");
+   accessToken=data.session.access_token;
+   const details=await call("/oauth/consent/details");
+   document.getElementById("client").textContent=details.client_name;
+   document.getElementById("redirect").textContent=details.redirect_uri;
+   document.getElementById("scope").textContent=(details.data_access||[]).join(" • ");
+   approve.disabled=false;deny.disabled=false;status.textContent="Uygulama adını ve erişim kapsamını kontrol et. Onay vermediğin sürece erişim açılmaz.";
+   approve.addEventListener("click",async()=>{
+     if(busy)return;setBusy(true);status.textContent="İzin kaydediliyor…";
+     try{const result=await call("/oauth/consent/approve");location.assign(result.redirect_url);}
+     catch(e){status.textContent="İzin verilemedi: "+e.message;setBusy(false);}
+   });
+   deny.addEventListener("click",async()=>{
+     if(busy)return;setBusy(true);status.textContent="İstek reddediliyor…";
+     try{const result=await call("/oauth/consent/deny");location.assign(result.redirect_url);}
+     catch(e){status.textContent="İstek reddedilemedi: "+e.message;setBusy(false);}
+   });
+ }catch(e){status.textContent=e.message||"Güvenli bağlantı doğrulanamadı. İşlem durduruldu.";}
+})();
+</script></body></html>

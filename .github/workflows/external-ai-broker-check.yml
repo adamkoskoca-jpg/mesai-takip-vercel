@@ -1,0 +1,109 @@
+name: External AI broker safety checks
+
+on:
+  pull_request:
+    branches:
+      - rebuild/mesai-takip-mavi-beyaz-15-madde
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mesai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mesai_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Validate broker migrations on disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA auth; CREATE TABLE auth.users (id uuid PRIMARY KEY);"
+          for migration in supabase/migrations/20261229000200_external_ai_opaque_oauth.sql supabase/migrations/20261229000300_external_ai_rate_limits.sql supabase/migrations/20261229000400_external_ai_audit_logs.sql supabase/migrations/20261229000500_external_ai_atomic_refresh.sql supabase/migrations/20261229000600_external_ai_persistent_refresh.sql; do
+            psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE FUNCTION pg_temp.assert_true(value boolean) RETURNS void
+          LANGUAGE plpgsql AS $assert$ BEGIN
+            IF value IS DISTINCT FROM TRUE THEN RAISE EXCEPTION 'assertion failed'; END IF;
+          END; $assert$;
+          insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111');
+          insert into public.external_ai_oauth_clients(client_id,client_name,redirect_uris)
+            values ('ci-client','CI test client',array['https://client.example/callback']);
+          insert into public.external_ai_oauth_tokens(token_hash,token_type,client_id,user_id,family_id,scope,expires_at)
+            values ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','refresh','ci-client','11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','mesai:read',now()+interval '1 day');
+          SELECT pg_temp.assert_true((SELECT outcome='refreshed'
+          FROM public.external_ai_persist_refresh_token(
+            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
+            'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+            now()+interval '15 minutes',now()+interval '30 days')));
+          SELECT pg_temp.assert_true((SELECT outcome='refreshed'
+          FROM public.external_ai_persist_refresh_token(
+            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
+            'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+            now()+interval '15 minutes',now()+interval '30 days')));
+          SELECT pg_temp.assert_true((
+            SELECT count(*)=1 AND bool_and(revoked_at IS NULL) AND bool_and(expires_at>now())
+            FROM public.external_ai_oauth_tokens
+            WHERE token_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+              AND token_type='refresh'));
+          SELECT pg_temp.assert_true((
+            NOT has_function_privilege('anon','public.external_ai_persist_refresh_token(text,text,text,timestamptz,timestamptz)','execute')
+            AND NOT has_function_privilege('authenticated','public.external_ai_persist_refresh_token(text,text,text,timestamptz,timestamptz)','execute')
+            AND has_function_privilege('service_role','public.external_ai_persist_refresh_token(text,text,text,timestamptz,timestamptz)','execute')
+            ));
+          UPDATE public.external_ai_oauth_tokens SET revoked_at=now()
+          WHERE token_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+          SELECT pg_temp.assert_true((SELECT outcome='revoked'
+          FROM public.external_ai_persist_refresh_token(
+            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','ci-client',
+            'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+            now()+interval '15 minutes',now()+interval '30 days')));
+          SQL
+          psql -h localhost -U postgres -d mesai_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE FUNCTION pg_temp.assert_true(value boolean) RETURNS void
+          LANGUAGE plpgsql AS $assert$ BEGIN
+            IF value IS DISTINCT FROM TRUE THEN RAISE EXCEPTION 'assertion failed'; END IF;
+          END; $assert$;
+          SELECT pg_temp.assert_true((
+            NOT has_table_privilege('anon','public.external_ai_oauth_tokens','SELECT')
+            AND NOT has_table_privilege('authenticated','public.external_ai_oauth_tokens','SELECT')
+            AND has_table_privilege('service_role','public.external_ai_oauth_tokens','SELECT')
+            AND has_table_privilege('service_role','public.external_ai_oauth_tokens','INSERT')
+            AND (SELECT relrowsecurity FROM pg_class WHERE oid='public.external_ai_oauth_tokens'::regclass)
+            AND NOT has_function_privilege('anon','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE')
+            AND NOT has_function_privilege('authenticated','public.external_ai_consume_rate_limit(text,integer,integer)','EXECUTE')
+            ));
+          SET ROLE service_role;
+          SELECT pg_temp.assert_true((
+            public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60)
+            AND NOT public.external_ai_consume_rate_limit('ci-rate-limit-test',1,60)
+            ));
+          RESET ROLE;
+          SQL
+      - name: Type-check opaque OAuth and MCP broker
+        run: deno check supabase/functions/external-ai-broker/index.ts
+      - name: Run existing schedule tests and production build validation
+        run: bash build.sh
