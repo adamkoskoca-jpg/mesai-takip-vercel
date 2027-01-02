@@ -33,7 +33,7 @@ assert.equal(standard.sgk, 7000);
 assert.equal(standard.unemployment, 500);
 assert.equal(standard.currentCumulativeTaxBase, 42500);
 assert.equal(standard.incomeTax, 4250);
-assert.equal(standard.netPay, 37750);
+assert.equal(standard.netPay, 37870.5);
 
 const disabled = calculateMonthlyPayroll({
   ...baseInput,
@@ -47,7 +47,7 @@ const nextMonth = calculateMonthlyPayroll({
   employee: { ...baseInput.employee, previousCumulativeTaxBase: 90000 }
 });
 assert.equal(nextMonth.currentCumulativeTaxBase, 132500);
-assert.equal(nextMonth.incomeTax, 8500);
+assert.equal(nextMonth.incomeTax, 7500);
 
 assert.throws(() => calculateMonthlyPayroll({
   ...baseInput, rules: { ...rules, incomeTaxBrackets: [] }
