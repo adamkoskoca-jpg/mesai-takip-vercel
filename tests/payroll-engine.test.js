@@ -13,6 +13,20 @@ assert.equal(progressiveTax(250000, bands), 45000);
 assert.equal(calculateOvertimeGross(72821, 40, 1.5), 19418.93);
 assert.equal(calculateOvertimeGross(72821, 40, 1.5, 225), 19418.93);
 
+// Historical Datassist regression sample: 72,821 TL gross salary, 40 hours at 1.5x.
+const datassistOvertime = calculateMonthlyPayroll({
+  rules: { employeeSgkRate: 0.14, employeeUnemploymentRate: 0.01, stampTaxRate: 0.00759, incomeTaxBrackets: [{ upTo: null, rate: 0.27 }] },
+  employee: { grossMonthlySalary: 0, previousCumulativeTaxBase: 0 },
+  company: { overtimeMultiplier: 1.5, hourlyWageDivisor: 225 },
+  earnings: { overtimeGross: 19418.93 },
+  exemptions: { incomeTaxExemption: 0, stampTaxExemptionBase: 0 }
+});
+assert.equal(datassistOvertime.sgk, 2718.65);
+assert.equal(datassistOvertime.unemployment, 194.19);
+assert.equal(datassistOvertime.incomeTax, 4456.64);
+assert.equal(datassistOvertime.stampTax, 147.39);
+assert.equal(datassistOvertime.netPay, 11902.06);
+
 const rules = {
   employeeSgkRate: 0.14,
   employeeUnemploymentRate: 0.01,
