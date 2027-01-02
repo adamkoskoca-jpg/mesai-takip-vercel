@@ -1,0 +1,79 @@
+{
+  "year": 2027,
+  "currency": "TRY",
+  "source": {
+    "incomeTax": "Gelir Vergisi Genel Tebliği Seri No:337, Resmî Gazete 31.12.2026, 33477 (5. Mükerrer)",
+    "url": "https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2026%2F193_Teblig337.pdf",
+    "verifiedAt": "2027-01-02"
+  },
+  "incomeTaxBrackets": {
+    "wage": [
+      {
+        "upTo": 240000,
+        "rate": 0.15
+      },
+      {
+        "upTo": 500000,
+        "rate": 0.2
+      },
+      {
+        "upTo": 1900000,
+        "rate": 0.27
+      },
+      {
+        "upTo": 6700000,
+        "rate": 0.35
+      },
+      {
+        "upTo": null,
+        "rate": 0.4
+      }
+    ],
+    "other": [
+      {
+        "upTo": 240000,
+        "rate": 0.15
+      },
+      {
+        "upTo": 500000,
+        "rate": 0.2
+      },
+      {
+        "upTo": 1270000,
+        "rate": 0.27
+      },
+      {
+        "upTo": 6700000,
+        "rate": 0.35
+      },
+      {
+        "upTo": null,
+        "rate": 0.4
+      }
+    ]
+  },
+  "employeeContributions": {
+    "sgkRate": 0.14,
+    "unemploymentRate": 0.01
+  },
+  "stampTaxRate": 0.00759,
+  "exemptions": {
+    "dailyMealIncomeTaxBase": 380,
+    "dailyTransportIncomeTaxBase": 200,
+    "disabilityMonthlyTaxBaseDeduction": {
+      "degree1": 15000,
+      "degree2": 8900,
+      "degree3": 3800
+    }
+  },
+  "sgkMonthlyBaseCap": {
+    "amount": 386694,
+    "source": "PwC Türkiye 2027 asgari ücret ve prime esas kazanç özeti; SGK resmî dayanak ayrıca doğrulanmalı."
+  },
+  "notes": [
+    "Income tax brackets are annual cumulative tax-base thresholds; wage brackets differ from other income in the third threshold.",
+    "Daily meal and transport exemptions are income-tax exemptions, not automatic SGK exemptions.",
+    "Monthly payroll tax exemption, meal/transport taxation, SGK base inclusions, ceilings, rounding and employment-specific rules must be evaluated separately.",
+    "Do not use this JSON as a complete gross-to-net calculator until all legal rules are independently verified."
+  ]
+}
