@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIST="$ROOT/dist"
-if ! command -v node >/dev/null 2>&1; then echo "Node.js is required to run schedule tests." >&2; exit 1; fi
+if ! command -v node >/dev/null 2>&1; then echo "Node.js is required to run application tests." >&2; exit 1; fi
 node "$ROOT/tests/schedule-engine.test.js"
 node "$ROOT/tests/payroll-engine.test.js"
 for script in payroll-engine.js payroll-dashboard.js schedule-engine.js annual-leave.js leave-manager.js overtime-calculator.js income-expense.js leave-management.js app-navigation.js ai-assistant.js theme-overrides.js weekly-reminder.js notification-calendar.js backup-dashboard.js report-dashboard.js mesai-new.js; do
