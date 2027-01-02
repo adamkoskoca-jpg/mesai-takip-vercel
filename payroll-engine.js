@@ -20,6 +20,18 @@ function calculateOvertimeGross(grossMonthlySalary, hours, multiplier, divisor =
   return roundMoney((salary / monthlyDivisor) * workedHours * (workedHours > 0 ? rate : 0));
 }
 
+function calculateOvertimeTiersGross(grossMonthlySalary, tiers, divisor = 225) {
+  if (!Array.isArray(tiers)) throw new TypeError("Mesai oranları listesi geçersiz.");
+  return roundMoney(tiers.reduce((sum, tier) => {
+    const hours = Math.max(0, Number(tier?.hours) || 0);
+    const multiplier = Number(tier?.multiplier);
+    if (hours > 0 && !(multiplier > 0 && Number.isFinite(multiplier))) {
+      throw new TypeError("Mesai zam oranı geçersiz.");
+    }
+    return sum + (hours > 0 ? calculateOvertimeGross(grossMonthlySalary, hours, multiplier, divisor) : 0);
+  }, 0));
+}
+
 function progressiveTax(base, brackets) {
   if (!Array.isArray(brackets) || brackets.length === 0) {
     throw new TypeError("Vergi dilimleri tanımlanmalıdır.");
@@ -155,8 +167,8 @@ function calculateMonthlyPayroll(input) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateMinimumWageTaxExemption, roundMoney };
+  module.exports = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateOvertimeTiersGross, calculateMinimumWageTaxExemption, roundMoney };
 }
 if (typeof window !== "undefined") {
-  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateMinimumWageTaxExemption, roundMoney };
+  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, calculateOvertimeTiersGross, calculateMinimumWageTaxExemption, roundMoney };
 }
