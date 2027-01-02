@@ -7,7 +7,8 @@
     "verifiedAt": "2027-01-02",
     "minimumWage": "Çalışma ve Sosyal Güvenlik Bakanlığı, 2027 asgari ücret net hesap tablosu",
     "minimumWageUrl": "https://www.csgb.gov.tr/tr/poco-pages/asgari-ucret",
-    "minimumWageTaxExemption": "Gelir Vergisi Genel Tebliği Seri No:319, GVK 23/18 uygulaması"
+    "minimumWageTaxExemption": "Gelir Vergisi Genel Tebliği Seri No:319, GVK 23/18 uygulaması",
+    "minimumWageTaxExemptionUrl": "https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=39311&mevzuatTertip=5&mevzuatTur=Teblig"
   },
   "incomeTaxBrackets": {
     "wage": [
@@ -71,7 +72,7 @@
   },
   "sgkMonthlyBaseCap": {
     "amount": 386694,
-    "source": "PwC Türkiye 2027 asgari ücret ve prime esas kazanç özeti; SGK resmî dayanak ayrıca doğrulanmalı."
+    "source": "5510 sayılı Kanun m.82 ve 7566 sayılı Kanun m.24 uyarınca 2027 brüt asgari ücretin 9 katı (42.966 x 9); SGK'nın 2027 genelgesi yayımlandığında yeniden doğrulanmalı."
   },
   "notes": [
     "Income tax brackets are annual cumulative tax-base thresholds; wage brackets differ from other income in the third threshold.",
