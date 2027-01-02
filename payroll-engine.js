@@ -10,6 +10,16 @@ function roundMoney(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
+function calculateOvertimeGross(grossMonthlySalary, hours, multiplier, divisor = 225) {
+  const salary = Math.max(0, Number(grossMonthlySalary) || 0);
+  const workedHours = Math.max(0, Number(hours) || 0);
+  const rate = Number(multiplier);
+  const monthlyDivisor = Number(divisor);
+  if (!(monthlyDivisor > 0) || !Number.isFinite(monthlyDivisor)) throw new TypeError("Saatlik ücret böleni geçersiz.");
+  if (workedHours > 0 && !(rate > 0 && Number.isFinite(rate))) throw new TypeError("Fazla mesai çarpanı şirket ayarlarında tanımlanmalıdır.");
+  return roundMoney((salary / monthlyDivisor) * workedHours * (workedHours > 0 ? rate : 0));
+}
+
 function progressiveTax(base, brackets) {
   if (!Array.isArray(brackets) || brackets.length === 0) {
     throw new TypeError("Vergi dilimleri tanımlanmalıdır.");
@@ -40,7 +50,9 @@ function calculateMonthlyPayroll(input) {
   const { rules, employee, company } = input;
   const money = (v) => Math.max(0, Number(v) || 0);
   const grossSalary = money(employee.grossMonthlySalary);
-  const grossOvertime = money(input.earnings?.overtimeGross);
+  const grossOvertime = input.earnings?.overtimeGross != null
+    ? money(input.earnings.overtimeGross)
+    : calculateOvertimeGross(grossSalary, input.earnings?.overtimeHours, company.overtimeMultiplier, company.hourlyWageDivisor ?? 225);
   const grossHoliday = money(input.earnings?.holidayGross);
   const grossBonus = money(input.earnings?.bonusGross);
   const grossOther = money(input.earnings?.otherTaxableGross);
@@ -120,8 +132,8 @@ function calculateMonthlyPayroll(input) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { progressiveTax, calculateMonthlyPayroll, roundMoney };
+  module.exports = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, roundMoney };
 }
 if (typeof window !== "undefined") {
-  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, roundMoney };
+  window.MesaiPayrollEngine = { progressiveTax, calculateMonthlyPayroll, calculateOvertimeGross, roundMoney };
 }
