@@ -4,7 +4,10 @@
   "source": {
     "incomeTax": "Gelir Vergisi Genel Tebliği Seri No:337, Resmî Gazete 31.12.2026, 33477 (5. Mükerrer)",
     "url": "https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=MEVZUAT_TEBLIGLER%2FUNIVERSAL%2F2026%2F193_Teblig337.pdf",
-    "verifiedAt": "2027-01-02"
+    "verifiedAt": "2027-01-02",
+    "minimumWage": "Çalışma ve Sosyal Güvenlik Bakanlığı, 2027 asgari ücret net hesap tablosu",
+    "minimumWageUrl": "https://www.csgb.gov.tr/tr/poco-pages/asgari-ucret",
+    "minimumWageTaxExemption": "Gelir Vergisi Genel Tebliği Seri No:319, GVK 23/18 uygulaması"
   },
   "incomeTaxBrackets": {
     "wage": [
@@ -75,5 +78,12 @@
     "Daily meal and transport exemptions are income-tax exemptions, not automatic SGK exemptions.",
     "Monthly payroll tax exemption, meal/transport taxation, SGK base inclusions, ceilings, rounding and employment-specific rules must be evaluated separately.",
     "Do not use this JSON as a complete gross-to-net calculator until all legal rules are independently verified."
-  ]
+  ],
+  "minimumWage": {
+    "grossMonthly": 42966,
+    "employeeSgkRate": 0.14,
+    "employeeUnemploymentRate": 0.01,
+    "monthlyIncomeTaxBase": 36521.1,
+    "monthlyStampTaxExemptionBase": 42966
+  }
 }
